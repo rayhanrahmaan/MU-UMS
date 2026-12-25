@@ -14,7 +14,7 @@ export function useSlidingBlock<T extends HTMLElement>(activeKey: string) {
     const list = listRef.current;
     if (!list) return;
     const measure = () => {
-      const tab = list.querySelector<HTMLElement>('[aria-current="page"]');
+      const tab = list.querySelector<HTMLElement>('[aria-current="page"], [aria-pressed="true"]');
       setBlock(tab ? { left: tab.offsetLeft, width: tab.offsetWidth } : null);
     };
     measure();

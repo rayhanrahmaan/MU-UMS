@@ -34,6 +34,13 @@ const department: FieldDef = {
   optionsPath: '/academics/departments/options',
   isWide: true,
 };
+const unavailable: FieldDef = {
+  name: 'unavailableSlots',
+  label: 'Not available',
+  kind: 'slots',
+  hint: 'Choose the periods when this teacher cannot teach.',
+  isWide: true,
+};
 const maxPeriods: FieldDef = { name: 'maxPeriodsPerDay', label: 'Most periods per day', kind: 'number' };
 
 export const userGroups: Record<GroupKey, UserGroup> = {
@@ -72,14 +79,16 @@ export const userGroups: Record<GroupKey, UserGroup> = {
       name,
       email,
       department,
+      unavailable,
     ],
-    editFields: [name, email, department, maxPeriods],
-    empty: { employeeId: '', name: '', email: '', department: '', maxPeriodsPerDay: 4 },
+    editFields: [name, email, department, maxPeriods, unavailable],
+    empty: { employeeId: '', name: '', email: '', department: '', maxPeriodsPerDay: 4, unavailableSlots: [] },
     toForm: (user) => ({
       name: user.name,
       email: user.email,
       department: user.teacher?.department.id ?? '',
       maxPeriodsPerDay: user.teacher?.maxPeriodsPerDay ?? 4,
+      unavailableSlots: user.teacher?.unavailableSlots ?? [],
     }),
   },
   office: {

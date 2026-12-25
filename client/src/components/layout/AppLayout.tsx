@@ -121,7 +121,7 @@ export function AppLayout() {
       <Sidebar isOpen={isMenuOpen} onClose={() => setIsMenuOpen(false)} />
       <div className="min-w-0">
         <TopBar onOpenMenu={() => setIsMenuOpen(true)} />
-        <main className="mx-auto max-w-[1600px] px-4 py-7 md:px-8">
+        <main className="mx-auto max-w-[1264px] has-data-wide:max-w-[1640px] px-4 py-7 md:px-8">
           <Outlet />
         </main>
       </div>

@@ -29,7 +29,7 @@ export function AdminRoutinePage() {
   const semesterId = chosenSemester ?? active.data?.id ?? semesters.data?.[0]?.id;
 
   return (
-    <>
+    <div data-wide>
       <PageHeader
         title="Class routine"
         description="Plan in a draft. Students and teachers only see the live routine."
@@ -59,7 +59,7 @@ export function AdminRoutinePage() {
       ) : (
         <EmptyState title="Add a semester first">You find it under Academic setup.</EmptyState>
       )}
-    </>
+    </div>
   );
 }
 

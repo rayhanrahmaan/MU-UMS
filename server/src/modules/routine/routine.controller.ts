@@ -1,7 +1,13 @@
 import type { RequestHandler } from 'express';
 import { idParams } from '../../utils/validation';
+import { currentUser } from '../../middleware/auth';
+import { getPersonalRoutine } from './personal.service';
 import * as schemas from './routine.schema';
 import * as service from './routine.service';
+
+export const mine: RequestHandler = async (req, res) => {
+  res.json({ data: await getPersonalRoutine(currentUser(req)) });
+};
 
 export const list: RequestHandler = async (req, res) => {
   res.json({ data: await service.listRoutines(schemas.listRoutinesQuery.parse(req.query).semester) });

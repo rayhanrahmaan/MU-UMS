@@ -18,6 +18,7 @@ import { api, ApiError, messageOf } from '@/lib/api';
 import { cx } from '@/lib/cx';
 import { toRequestBody, type FieldDef, type FormValues } from './fields';
 import { DaysEditor, MeetingsEditor, MultiSelect, PeriodsEditor } from './listEditors';
+import { SlotsEditor } from './SlotsEditor';
 
 interface EntityFormProps {
   fields: FieldDef[];
@@ -88,7 +89,7 @@ export function EntityForm({ fields, initial, saveLabel, onSave, onCancel }: Ent
     const message = errorFor(name, errors);
     const set = (value: unknown) => setValues((current) => ({ ...current, [name]: value }));
 
-    if (kind === 'multi' || kind === 'days' || kind === 'periods' || kind === 'meetings') {
+    if (kind === 'multi' || kind === 'days' || kind === 'periods' || kind === 'meetings' || kind === 'slots') {
       return (
         <fieldset>
           <legend className="mb-1.5 text-[13px] font-semibold text-navy">
@@ -100,6 +101,7 @@ export function EntityForm({ fields, initial, saveLabel, onSave, onCancel }: Ent
           )}
           {kind === 'days' && <DaysEditor value={values[name]} onChange={set} />}
           {kind === 'periods' && <PeriodsEditor value={values[name]} onChange={set} />}
+          {kind === 'slots' && <SlotsEditor value={values[name]} onChange={set} />}
           {kind === 'meetings' && <MeetingsEditor value={values[name]} onChange={set} />}
           <FieldMessage error={message} hint={hint} />
         </fieldset>

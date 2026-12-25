@@ -25,12 +25,13 @@ import { WeekGrid } from '@/components/routine/WeekGrid';
 import { Card } from '@/components/ui/Card';
 import { Select } from '@/components/ui/Field';
 import { SectionHeading } from '@/components/ui/Heading';
+import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { useToast } from '@/components/ui/Toast';
 import { api } from '@/lib/api';
 import { cx } from '@/lib/cx';
 import { CardFace, cardClass, ClassCard } from './ClassCard';
 import { DropSlot } from './DropSlot';
-import { cohortChoices, entriesInView, isSectionInView, type RoutineView } from './routineView';
+import { choicesFor, entriesInView, isUnplacedInView, VIEW_KINDS, viewLabels, type RoutineView } from './routineView';
 import { SelectionBar } from './SelectionBar';
 import { currentPlace, type Settle } from './settle';
 import { isPendingEntry, useBoardEditor } from './useBoardEditor';
@@ -48,8 +49,8 @@ export function RoutineEditor({ initial }: { initial: RoutineBoardDto }) {
   const basePath = `/routines/${board.routine.id}`;
   const showToast = useToast();
 
-  const choices = useMemo(() => cohortChoices(sections), [sections]);
-  const [view, setView] = useState<RoutineView>({ kind: 'cohort', id: choices[0]?.id ?? '' });
+  const [view, setView] = useState<RoutineView>(() => ({ kind: 'cohort', id: choicesFor(initial, 'cohort')[0]?.id ?? '' }));
+  const choices = useMemo(() => choicesFor({ sections, rooms }, view.kind), [sections, rooms, view.kind]);
   const [selected, setSelected] = useState<Active | null>(null);
   const [dragged, setDragged] = useState<Active | null>(null);
   const [isSwapping, setIsSwapping] = useState(false);
@@ -78,16 +79,21 @@ export function RoutineEditor({ initial }: { initial: RoutineBoardDto }) {
       week.periods.forEach((_, startPeriod) => {
         result.set(
           slotKey(day, startPeriod),
-          checker.checkSlot(active.moving, { day, startPeriod }, { preferredRoomId }),
+          checker.checkSlot(
+            active.moving,
+            { day, startPeriod },
+            // The room view places classes only in the room on the screen.
+            view.kind === 'room' ? { onlyRoomId: view.id } : { preferredRoomId },
+          ),
         );
       });
     }
     return result;
-  }, [active, checker, entries, isLookingForSlot, week]);
+  }, [active, checker, entries, isLookingForSlot, view, week]);
 
   const visibleEntries = entriesInView(board, view);
   const unplaced = findUnplaced(board);
-  const visibleUnplaced = unplaced.filter((item) => isSectionInView(sectionById.get(item.sectionId)!, view));
+  const visibleUnplaced = unplaced.filter((item) => isUnplacedInView(board, item, view));
 
   function clearSelection() {
     setSelected(null);
@@ -252,24 +258,31 @@ export function RoutineEditor({ initial }: { initial: RoutineBoardDto }) {
     >
       <div className="grid items-start gap-6 2xl:grid-cols-[minmax(0,1fr)_280px]">
         <Card>
-          <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center">
-            <label className="flex items-center gap-3 font-bold text-navy">
-              Cohort
-              <Select
-                value={view.id}
-                onChange={(event) => {
-                  clearSelection();
-                  setView({ kind: 'cohort', id: event.target.value });
-                }}
-                className="w-auto min-w-52"
-              >
-                {choices.map((choice) => (
-                  <option key={choice.id} value={choice.id}>
-                    {choice.label}
-                  </option>
-                ))}
-              </Select>
-            </label>
+          <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+            <SegmentedControl
+              label="Show the routine by"
+              value={view.kind}
+              options={VIEW_KINDS.map((kind) => ({ value: kind, label: viewLabels[kind] }))}
+              onChange={(kind) => {
+                clearSelection();
+                setView({ kind, id: choicesFor(board, kind)[0]?.id ?? '' });
+              }}
+            />
+            <Select
+              aria-label={viewLabels[view.kind]}
+              value={view.id}
+              onChange={(event) => {
+                clearSelection();
+                setView({ ...view, id: event.target.value });
+              }}
+              className="sm:w-auto sm:max-w-72 sm:min-w-52"
+            >
+              {choices.map((choice) => (
+                <option key={choice.id} value={choice.id}>
+                  {choice.label}
+                </option>
+              ))}
+            </Select>
             {isDraft && (
               <p className="text-sm sm:ml-auto">Drag a class, or select it and then choose a green slot.</p>
             )}

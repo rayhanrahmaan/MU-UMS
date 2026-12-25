@@ -345,3 +345,25 @@ export interface PublishCheckDto {
   clashes: string[];
   unplaced: number;
 }
+
+/** One weekly class as a student or a teacher sees it. */
+export interface WeeklyClass extends Position {
+  id: string;
+  sectionId: string;
+  name: string;
+  courseTitle: string;
+  kind: CourseMeeting['kind'];
+  teacher: string;
+  cohort: string | null;
+  room: string;
+  length: number;
+}
+
+export interface PersonalRoutineDto {
+  semester: { name: string; startDate: string; endDate: string } | null;
+  isPublished: boolean;
+  /** `cohort` means that the student has not registered yet and sees the plan of the cohort. */
+  source: 'teacher' | 'registered' | 'cohort';
+  week: WeekShape;
+  classes: WeeklyClass[];
+}

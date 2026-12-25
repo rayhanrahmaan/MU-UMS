@@ -1,7 +1,6 @@
-import { Card } from '@/components/ui/Card';
-import { SectionHeading } from '@/components/ui/Heading';
 import { EmptyState } from '@/components/ui/States';
 import { useCurrentUser } from '@/features/auth/AuthProvider';
+import { StudentDayCard } from './RoutineCards';
 
 export function StudentDashboard() {
   const user = useCurrentUser();
@@ -25,10 +24,7 @@ export function StudentDashboard() {
           </p>
         </div>
       </section>
-      <Card className="mt-6">
-        <SectionHeading>Today</SectionHeading>
-        <EmptyState title="The routine is not published yet">Your classes will appear here once it is.</EmptyState>
-      </Card>
+      <StudentDayCard />
     </>
   );
 }

@@ -13,7 +13,8 @@ export type FieldKind =
   | 'multi'
   | 'days'
   | 'periods'
-  | 'meetings';
+  | 'meetings'
+  | 'slots';
 
 export interface FieldDef {
   name: string;

@@ -6,6 +6,8 @@ export const routineRouter = Router();
 
 routineRouter.use(requireAuth);
 
+routineRouter.get('/mine', requireRole('student', 'teacher'), controller.mine);
+
 // Everything below belongs to the admin.
 routineRouter.use(requireRole('admin'));
 routineRouter.get('/', controller.list);

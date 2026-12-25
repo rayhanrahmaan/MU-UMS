@@ -49,6 +49,7 @@ Montserrat variable, self-hosted. Body text is 15px with a line height of 1.55.
 
 - Spacing follows a 4px grid. Cards use 20px padding on mobile and 24px on desktop.
 - Page gutter: 16px on mobile, 32px on desktop. Content is at most 1200px wide.
+  Only the routine editor is wider: 1576px, set with `data-wide`.
 - Cards: white, 20px radius, 1px `line` border, soft shadow. Do not nest cards.
 - Form fields and the main button: 12px radius, 58px high. Other buttons and compact inputs: 44px high. Badges are 8px radius.
 - Selected tab in the app: solid crimson block, white text, 10px radius. The login card has its own tabs.

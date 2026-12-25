@@ -1,7 +1,7 @@
-import { Card } from '@/components/ui/Card';
-import { PageHeader, SectionHeading } from '@/components/ui/Heading';
+import { PageHeader } from '@/components/ui/Heading';
 import { EmptyState } from '@/components/ui/States';
 import { useCurrentUser } from '@/features/auth/AuthProvider';
+import { TeacherNextClassCard } from './RoutineCards';
 
 export function TeacherDashboard() {
   const { name, email, teacher } = useCurrentUser();
@@ -17,10 +17,7 @@ export function TeacherDashboard() {
     <>
       <PageHeader title={name} />
       <div className="grid gap-6 lg:grid-cols-[1.7fr_1fr]">
-        <Card>
-          <SectionHeading>Next class</SectionHeading>
-          <EmptyState title="The routine is not published yet">Your next class will appear here once it is.</EmptyState>
-        </Card>
+        <TeacherNextClassCard />
         <dl className="divide-y divide-line self-start border-y border-line">
           {details.map(([label, value]) => (
             <div key={label} className="py-3">
