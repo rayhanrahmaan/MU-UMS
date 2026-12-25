@@ -1,0 +1,60 @@
+import type { CookieOptions, RequestHandler, Response } from 'express';
+import { API_BASE, type SessionDto } from '@ums/shared';
+import { isProduction } from '../../config/env';
+import { currentUser } from '../../middleware/auth';
+import { unauthorized } from '../../utils/errors';
+import { toUserDto } from '../users/user.dto';
+import { UserModel, type User } from '../users/user.model';
+import { changePasswordSchema, loginSchema } from './auth.schema';
+import * as authService from './auth.service';
+import { endSession, REFRESH_LIFETIME_MS } from './token.service';
+
+const COOKIE_NAME = 'ums_refresh';
+const cookieOptions: CookieOptions = {
+  httpOnly: true,
+  secure: isProduction,
+  sameSite: 'strict',
+  path: `${API_BASE}/auth`,
+};
+
+function sendSession(res: Response, result: { session: SessionDto; refreshToken: string }) {
+  res.cookie(COOKIE_NAME, result.refreshToken, { ...cookieOptions, maxAge: REFRESH_LIFETIME_MS });
+  res.json({ data: result.session });
+}
+
+export const login: RequestHandler = async (req, res) => {
+  sendSession(res, await authService.login(loginSchema.parse(req.body)));
+};
+
+/** Answers with null when there is no cookie, which is normal for a first visit. */
+export const refresh: RequestHandler = async (req, res) => {
+  const token: unknown = req.cookies[COOKIE_NAME];
+  if (typeof token !== 'string' || !token) {
+    res.json({ data: null });
+    return;
+  }
+  try {
+    sendSession(res, await authService.refresh(token));
+  } catch (error) {
+    res.clearCookie(COOKIE_NAME, cookieOptions);
+    throw error;
+  }
+};
+
+export const logout: RequestHandler = async (req, res) => {
+  const token: unknown = req.cookies[COOKIE_NAME];
+  if (typeof token === 'string' && token) await endSession(token);
+  res.clearCookie(COOKIE_NAME, cookieOptions);
+  res.json({ data: null });
+};
+
+export const me: RequestHandler = async (req, res) => {
+  const user = await UserModel.findById(currentUser(req).id).lean<User>();
+  if (!user) throw unauthorized();
+  res.json({ data: await toUserDto(user) });
+};
+
+export const changePassword: RequestHandler = async (req, res) => {
+  const input = changePasswordSchema.parse(req.body);
+  sendSession(res, await authService.changePassword(currentUser(req).id, input));
+};

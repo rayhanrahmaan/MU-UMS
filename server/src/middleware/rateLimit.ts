@@ -1,0 +1,53 @@
+import type { Request } from 'express';
+import { ipKeyGenerator, rateLimit } from 'express-rate-limit';
+import { AppError } from '../utils/errors';
+
+interface LimitOptions {
+  minutes: number;
+  limit: number;
+  message: string;
+  key?: (req: Request) => string;
+  countFailuresOnly?: boolean;
+}
+
+const ipKey = (req: Request) => ipKeyGenerator(req.ip ?? '');
+
+export function createLimiter({ minutes, limit, message, key = ipKey, countFailuresOnly = false }: LimitOptions) {
+  return rateLimit({
+    windowMs: minutes * 60_000,
+    limit,
+    standardHeaders: 'draft-8',
+    legacyHeaders: false,
+    skipSuccessfulRequests: countFailuresOnly,
+    keyGenerator: key,
+    handler: (_req, _res, next) => next(new AppError(429, 'RATE_LIMITED', message)),
+  });
+}
+
+const message = 'Too many sign-in attempts. Wait 15 minutes and try again';
+
+/** Stops password guessing against one account and across many accounts. */
+export const loginLimiters = [
+  createLimiter({ minutes: 15, limit: 60, message, countFailuresOnly: true }),
+  createLimiter({
+    minutes: 15,
+    limit: 8,
+    message,
+    countFailuresOnly: true,
+    key: (req) => `${ipKey(req)}|${String(req.body?.identifier ?? '').trim().toLowerCase().slice(0, 254)}`,
+  }),
+];
+
+export const refreshLimiter = createLimiter({
+  minutes: 5,
+  limit: 300,
+  message: 'Too many requests. Wait a few minutes and try again',
+});
+
+export const passwordLimiter = createLimiter({
+  minutes: 15,
+  limit: 10,
+  message: 'Too many attempts. Wait 15 minutes and try again',
+  countFailuresOnly: true,
+  key: (req) => req.currentUser?.id.toString() ?? ipKey(req),
+});
