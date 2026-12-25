@@ -3,7 +3,7 @@ import { ROLES, STUDENT_ID_PATTERN, university } from '@ums/shared';
 import { objectId, pageQuery } from '../../utils/validation';
 
 const name = z.string().trim().min(2, 'Enter the full name').max(120);
-const email = z.email('Enter a valid email address').trim().toLowerCase().max(254);
+const email = z.string().trim().toLowerCase().max(254).pipe(z.email('Enter a valid email address'));
 export const studentId = z
   .string()
   .trim()

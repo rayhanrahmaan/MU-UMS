@@ -5,6 +5,14 @@ import { ZodError } from 'zod';
 import { logger } from '../config/logger';
 import { AppError, notFound } from '../utils/errors';
 
+const fieldNames: Record<string, string> = {
+  loginId: 'login ID',
+  studentId: 'student ID',
+  employeeId: 'employee ID',
+  idCode: 'student ID code',
+  short: 'short name',
+};
+
 function toAppError(error: unknown): AppError | null {
   if (error instanceof AppError) return error;
 
@@ -32,7 +40,7 @@ function toAppError(error: unknown): AppError | null {
   };
   if (code === 11000) {
     const path = Object.keys(keyPattern ?? {})[0] ?? '';
-    const message = path ? `This ${path} is already in use` : 'This record already exists';
+    const message = path ? `This ${fieldNames[path] ?? path} is already in use` : 'This record already exists';
     return new AppError(409, 'DUPLICATE', message, [{ path, message }]);
   }
 

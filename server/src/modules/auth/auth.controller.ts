@@ -2,7 +2,7 @@ import type { CookieOptions, RequestHandler, Response } from 'express';
 import { API_BASE, type SessionDto } from '@ums/shared';
 import { isProduction } from '../../config/env';
 import { currentUser } from '../../middleware/auth';
-import { unauthorized } from '../../utils/errors';
+import { AppError, unauthorized } from '../../utils/errors';
 import { toUserDto } from '../users/user.dto';
 import { UserModel, type User } from '../users/user.model';
 import { changePasswordSchema, loginSchema } from './auth.schema';
@@ -36,7 +36,8 @@ export const refresh: RequestHandler = async (req, res) => {
   try {
     sendSession(res, await authService.refresh(token));
   } catch (error) {
-    res.clearCookie(COOKIE_NAME, cookieOptions);
+    // Keep the cookie when the database failed, so the user can try again.
+    if (error instanceof AppError) res.clearCookie(COOKIE_NAME, cookieOptions);
     throw error;
   }
 };

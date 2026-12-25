@@ -5,6 +5,7 @@ import { BrowserRouter } from 'react-router';
 import { App } from './App';
 import { ProjectNotice } from './components/layout/ProjectNotice';
 import { university } from './config/university.js';
+import { ToastProvider } from './components/ui/Toast';
 import { AuthProvider } from './features/auth/AuthProvider';
 import { queryClient } from './lib/queryClient';
 import './index.css';
@@ -17,7 +18,9 @@ createRoot(document.getElementById('root')!).render(
     <QueryClientProvider client={queryClient}>
       <BrowserRouter>
         <AuthProvider>
-          <App />
+          <ToastProvider>
+            <App />
+          </ToastProvider>
         </AuthProvider>
       </BrowserRouter>
     </QueryClientProvider>
