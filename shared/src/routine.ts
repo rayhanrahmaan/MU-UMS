@@ -344,6 +344,8 @@ export type ClashChecker = ReturnType<typeof createClashChecker>;
 export interface PublishCheckDto {
   clashes: string[];
   unplaced: number;
+  /** Registered students who would have two classes at the same time. */
+  studentsWithClash: number;
 }
 
 /** One weekly class as a student or a teacher sees it. */

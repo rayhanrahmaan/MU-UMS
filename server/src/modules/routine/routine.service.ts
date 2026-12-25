@@ -12,6 +12,7 @@ import {
 import { inTransaction } from '../../config/db';
 import { AppError, conflict, notFound } from '../../utils/errors';
 import { SemesterModel, type Semester } from '../academics/academics.models';
+import { EnrollmentModel } from '../registration/enrollment.model';
 import {
   countUnplaced,
   findAllClashes,
@@ -219,11 +220,32 @@ export function removeClass(id: string, entryId: string): Promise<RoutineBoardDt
   });
 }
 
+/** Counts registered students who would have two classes at the same time in this routine. */
+async function countStudentsWithClash({ routine, entries }: RoutineBoardDto): Promise<number> {
+  const slotsBySection = new Map<string, string[]>();
+  for (const { sectionId, day, startPeriod, length } of entries) {
+    const keys = slotKeysFor(day, startPeriod, length);
+    slotsBySection.set(sectionId, [...(slotsBySection.get(sectionId) ?? []), ...keys]);
+  }
+  const enrollments = await EnrollmentModel.find(
+    { semester: routine.semester.id, status: 'enrolled' },
+    'student section',
+  ).lean();
+  const slotsByStudent = new Map<string, string[]>();
+  for (const { student, section } of enrollments) {
+    const key = student.toString();
+    const slots = slotsBySection.get(section.toString()) ?? [];
+    slotsByStudent.set(key, [...(slotsByStudent.get(key) ?? []), ...slots]);
+  }
+  return [...slotsByStudent.values()].filter((slots) => new Set(slots).size < slots.length).length;
+}
+
 export async function getPublishCheck(id: string): Promise<PublishCheckDto> {
   const board = await getBoard(id);
   return {
     clashes: findAllClashes(board).map((problem) => problem.message),
     unplaced: countUnplaced(board),
+    studentsWithClash: await countStudentsWithClash(board),
   };
 }
 

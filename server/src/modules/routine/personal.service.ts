@@ -3,6 +3,7 @@ import type { PersonalRoutineDto, WeeklyClass } from '@ums/shared';
 import type { CurrentUser } from '../../middleware/auth';
 import { notFound } from '../../utils/errors';
 import { SemesterModel, type Course, type Semester } from '../academics/academics.models';
+import { EnrollmentModel } from '../registration/enrollment.model';
 import { StudentModel } from '../users/student.model';
 import { TeacherModel } from '../users/teacher.model';
 import { RoutineModel } from './routine.model';
@@ -47,7 +48,10 @@ export async function findLiveClasses(
 }
 
 /** Decides which classes belong to this user. */
-async function ownFilter(user: CurrentUser): Promise<{ source: PersonalRoutineDto['source']; filter: object }> {
+async function ownFilter(
+  user: CurrentUser,
+  semester: Types.ObjectId,
+): Promise<{ source: PersonalRoutineDto['source']; filter: object }> {
   if (user.role === 'teacher') {
     const teacher = await TeacherModel.findOne({ user: user.id }, '_id').lean();
     if (!teacher) throw notFound('Teacher record');
@@ -55,7 +59,10 @@ async function ownFilter(user: CurrentUser): Promise<{ source: PersonalRoutineDt
   }
   const student = await StudentModel.findOne({ user: user.id }, 'cohort').lean();
   if (!student) throw notFound('Student record');
-  return { source: 'cohort', filter: { cohort: student.cohort } };
+  const sections = await EnrollmentModel.distinct('section', { student: student._id, semester, status: 'enrolled' });
+  return sections.length > 0
+    ? { source: 'registered', filter: { section: { $in: sections } } }
+    : { source: 'cohort', filter: { cohort: student.cohort } };
 }
 
 export async function getPersonalRoutine(user: CurrentUser): Promise<PersonalRoutineDto> {
@@ -69,7 +76,7 @@ export async function getPersonalRoutine(user: CurrentUser): Promise<PersonalRou
       classes: [],
     };
   }
-  const { source, filter } = await ownFilter(user);
+  const { source, filter } = await ownFilter(user, semester._id);
   const classes = await findLiveClasses(semester._id, { ...filter });
   return {
     semester: {

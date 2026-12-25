@@ -40,7 +40,7 @@ export function PublishDialog({ routineId, onClose, onPublished }: PublishDialog
   function renderContent() {
     if (check.isPending) return <LoadingRows rows={2} />;
     if (check.isError) return <ErrorState error={check.error} onRetry={() => void check.refetch()} />;
-    const { clashes, unplaced } = check.data;
+    const { clashes, unplaced, studentsWithClash } = check.data;
     if (clashes.length > 0) {
       return (
         <>
@@ -63,6 +63,13 @@ export function PublishDialog({ routineId, onClose, onPublished }: PublishDialog
           <p className="mt-2 flex items-start gap-2 font-semibold text-caution">
             <TriangleAlert size={20} className="mt-px shrink-0" aria-hidden />
             {unplaced} {unplaced === 1 ? 'class has' : 'classes have'} no place yet and will not appear.
+          </p>
+        )}
+        {studentsWithClash > 0 && (
+          <p className="mt-2 flex items-start gap-2 font-semibold text-caution">
+            <TriangleAlert size={20} className="mt-px shrink-0" aria-hidden />
+            {studentsWithClash} registered {studentsWithClash === 1 ? 'student' : 'students'} would have two classes at
+            the same time.
           </p>
         )}
         {error !== null && (
