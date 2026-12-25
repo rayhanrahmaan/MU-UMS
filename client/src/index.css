@@ -1,0 +1,64 @@
+@import '@fontsource-variable/montserrat/wght.css';
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Montserrat Variable', 'Segoe UI', system-ui, sans-serif;
+
+  --color-navy: #141b4d;
+  --color-navy-deep: #0e1338;
+  --color-crimson: #e31e24;
+  --color-crimson-dark: #b9151a;
+  --color-slate: #525252;
+  --color-royal: #2563eb;
+  --color-royal-dark: #1d4ed8;
+  --color-canvas: #f4f6fa;
+  --color-line: #dfe3ec;
+  --color-field: #858da0;
+  --color-positive: #15803d;
+  --color-caution: #b45309;
+
+  --radius-card: 20px;
+  --radius-control: 12px;
+  --shadow-card: 0 1px 2px rgb(20 27 77 / 0.04), 0 8px 24px -12px rgb(20 27 77 / 0.14);
+  --shadow-raised: 0 24px 60px -20px rgb(20 27 77 / 0.35);
+
+  --default-transition-duration: 150ms;
+  --default-transition-timing-function: ease-out;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-canvas font-sans text-[15px] leading-[1.55] font-medium text-slate antialiased;
+  }
+  button:not(:disabled),
+  [role='button'] {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-royal);
+    outline-offset: 2px;
+  }
+  .bg-navy :focus-visible,
+  .on-navy :focus-visible {
+    outline-color: white;
+  }
+}
+
+@utility band {
+  position: absolute;
+  transform: skewX(-18deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+}

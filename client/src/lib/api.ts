@@ -1,0 +1,107 @@
+import { API_BASE, type ApiErrorBody, type FieldIssue, type SessionDto } from '@ums/shared';
+
+export class ApiError extends Error {
+  constructor(
+    readonly status: number,
+    readonly code: string,
+    message: string,
+    readonly details?: unknown,
+  ) {
+    super(message);
+    this.name = 'ApiError';
+  }
+
+  /** Messages by field name, for errors that belong to form fields. */
+  get fields(): Record<string, string> {
+    if (!Array.isArray(this.details)) return {};
+    const issues = this.details as FieldIssue[];
+    return Object.fromEntries(issues.filter((issue) => issue.path).map((issue) => [issue.path, issue.message]));
+  }
+}
+
+export const messageOf = (error: unknown) =>
+  error instanceof ApiError ? error.message : 'Something went wrong. Please try again';
+
+interface RequestOptions {
+  method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
+  body?: unknown;
+  query?: Record<string, string | number | boolean>;
+}
+
+// Kept in memory only, so other scripts cannot read it from browser storage.
+let accessToken: string | null = null;
+let onSessionEnded: () => void = () => {};
+
+export const setAccessToken = (token: string | null) => {
+  accessToken = token;
+};
+export const setSessionEndedHandler = (handler: () => void) => {
+  onSessionEnded = handler;
+};
+
+async function send<T>(path: string, { method = 'GET', body, query }: RequestOptions): Promise<T> {
+  const search = query ? `?${new URLSearchParams(Object.entries(query).map(([key, value]) => [key, String(value)]))}` : '';
+  const headers = new Headers();
+  if (accessToken) headers.set('Authorization', `Bearer ${accessToken}`);
+  if (body !== undefined) headers.set('Content-Type', 'application/json');
+
+  let response: Response;
+  try {
+    response = await fetch(`${API_BASE}${path}${search}`, {
+      method,
+      headers,
+      credentials: 'same-origin',
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+  } catch {
+    throw new ApiError(0, 'NETWORK', 'The server cannot be reached. Check your connection and try again');
+  }
+
+  const payload = (await response.json().catch(() => null)) as { data: T } | ApiErrorBody | null;
+  if (response.ok && payload && 'data' in payload) return payload.data;
+  const error = payload && 'error' in payload ? payload.error : null;
+  throw new ApiError(
+    response.status,
+    error?.code ?? 'UNKNOWN',
+    error?.message ?? 'The server did not answer correctly. Please try again',
+    error?.details,
+  );
+}
+
+let pendingRefresh: Promise<SessionDto | null> | null = null;
+
+/**
+ * Gets a new access token with the refresh cookie. A refresh token works once, so calls in
+ * this tab share one request, and a browser lock makes other tabs wait for the new cookie.
+ */
+export function refreshSession(): Promise<SessionDto | null> {
+  pendingRefresh ??= (async () => {
+    const run = () => send<SessionDto | null>('/auth/refresh', { method: 'POST' });
+    const session = navigator.locks ? await navigator.locks.request('ums-refresh', run) : await run();
+    setAccessToken(session?.accessToken ?? null);
+    return session;
+  })().finally(() => {
+    pendingRefresh = null;
+  });
+  return pendingRefresh;
+}
+
+export async function api<T>(path: string, options: RequestOptions = {}): Promise<T> {
+  try {
+    return await send<T>(path, options);
+  } catch (error) {
+    if (!(error instanceof ApiError) || error.status !== 401) throw error;
+    if (error.code === 'TOKEN_INVALID') {
+      const session = await refreshSession().catch((refreshError: unknown) => {
+        if (refreshError instanceof ApiError && refreshError.status === 401) return null;
+        throw refreshError;
+      });
+      if (session) return send<T>(path, options);
+    } else if (error.code !== 'SESSION_ENDED' && error.code !== 'UNAUTHORIZED') {
+      throw error;
+    }
+    setAccessToken(null);
+    onSessionEnded();
+    throw error;
+  }
+}
