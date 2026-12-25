@@ -4,6 +4,7 @@ import { AppError, conflict, invalidField, notFound } from '../../utils/errors';
 import { escapeRegex } from '../../utils/validation';
 import { CohortModel, CourseModel, SemesterModel } from '../academics/academics.models';
 import { requireActive } from '../academics/resource';
+import { isSectionPlaced } from '../routine/routine.usage';
 import { TeacherModel } from '../users/teacher.model';
 import type { User } from '../users/user.model';
 import { SectionModel, type Section } from './section.model';
@@ -110,6 +111,14 @@ export async function updateSection(id: string, input: UpdateSectionInput): Prom
   if (!current) throw notFound('Section');
   await checkRefs(input);
 
+  const isMoving = String(current.teacher) !== input.teacher || String(current.cohort ?? '') !== (input.cohort ?? '');
+  const isGrowing = input.capacity > current.capacity;
+  if ((isMoving || isGrowing) && (await isSectionPlaced([current._id]))) {
+    throw conflict(
+      'This section has classes in a routine. Remove them there before you change its teacher or cohort, or raise its capacity',
+    );
+  }
+
   const isNewDistribution =
     JSON.stringify(input.markDistribution) !==
     JSON.stringify(current.markDistribution.map(({ name, max }) => ({ name, max })));
@@ -130,6 +139,9 @@ export async function updateSection(id: string, input: UpdateSectionInput): Prom
 }
 
 export async function setSectionArchived(id: string, isArchived: boolean): Promise<SectionDto> {
+  if (isArchived && (await isSectionPlaced([id]))) {
+    throw conflict('This section has classes in a routine. Remove them there first');
+  }
   const filter = isArchived ? { _id: id, enrolledCount: 0 } : { _id: id };
   const result = await SectionModel.updateOne(filter, { $set: { isArchived } });
   if (result.matchedCount === 0) {

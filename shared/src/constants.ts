@@ -36,6 +36,9 @@ export const ROOM_TYPE_LABELS: Record<RoomType, string> = {
 export const RESULT_STATUSES = ['draft', 'submitted', 'approved', 'published'] as const;
 export type ResultStatus = (typeof RESULT_STATUSES)[number];
 
+export const ROUTINE_STATUSES = ['draft', 'published', 'archived'] as const;
+export type RoutineStatus = (typeof ROUTINE_STATUSES)[number];
+
 /** The parts of a course mark. A new section starts with these, and they always add up to 100. */
 export const DEFAULT_MARK_DISTRIBUTION = [
   { name: 'Attendance', max: 10 },

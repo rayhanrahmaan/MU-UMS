@@ -17,6 +17,12 @@ export function hasBreakAfter(periods: readonly Period[], index: number): boolea
   return Boolean(current && next && current.end !== next.start);
 }
 
+/** Names one period of the week, such as "0-1" for Sunday, second period. */
+export const slotKey = (day: number, period: number) => `${day}-${period}`;
+
+export const slotKeysFor = (day: number, startPeriod: number, length: number) =>
+  Array.from({ length }, (_, offset) => slotKey(day, startPeriod + offset));
+
 /** Returns a problem description, or null when the periods are in order and do not overlap. */
 export function findPeriodProblem(periods: readonly Period[]): string | null {
   for (const [index, period] of periods.entries()) {

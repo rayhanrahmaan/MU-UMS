@@ -1,17 +1,19 @@
 import type { Types } from 'mongoose';
-import type {
-  CohortDto,
-  CourseDto,
-  DepartmentDto,
-  ProgramDto,
-  Ref,
-  RoomDto,
-  SemesterDto,
-  SetupSummaryDto,
-  Term,
+import {
+  hasBreakAfter,
+  type CohortDto,
+  type CourseDto,
+  type DepartmentDto,
+  type ProgramDto,
+  type Ref,
+  type RoomDto,
+  type SemesterDto,
+  type SetupSummaryDto,
+  type Term,
 } from '@ums/shared';
 import { inTransaction } from '../../config/db';
 import { conflict, invalidField, notFound } from '../../utils/errors';
+import { isRoomUsed, isSectionPlaced, isSemesterPlanned } from '../routine/routine.usage';
 import { SectionModel } from '../sections/section.model';
 import { StudentModel } from '../users/student.model';
 import { TeacherModel } from '../users/teacher.model';
@@ -158,6 +160,14 @@ const courses = createResource({
   }),
   async prepare(input, id) {
     await requireActive(DepartmentModel, input.department, 'department', 'department');
+    if (id) {
+      const current = await CourseModel.findById(id).lean();
+      const before = current?.meetings.map(({ kind, perWeek, length, roomType }) => ({ kind, perWeek, length, roomType }));
+      const isNewPlan = JSON.stringify(before) !== JSON.stringify(input.meetings);
+      if (isNewPlan && (await isSectionPlaced(await SectionModel.distinct('_id', { course: id })))) {
+        throw invalidField('meetings', 'A routine uses these classes. Remove them there before you change this');
+      }
+    }
     if (input.prerequisites.length === 0) return;
     const found = await CourseModel.countDocuments({ _id: { $in: input.prerequisites } });
     if (found !== input.prerequisites.length) throw invalidField('prerequisites', 'Choose courses that exist');
@@ -178,6 +188,9 @@ const rooms = createResource({
   searchFields: ['name'],
   sort: { name: 1 },
   optionLabel: (doc: Room) => doc.name,
+  async beforeArchive(doc: Room) {
+    if (await isRoomUsed(doc._id)) throw conflict('A routine uses this room. Move its classes first');
+  },
   toDto: (doc: Room): RoomDto => ({
     id: idOf(doc),
     name: doc.name,
@@ -205,6 +218,12 @@ const toSemesterDto = (doc: Semester): SemesterDto => ({
 
 export const semesterName = (term: Term, year: number) => `${term[0]!.toUpperCase()}${term.slice(1)} ${year}`;
 
+type Slots = Pick<Semester, 'workingDays' | 'periods'>;
+const slotShape = ({ workingDays, periods }: Slots) =>
+  JSON.stringify([workingDays, periods.map((_, index) => hasBreakAfter(periods, index))]);
+/** True when every class of a routine would still fit after the change. */
+const hasSameSlots = (a: Slots, b: Slots) => slotShape(a) === slotShape(b);
+
 const semesters = createResource({
   label: 'Semester',
   model: SemesterModel,
@@ -213,7 +232,15 @@ const semesters = createResource({
   sort: { startDate: -1 },
   optionLabel: (doc: Semester) => doc.name,
   toDto: toSemesterDto,
-  async prepare(input) {
+  async prepare(input, id) {
+    const current = id ? await SemesterModel.findById(id).lean() : null;
+    if (current && !hasSameSlots(current, input) && (await isSemesterPlanned(current._id))) {
+      const isNewDays = current.workingDays.join() !== input.workingDays.join();
+      throw invalidField(
+        isNewDays ? 'workingDays' : 'periods',
+        'This semester has a routine. You can change period times, but not the days, the number of periods or the break',
+      );
+    }
     return { name: semesterName(input.term, input.year) };
   },
   beforeArchive(doc: Semester) {
