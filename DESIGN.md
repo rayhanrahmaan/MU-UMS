@@ -64,6 +64,8 @@ Montserrat variable, self-hosted. Body text is 15px with a line height of 1.55.
 
 ## Layout
 
+- Use the named breakpoints (`sm`, `md`, `lg`, `xl`). A breakpoint in px can lose to them, because
+  they are in rem and Tailwind does not sort the two units together.
 - Each role has its own dashboard layout. Start from the question the role asks first:
   student "where do I go next", teacher "start my class", admin "what needs me".
 - One main element per screen. Avoid rows of identical boxes. Use lists, a wide and a narrow
@@ -128,14 +130,19 @@ search, filters and rows inside a form.
 
 ## Footer
 
-- Navy. 64px above the content, 40px before the bottom bar, 48px between columns.
-- Four columns from 1140px (1.3, 1.7, 0.8, 1.2), two from 640px, one below. On phones, Departments and
-  Quick links are accordions.
-- Titles: 17px bold `coral` with a crimson line, 28px wide.
+- Compact and navy: about 320px high on a laptop with the bottom bar, never more than 360px.
+- 40px above the content, 28px before the bottom bar, 40px between columns. The bottom bar is 52px high.
+- Four columns from 1024px (1.2, 2, 0.8, 1.3), two from 640px, one below. On phones, Departments and
+  Quick links are accordions. Departments use two inner columns of 4 with a 24px gap.
+- Logo 170px wide. Tagline 14px, at most 230px wide.
+- Titles: 15px bold `coral` with a crimson line, 24px wide and 2px high.
+- Links 14px with 8px between them. On phones every link and button is at least 44px high.
+- The email address stays on one line with its copy button.
 - Link hover: white text moves 6px right and a slanted crimson mark appears outside the text. Use transforms,
   so nothing else moves.
-- Contact hover: the 40px icon square turns crimson and its icon white.
-- Links that leave the app open a new tab, show an external icon in lists and say so to screen readers.
+- Contact hover: the 32px icon square turns crimson and its icon white.
+- Links that leave the app open a new tab and say so to screen readers. In lists an external icon shows on
+  hover and keyboard focus. Its space is always kept.
 
 ## Content cards on the login page
 

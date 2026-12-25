@@ -20,14 +20,14 @@ function Section({ title, isCollapsible, children }: SectionProps) {
   const contentId = useId();
   return (
     <div>
-      <h2 className="text-[17px] leading-6 font-bold text-coral">
+      <h2 className="text-[15px] leading-5 font-bold text-coral">
         {isCollapsible && (
           <button
             type="button"
             aria-expanded={isOpen}
             aria-controls={contentId}
             onClick={() => setIsOpen((value) => !value)}
-            className="flex w-full items-center justify-between py-1 text-left sm:hidden"
+            className="flex min-h-11 w-full items-center justify-between text-left sm:hidden"
           >
             {title}
             <ChevronDown size={20} aria-hidden className={cx('transition', isOpen && 'rotate-180')} />
@@ -35,7 +35,7 @@ function Section({ title, isCollapsible, children }: SectionProps) {
         )}
         <span className={cx(isCollapsible && 'hidden sm:inline')}>{title}</span>
       </h2>
-      <span aria-hidden className="mt-2 block h-[3px] w-7 bg-crimson" />
+      <span aria-hidden className="mt-1.5 block h-0.5 w-6 bg-crimson" />
       <div
         id={contentId}
         className={cx(
@@ -46,7 +46,7 @@ function Section({ title, isCollapsible, children }: SectionProps) {
       >
         {/* The side padding leaves room for the hover mark, which sits outside the text. */}
         <div className={cx(isCollapsible && '-mx-2 min-h-0 overflow-hidden px-2 sm:overflow-visible')}>
-          <div className="pt-5">{children}</div>
+          <div className="pt-3.5">{children}</div>
         </div>
       </div>
     </div>
@@ -57,7 +57,29 @@ interface FooterLinkProps {
   href: string;
   isExternal?: boolean;
   onClick?: (event: MouseEvent) => void;
-  children: ReactNode;
+  children: string;
+}
+
+/**
+ * The icon shows on hover and focus, but its space is always kept. It stays on the same line
+ * as the last word, so it can never wrap alone and add an empty line.
+ */
+function ExternalText({ children }: { children: string }) {
+  const lastSpace = children.lastIndexOf(' ') + 1;
+  return (
+    <>
+      {children.slice(0, lastSpace)}
+      <span className="whitespace-nowrap">
+        {children.slice(lastSpace)}
+        <ExternalLink
+          size={12}
+          aria-hidden
+          className="ml-1 inline-block align-[-1px] opacity-0 transition group-hover/link:opacity-100 group-focus-visible/link:opacity-100"
+        />
+      </span>
+      <span className="sr-only"> (opens in a new tab)</span>
+    </>
+  );
 }
 
 /** The text moves with a transform and the mark is positioned outside it, so nothing else shifts. */
@@ -67,28 +89,22 @@ function FooterLink({ href, isExternal, onClick, children }: FooterLinkProps) {
       href={href}
       onClick={onClick}
       {...(isExternal && { target: '_blank', rel: 'noreferrer' })}
-      className="group/link relative block text-[15px] leading-[1.4] text-white/80 transition hover:text-white focus-visible:text-white"
+      className="group/link relative flex items-center text-white/80 transition hover:text-white focus-visible:text-white max-sm:min-h-11"
     >
       <span
         aria-hidden
-        className="absolute top-[0.25em] -left-1 h-3 w-1 -skew-x-[18deg] bg-crimson opacity-0 transition group-hover/link:opacity-100 group-focus-visible/link:opacity-100"
+        className="absolute top-1 -left-1 h-3 w-1 -skew-x-[18deg] bg-crimson opacity-0 transition group-hover/link:opacity-100 group-focus-visible/link:opacity-100"
       />
       <span className="block transition motion-safe:group-hover/link:translate-x-1.5 motion-safe:group-focus-visible/link:translate-x-1.5">
-        {children}
-        {isExternal && (
-          <>
-            <ExternalLink size={13} aria-hidden className="ml-1.5 inline-block align-[-1px] opacity-70" />
-            <span className="sr-only"> (opens in a new tab)</span>
-          </>
-        )}
+        {isExternal ? <ExternalText>{children}</ExternalText> : children}
       </span>
     </a>
   );
 }
 
 const ContactIcon = ({ icon: Icon }: { icon: LucideIcon }) => (
-  <span className="grid size-10 shrink-0 place-items-center rounded-control bg-white/10 text-coral transition group-hover/contact:bg-crimson group-hover/contact:text-white">
-    <Icon size={19} aria-hidden />
+  <span className="grid size-8 shrink-0 place-items-center rounded-[10px] bg-white/10 text-coral transition group-hover/contact:bg-crimson group-hover/contact:text-white">
+    <Icon size={16} aria-hidden />
   </span>
 );
 
@@ -116,9 +132,9 @@ function CopyEmailButton() {
         type="button"
         onClick={() => void copy()}
         aria-label="Copy email address"
-        className="grid size-9 place-items-center rounded-[10px] text-white/80 transition hover:bg-white/10 hover:text-white motion-safe:active:scale-95"
+        className="grid size-8 place-items-center rounded-[10px] text-white/80 transition hover:bg-white/10 hover:text-white motion-safe:active:scale-95 max-sm:size-11"
       >
-        <Icon key={result} size={17} aria-hidden className={cx(result && 'animate-pop')} />
+        <Icon key={result} size={16} aria-hidden className={cx(result && 'animate-pop')} />
       </button>
       {/* Placed above the button, so the row keeps its width. */}
       <span
@@ -134,33 +150,23 @@ function CopyEmailButton() {
   );
 }
 
-/** Lets a narrow column break an email address after the @ sign. */
-function BreakableEmail() {
-  const [user, domain] = email.split('@');
-  return (
-    <>
-      {user}@<wbr />
-      {domain}
-    </>
-  );
-}
-
-const contactLink = 'transition hover:text-white focus-visible:text-white';
+const contactLink =
+  'flex items-center gap-2.5 transition hover:text-white focus-visible:text-white max-sm:min-h-11';
 
 export function PublicFooter({ links }: { links: PageLink[] }) {
   return (
-    <footer className="bg-navy text-[15px] text-white/80">
+    <footer className="bg-navy text-sm leading-[19px] text-white/80">
       <div className="mx-auto max-w-[1200px] px-4 md:px-8">
-        <div className="grid items-start gap-12 pt-16 pb-10 sm:grid-cols-2 min-[1140px]:grid-cols-[1.3fr_1.7fr_0.8fr_1.2fr]">
+        <div className="grid items-start gap-10 pt-10 pb-7 max-sm:gap-6 sm:grid-cols-2 lg:grid-cols-[1.2fr_2fr_0.8fr_minmax(max-content,1.3fr)]">
           <div>
-            <img src={images.logoWhite} alt={name} width={1632} height={392} loading="lazy" className="h-auto w-[200px]" />
-            <p className="mt-5 max-w-[300px]">{tagline}</p>
+            <img src={images.logoWhite} alt={name} width={1632} height={392} loading="lazy" className="h-auto w-[170px]" />
+            <p className="mt-3 max-w-[230px]">{tagline}</p>
           </div>
 
           <Section title="Departments" isCollapsible>
-            <div className="grid gap-x-6 gap-y-3 min-[420px]:grid-cols-2">
+            <div className="grid gap-x-6 sm:grid-cols-2">
               {departmentColumns.map((column, index) => (
-                <ul key={index} className="space-y-3">
+                <ul key={index} className="sm:space-y-2">
                   {column.map((item) => (
                     <li key={item.short}>
                       <FooterLink href={item.url} isExternal>
@@ -174,7 +180,7 @@ export function PublicFooter({ links }: { links: PageLink[] }) {
           </Section>
 
           <Section title="Quick links" isCollapsible>
-            <ul className="space-y-3">
+            <ul className="sm:space-y-2">
               {links.map(({ href, label, onSelect }) => (
                 <li key={href}>
                   <FooterLink
@@ -195,27 +201,20 @@ export function PublicFooter({ links }: { links: PageLink[] }) {
           </Section>
 
           <Section title="Contact">
-            <ul className="space-y-4 leading-snug">
-              <li className="group/contact flex items-center gap-3">
+            <ul className="space-y-2.5">
+              <li className="group/contact flex items-center gap-2.5">
                 <ContactIcon icon={MapPin} />
-                <span>{fullAddress}</span>
+                <span className="max-w-[180px]">{fullAddress}</span>
               </li>
               <li className="group/contact flex items-center gap-1">
-                <a href={`mailto:${email}`} className={cx('flex min-w-0 items-center gap-3', contactLink)}>
+                <a href={`mailto:${email}`} className={contactLink}>
                   <ContactIcon icon={Mail} />
-                  <span className="min-w-0">
-                    <BreakableEmail />
-                  </span>
+                  <span className="whitespace-nowrap">{email}</span>
                 </a>
                 <CopyEmailButton />
               </li>
               <li className="group/contact">
-                <a
-                  href={website}
-                  target="_blank"
-                  rel="noreferrer"
-                  className={cx('flex items-center gap-3', contactLink)}
-                >
+                <a href={website} target="_blank" rel="noreferrer" className={contactLink}>
                   <ContactIcon icon={Globe} />
                   <span>
                     University website
@@ -227,12 +226,12 @@ export function PublicFooter({ links }: { links: PageLink[] }) {
           </Section>
         </div>
 
-        <div className="flex flex-col items-start gap-4 border-t border-white/15 py-5 text-[13px] sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col items-start gap-3 border-t border-white/15 text-[13px] max-sm:py-4 sm:min-h-13 sm:flex-row sm:items-center sm:justify-between">
           <p className="max-w-3xl">{projectNotice}</p>
           <button
             type="button"
             onClick={() => window.scrollTo({ top: 0 })}
-            className="group/top inline-flex h-10 shrink-0 items-center gap-2 rounded-control border border-white/25 px-4 font-bold text-white transition hover:border-white/60 hover:bg-white/10 motion-safe:active:scale-97"
+            className="group/top inline-flex h-9 shrink-0 items-center gap-2 rounded-control border border-white/25 px-4 font-bold text-white transition hover:border-white/60 hover:bg-white/10 motion-safe:active:scale-97 max-sm:h-11"
           >
             Back to top
             <ArrowUp size={16} aria-hidden className="transition motion-safe:group-hover/top:-translate-y-1" />
