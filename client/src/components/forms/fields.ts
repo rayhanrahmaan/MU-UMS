@@ -14,7 +14,8 @@ export type FieldKind =
   | 'days'
   | 'periods'
   | 'meetings'
-  | 'slots';
+  | 'slots'
+  | 'marks';
 
 export interface FieldDef {
   name: string;
@@ -37,9 +38,13 @@ export const toNumber = (value: unknown) => (value === '' || value === null ? nu
 /** Turns the text of the inputs into the types that the API expects. */
 export function toRequestBody(fields: FieldDef[], values: FormValues): FormValues {
   return Object.fromEntries(
-    fields.map(({ name, kind }) => {
+    fields.map(({ name, kind, isOptional }) => {
       const value = values[name];
       if (kind === 'number') return [name, toNumber(value)];
+      if (kind === 'select' && isOptional) return [name, value || null];
+      if (kind === 'marks') {
+        return [name, (value as FormValues[]).map((part) => ({ ...part, max: toNumber(part.max) }))];
+      }
       if (kind === 'datetime') return [name, fromLocalInput(value)];
       if (kind === 'meetings') {
         return [

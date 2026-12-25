@@ -5,6 +5,7 @@ import {
   MEETING_KINDS,
   ROOM_TYPE_LABELS,
   ROOM_TYPES,
+  TOTAL_MARKS,
   WEEKDAYS,
   type Period,
   type Ref,
@@ -215,6 +216,52 @@ export function MultiSelect({ value, onChange, options, label }: EditorProps<str
         {matches.length === 0 && <li className="px-2 py-1.5 text-sm">Nothing found</li>}
       </ul>
       <p className="border-t border-line px-3.5 py-2 text-xs font-semibold tabular-nums">{value.length} selected</p>
+    </div>
+  );
+}
+
+export function MarksEditor({ value, onChange }: EditorProps<FormValues>) {
+  const total = value.reduce((sum, part) => sum + (Number(part.max) || 0), 0);
+  return (
+    <div className="space-y-2">
+      {value.map((part, index) => (
+        <div key={index} className="flex items-center gap-2">
+          <Input
+            aria-label={`Part ${index + 1} name`}
+            value={part.name}
+            onChange={(event) => onChange(replaceAt(value, index, { name: event.target.value }))}
+          />
+          <div className="w-28 shrink-0">
+            <Input
+              type="number"
+              min={1}
+              max={TOTAL_MARKS}
+              aria-label={`Part ${index + 1} marks`}
+              value={part.max}
+              onChange={(event) => onChange(replaceAt(value, index, { max: event.target.value }))}
+              className="tabular-nums"
+            />
+          </div>
+          <RemoveButton
+            label={`Remove part ${index + 1}`}
+            disabled={value.length === 1}
+            onClick={() => onChange(removeAt(value, index))}
+          />
+        </div>
+      ))}
+      <div className="flex items-center justify-between">
+        <Button
+          variant="quiet"
+          size="sm"
+          disabled={value.length >= 8}
+          onClick={() => onChange([...value, { name: '', max: '' }])}
+        >
+          <Plus size={16} aria-hidden /> Add part
+        </Button>
+        <p className={cx('text-sm font-bold tabular-nums', total === TOTAL_MARKS ? 'text-positive' : 'text-caution')}>
+          {total} of {TOTAL_MARKS} marks
+        </p>
+      </div>
     </div>
   );
 }

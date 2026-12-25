@@ -12,6 +12,7 @@ academicsRouter.get('/semesters/active', controller.activeSemester);
 academicsRouter.use(requireRole('admin'));
 academicsRouter.get('/summary', controller.setupSummary);
 academicsRouter.post('/semesters/:id/activate', controller.activateSemester);
+academicsRouter.patch('/semesters/:id/registration', controller.setRegistrationWindow);
 
 for (const [name, resource] of Object.entries(resources)) {
   const { list, options, create, update, setArchived } = controller.resourceController(resource);

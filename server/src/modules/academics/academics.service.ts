@@ -262,6 +262,16 @@ export async function getActiveSemester(): Promise<SemesterDto | null> {
   return semester ? toSemesterDto(semester) : null;
 }
 
+export async function setRegistrationWindow(id: string, input: schemas.RegistrationWindowInput): Promise<SemesterDto> {
+  const semester = await SemesterModel.findOneAndUpdate(
+    { _id: id, isArchived: false },
+    { $set: input },
+    { returnDocument: 'after', runValidators: true },
+  ).lean<Semester>();
+  if (!semester) throw notFound('Semester');
+  return toSemesterDto(semester);
+}
+
 export async function activateSemester(id: string): Promise<SemesterDto> {
   return inTransaction(async (session) => {
     const semester = await SemesterModel.findOne({ _id: id, isArchived: false }).session(session);

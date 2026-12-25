@@ -3,7 +3,7 @@
 | Step | Scope | Status |
 | --- | --- | --- |
 | 1 | Foundation, login and academic setup | Done, features untested |
-| 2 | Class routine and course registration | Not started |
+| 2 | Class routine and course registration | Done, features untested |
 | 3 | Live QR attendance and results | Not started |
 | 4 | CGPA planner, transcript and admit card | Not started |
 | 5 | Auto routine, dashboards and release | Not started |
@@ -26,9 +26,20 @@
 - `User` has no name field, so admin and staff accounts show their login ID.
 - Semester names come from the term and the year.
 - `MainButton` (navy and crimson) completes forms. `Button` primary (blue) is for actions outside forms.
+- The app and the seed always open the database `ums`, whatever the connection string says.
+- Clash rules live in `shared/src/routine.ts`. The grid shows them and the server enforces them.
+- Only drafts change. To change the live routine, copy it to a new draft and publish that.
+- Each edit raises the routine revision inside a transaction, so parallel edits run one after another.
+- `RoutineEntry` also stores `meetingIndex`, the weekly class of the course that it fills.
+- `Student` also stores `registrationRevision`. Parallel registrations of one student conflict on it.
+- A dropped course keeps its enrollment record with the status `dropped`.
+- A prerequisite counts as passed only with a published result above F.
+- Students can take a section of another cohort. Class times come from the live routine only.
+- Before registration a student sees the plan of the cohort, and after it the registered courses.
+- A section with classes in a routine cannot change its teacher or cohort, or raise its capacity.
+- The seed creates missing records and keeps existing ones. Demo accounts get their demo values and password again.
 
 ## Open for later steps
 
-- Step 2: use the routine on the student and teacher dashboards.
 - Step 5: replace `demoContent.ts` with the notices and events API, add the notification bell, build the full
   role dashboards, add security headers.

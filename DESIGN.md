@@ -74,6 +74,20 @@ Montserrat variable, self-hosted. Body text is 15px with a line height of 1.55.
 - Tables become stacked rows below 768px. Actions stay reachable with a thumb.
 - The project notice shows on every page.
 
+## Routine and registration
+
+- The week grid has one column per working day and one row per period. The break is a thin row of its own.
+- A class card has a coloured left edge: royal for theory, navy for lab. The word "lab" is always written too.
+- While a class looks for a place, free slots are green with a check mark and the room. Blocked slots are red
+  with a reason of two or three words. The full reason shows as a message after a click or drop.
+- Every drag has a second way: select the class, then choose a slot. This works with touch and keyboard.
+- A card slides to its new place in 220ms. A card that cannot be saved slides back.
+- Admin: full editor. Teacher: the whole week and the load per day. Student: one day as a timeline.
+- `SegmentedControl` is the app tab style for a choice inside a page.
+- Registration: in the small week, registered classes are navy, the preview is dashed royal and a clash is crimson.
+  The credit meter shows the credits of the previewed course in a lighter colour.
+- A blocked section has no button. It shows the reason instead.
+
 ## Charts
 
 - Horizontal grid lines in `line`, no chart border, axis labels 12px in `slate`.

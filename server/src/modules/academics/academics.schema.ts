@@ -74,6 +74,28 @@ const moment = z.iso
   .transform((value) => new Date(value))
   .nullable();
 
+interface WindowInput {
+  registrationOpensAt: Date | null;
+  registrationClosesAt: Date | null;
+}
+function checkWindow({ registrationOpensAt: opens, registrationClosesAt: closes }: WindowInput, ctx: z.RefinementCtx) {
+  const add = (path: string, message: string) => ctx.addIssue({ code: 'custom', path: [path], message });
+  if (Boolean(opens) !== Boolean(closes)) {
+    add(opens ? 'registrationClosesAt' : 'registrationOpensAt', 'Set both times, or leave both empty');
+  } else if (opens && closes && closes <= opens) {
+    add('registrationClosesAt', 'Registration must close after it opens');
+  }
+}
+
+export const registrationWindowSchema = z
+  .object({
+    registrationOpensAt: moment,
+    registrationClosesAt: moment,
+    maxCredits: z.number('Enter a number').min(1).max(60),
+  })
+  .superRefine(checkWindow);
+export type RegistrationWindowInput = z.output<typeof registrationWindowSchema>;
+
 export const semesterSchema = z
   .object({
     term: z.enum(TERMS),
@@ -92,12 +114,7 @@ export const semesterSchema = z
   .superRefine((value, ctx) => {
     const add = (path: string, message: string) => ctx.addIssue({ code: 'custom', path: [path], message });
     if (value.endDate <= value.startDate) add('endDate', 'The end date must be after the start date');
-    const { registrationOpensAt: opens, registrationClosesAt: closes } = value;
-    if (Boolean(opens) !== Boolean(closes)) {
-      add(opens ? 'registrationClosesAt' : 'registrationOpensAt', 'Set both times, or leave both empty');
-    } else if (opens && closes && closes <= opens) {
-      add('registrationClosesAt', 'Registration must close after it opens');
-    }
+    checkWindow(value, ctx);
     const problem = findPeriodProblem(value.periods);
     if (problem) add('periods', problem);
   });

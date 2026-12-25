@@ -1,7 +1,7 @@
 import type { RequestHandler } from 'express';
 import { z } from 'zod';
 import { idParams } from '../../utils/validation';
-import { listQuery } from './academics.schema';
+import { listQuery, registrationWindowSchema } from './academics.schema';
 import * as service from './academics.service';
 import type { Resource } from './resource';
 
@@ -34,6 +34,11 @@ export const activeSemester: RequestHandler = async (_req, res) => {
 
 export const activateSemester: RequestHandler = async (req, res) => {
   res.json({ data: await service.activateSemester(idParams.parse(req.params).id) });
+};
+
+export const setRegistrationWindow: RequestHandler = async (req, res) => {
+  const { id } = idParams.parse(req.params);
+  res.json({ data: await service.setRegistrationWindow(id, registrationWindowSchema.parse(req.body)) });
 };
 
 export const setupSummary: RequestHandler = async (_req, res) => {

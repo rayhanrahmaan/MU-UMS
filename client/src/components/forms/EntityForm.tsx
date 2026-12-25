@@ -17,7 +17,7 @@ import { ErrorState, FormError, LoadingRows } from '@/components/ui/States';
 import { api, ApiError, messageOf } from '@/lib/api';
 import { cx } from '@/lib/cx';
 import { toRequestBody, type FieldDef, type FormValues } from './fields';
-import { DaysEditor, MeetingsEditor, MultiSelect, PeriodsEditor } from './listEditors';
+import { DaysEditor, MarksEditor, MeetingsEditor, MultiSelect, PeriodsEditor } from './listEditors';
 import { SlotsEditor } from './SlotsEditor';
 
 interface EntityFormProps {
@@ -89,7 +89,14 @@ export function EntityForm({ fields, initial, saveLabel, onSave, onCancel }: Ent
     const message = errorFor(name, errors);
     const set = (value: unknown) => setValues((current) => ({ ...current, [name]: value }));
 
-    if (kind === 'multi' || kind === 'days' || kind === 'periods' || kind === 'meetings' || kind === 'slots') {
+    if (
+      kind === 'multi' ||
+      kind === 'days' ||
+      kind === 'periods' ||
+      kind === 'meetings' ||
+      kind === 'slots' ||
+      kind === 'marks'
+    ) {
       return (
         <fieldset>
           <legend className="mb-1.5 text-[13px] font-semibold text-navy">
@@ -101,6 +108,7 @@ export function EntityForm({ fields, initial, saveLabel, onSave, onCancel }: Ent
           )}
           {kind === 'days' && <DaysEditor value={values[name]} onChange={set} />}
           {kind === 'periods' && <PeriodsEditor value={values[name]} onChange={set} />}
+          {kind === 'marks' && <MarksEditor value={values[name]} onChange={set} />}
           {kind === 'slots' && <SlotsEditor value={values[name]} onChange={set} />}
           {kind === 'meetings' && <MeetingsEditor value={values[name]} onChange={set} />}
           <FieldMessage error={message} hint={hint} />
@@ -112,9 +120,9 @@ export function EntityForm({ fields, initial, saveLabel, onSave, onCancel }: Ent
       <Field label={label} icon={kindIcons[kind]} hint={hint} error={message} optional={isOptional}>
         {(control) =>
           kind === 'select' ? (
-            <select {...control} required value={values[name]} onChange={(event) => set(event.target.value)}>
-              <option value="" disabled>
-                Choose one
+            <select {...control} required={!isOptional} value={values[name]} onChange={(event) => set(event.target.value)}>
+              <option value="" disabled={!isOptional}>
+                {isOptional ? (placeholder ?? 'None') : 'Choose one'}
               </option>
               {optionsFor(field).map((option) => (
                 <option key={option.id} value={option.id}>

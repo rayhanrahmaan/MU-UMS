@@ -16,6 +16,9 @@ const RegistrationPage = lazy(() =>
 const RoutinePage = lazy(() =>
   import('./features/routine/RoutinePage').then((module) => ({ default: module.RoutinePage })),
 );
+const SectionsPage = lazy(() =>
+  import('./features/sections/SectionsPage').then((module) => ({ default: module.SectionsPage })),
+);
 const UsersPage = lazy(() => import('./features/users/UsersPage').then((module) => ({ default: module.UsersPage })));
 
 export function App() {
@@ -40,6 +43,7 @@ export function App() {
             <Route path="registration" element={<RegistrationPage />} />
           </Route>
           <Route element={<RequireUser roles={['admin']} />}>
+            <Route path="sections" element={<SectionsPage />} />
             <Route path="academics/:resource?" element={<AcademicsPage />} />
             <Route path="users/:group?" element={<UsersPage />} />
           </Route>

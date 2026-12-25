@@ -109,3 +109,78 @@ const familyNames = ['Siddiqua', 'Talukder', 'Noor', 'Laskar', 'Khanam', 'Bhuiya
 /** The two list lengths share no factor, so the first 112 names are all different. */
 export const studentName = (index: number) =>
   `${givenNames[index % givenNames.length]} ${familyNames[index % familyNames.length]}`;
+
+/** Slots when a teacher cannot teach, so the routine grid has an example of it. */
+export const unavailable = [
+  { employeeId: 'T-1001', slots: ['0-3', '0-4'] },
+  { employeeId: 'T-1004', slots: ['4-3', '4-4'] },
+];
+
+/** Both cohorts take these courses. Results of past semesters are published. */
+export const pastSemesters = [
+  {
+    semester: 'Summer 2026',
+    courses: [
+      ['CSE-111', 'T-1001'],
+      ['CSE-112', 'T-1002'],
+      ['CSE-121', 'T-1003'],
+      ['EEE-111', 'T-1006'],
+    ],
+  },
+  {
+    semester: 'Autumn 2026',
+    courses: [
+      ['CSE-211', 'T-1001'],
+      ['CSE-212', 'T-1002'],
+      ['CSE-221', 'T-1004'],
+      ['CSE-231', 'T-1006'],
+    ],
+  },
+] as const;
+
+/** This student failed Data Structures, so several courses report a missing prerequisite. */
+export const failedResult = { studentId: '232-115-014', course: 'CSE-211' };
+
+interface SeedSection {
+  course: string;
+  label: string;
+  teacher: string;
+  cohort: string | null;
+  capacity: number;
+  room: string;
+  /** Day and first period of each weekly class. */
+  slots: [day: number, startPeriod: number][];
+}
+
+// CSE-311 B meets at the same time as CSE-321 A. That is the time clash of the demo.
+export const activeSections: SeedSection[] = [
+  { course: 'CSE-311', label: 'A', teacher: 'T-1001', cohort: 'CSE-59-A', capacity: 40, room: 'Room 301', slots: [[0, 0], [2, 0]] },
+  { course: 'CSE-321', label: 'A', teacher: 'T-1002', cohort: 'CSE-59-A', capacity: 40, room: 'Room 301', slots: [[0, 1], [2, 1]] },
+  { course: 'CSE-322', label: 'A', teacher: 'T-1002', cohort: 'CSE-59-A', capacity: 40, room: 'Computer Lab 1', slots: [[4, 1]] },
+  { course: 'CSE-331', label: 'A', teacher: 'T-1003', cohort: 'CSE-59-A', capacity: 12, room: 'Room 301', slots: [[1, 0], [3, 0]] },
+  { course: 'CSE-341', label: 'A', teacher: 'T-1004', cohort: 'CSE-59-A', capacity: 40, room: 'Room 301', slots: [[1, 1], [3, 1]] },
+  { course: 'ECO-201', label: 'A', teacher: 'T-1008', cohort: 'CSE-59-A', capacity: 40, room: 'Room 301', slots: [[4, 0]] },
+  { course: 'CSE-311', label: 'B', teacher: 'T-1001', cohort: 'CSE-59-B', capacity: 40, room: 'Room 302', slots: [[0, 1], [2, 1]] },
+  { course: 'CSE-321', label: 'B', teacher: 'T-1002', cohort: 'CSE-59-B', capacity: 40, room: 'Room 302', slots: [[0, 0], [2, 0]] },
+  { course: 'CSE-322', label: 'B', teacher: 'T-1002', cohort: 'CSE-59-B', capacity: 40, room: 'Computer Lab 1', slots: [[4, 3]] },
+  { course: 'CSE-331', label: 'B', teacher: 'T-1003', cohort: 'CSE-59-B', capacity: 40, room: 'Room 302', slots: [[1, 1], [3, 1]] },
+  { course: 'CSE-341', label: 'B', teacher: 'T-1004', cohort: 'CSE-59-B', capacity: 40, room: 'Room 302', slots: [[1, 0], [3, 0]] },
+  { course: 'ECO-201', label: 'B', teacher: 'T-1008', cohort: 'CSE-59-B', capacity: 40, room: 'Room 302', slots: [[4, 1]] },
+  // Open to all cohorts. Nobody passed CSE-311 yet, so this shows a missing prerequisite.
+  { course: 'CSE-411', label: 'A', teacher: 'T-1005', cohort: null, capacity: 40, room: 'Room 303', slots: [[1, 3], [3, 3]] },
+];
+
+/** Classes that the draft leaves without a place, as "course label" and the position in `slots`. */
+export const openInDraft: [section: string, slot: number][] = [
+  ['CSE-331 A', 1],
+  ['CSE-341 B', 0],
+  ['CSE-341 B', 1],
+  ['CSE-322 B', 0],
+];
+export const lockedInDraft: [section: string, slot: number] = ['CSE-311 A', 0];
+
+/** Fills CSE-331 A to the last seat, and gives the demo student one course to start with. */
+export const registrations = [
+  { section: 'CSE-331 A', cohort: 'CSE-59-A', fromSerial: 2, toSerial: 13 },
+  { section: 'CSE-321 A', cohort: 'CSE-59-A', fromSerial: 1, toSerial: 1 },
+];

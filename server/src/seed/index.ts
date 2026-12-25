@@ -1,6 +1,6 @@
-import type { Model, Types } from 'mongoose';
-import { portalForRole, university, type Role } from '@ums/shared';
-import { connectDatabase, disconnectDatabase } from '../config/db';
+import mongoose, { type Model, type Types } from 'mongoose';
+import { portalForRole, university, windowState, type Role } from '@ums/shared';
+import { connectDatabase, DATABASE_NAME, disconnectDatabase } from '../config/db';
 import { isProduction } from '../config/env';
 import {
   CohortModel,
@@ -16,10 +16,21 @@ import { TeacherModel } from '../modules/users/teacher.model';
 import { UserModel } from '../modules/users/user.model';
 import { hashPassword } from '../utils/password';
 import * as data from './data';
+import { seedStudies } from './studies';
 
 type Ids = Map<string, Types.ObjectId>;
 
-/** Creates the record, or resets it to the demo values when it exists. Other records stay untouched. */
+/** Creates the record when it is missing. A record that exists keeps every change you made. */
+async function ensure(model: Model<any>, key: Record<string, unknown>, values: object): Promise<Types.ObjectId> {
+  const doc = await model.findOneAndUpdate(
+    key,
+    { $setOnInsert: values },
+    { upsert: true, returnDocument: 'after', runValidators: true, setDefaultsOnInsert: true },
+  );
+  return doc._id;
+}
+
+/** Creates a demo account, or resets it to the demo values, so the demo password always works. */
 async function upsert(model: Model<any>, key: Record<string, unknown>, values: object): Promise<Types.ObjectId> {
   const doc = await model.findOneAndUpdate(
     key,
@@ -35,18 +46,28 @@ function idFrom(ids: Ids, key: string): Types.ObjectId {
   return id;
 }
 
+/** The demo needs an open registration window. Dates that are open already stay as they are. */
+async function openRegistration(id: Types.ObjectId) {
+  const semester = await SemesterModel.findById(id).lean();
+  if (windowState(semester!.registrationOpensAt, semester!.registrationClosesAt) === 'open') return;
+  const day = 86_400_000;
+  await SemesterModel.updateOne(
+    { _id: id },
+    { registrationOpensAt: new Date(Date.now() - day), registrationClosesAt: new Date(Date.now() + 30 * day) },
+  );
+}
+
 async function seedAcademics() {
   const departmentIds: Ids = new Map();
   for (const { short, name, idCode } of university.departments) {
-    // Codes that an admin added later are kept.
     const values = idCode ? { name, idCode } : { name };
-    departmentIds.set(short, await upsert(DepartmentModel, { short }, values));
+    departmentIds.set(short, await ensure(DepartmentModel, { short }, values));
   }
 
   const programIds: Ids = new Map();
   for (const { name, department, totalCredits } of data.programs) {
     const values = { department: idFrom(departmentIds, department), totalCredits };
-    programIds.set(name, await upsert(ProgramModel, { name }, values));
+    programIds.set(name, await ensure(ProgramModel, { name }, values));
   }
 
   const courseIds: Ids = new Map();
@@ -56,14 +77,15 @@ async function seedAcademics() {
       department: idFrom(departmentIds, department),
       prerequisites: prerequisites.map((item) => idFrom(courseIds, item)),
     };
-    courseIds.set(code, await upsert(CourseModel, { code }, values));
+    courseIds.set(code, await ensure(CourseModel, { code }, values));
   }
 
-  for (const { name, ...room } of data.rooms) await upsert(RoomModel, { name }, room);
+  for (const { name, ...room } of data.rooms) await ensure(RoomModel, { name }, room);
 
+  const semesterIds: Ids = new Map();
   for (const { term, year, startDate, endDate, opensAt, closesAt } of data.semesters) {
     const name = semesterName(term, year);
-    const id = await upsert(SemesterModel, { name }, {
+    const id = await ensure(SemesterModel, { name }, {
       term,
       year,
       startDate: new Date(startDate),
@@ -74,9 +96,13 @@ async function seedAcademics() {
       workingDays: university.workingDays,
       periods: university.periods,
     });
-    if (name === university.activeSemester.name) await activateSemester(id.toString());
+    semesterIds.set(name, id);
+    if (name === university.activeSemester.name) {
+      await activateSemester(id.toString());
+      await openRegistration(id);
+    }
   }
-  return { departmentIds, programIds };
+  return { departmentIds, programIds, courseIds, semesterIds };
 }
 
 async function seedPeople({ departmentIds, programIds }: { departmentIds: Ids; programIds: Ids }) {
@@ -92,10 +118,15 @@ async function seedPeople({ departmentIds, programIds }: { departmentIds: Ids; p
     await upsert(TeacherModel, { employeeId }, { user, name, department: idFrom(departmentIds, department) });
   }
 
+  // An empty list is filled once more on the next run. Your own choices stay.
+  for (const { employeeId, slots } of data.unavailable) {
+    await TeacherModel.updateOne({ employeeId, unavailableSlots: { $size: 0 } }, { unavailableSlots: slots });
+  }
+
   let nameIndex = 0;
   for (const { label, batch, size, program, intake, firstSerial, students } of data.cohorts) {
     const programId = idFrom(programIds, program);
-    const cohort = await upsert(CohortModel, { label }, { batch, size, program: programId });
+    const cohort = await ensure(CohortModel, { label }, { batch, size, program: programId });
     const { idCode } = university.departments[0]!;
     for (let offset = 0; offset < students; offset += 1) {
       const studentId = `${intake}-${idCode}-${String(firstSerial + offset).padStart(3, '0')}`;
@@ -120,7 +151,11 @@ if (isProduction && process.env.ALLOW_DEMO_SEED !== 'true') {
 
 try {
   await connectDatabase();
-  const studentCount = await seedPeople(await seedAcademics());
+  // A second guard: the seed never writes to any other database of the cluster.
+  if (mongoose.connection.name !== DATABASE_NAME) throw new Error(`The seed only runs on "${DATABASE_NAME}"`);
+  const academics = await seedAcademics();
+  const studentCount = await seedPeople(academics);
+  await seedStudies(academics);
   console.log(`Demo data is ready: ${data.teachers.length} teachers and ${studentCount} students.`);
   console.log(`Password for every demo account: ${data.DEMO_PASSWORD}`);
   const examples: [Role, string][] = [

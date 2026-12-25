@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Archive, Copy, Plus, Send } from 'lucide-react';
+import { Link } from 'react-router';
 import type { RoutineBoardDto, RoutineDto } from '@ums/shared';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
@@ -170,7 +171,16 @@ function SemesterRoutines({ semesterId }: { semesterId: string }) {
       {board.data &&
         (board.data.sections.length === 0 ? (
           <Card>
-            <EmptyState title="This semester has no sections">Add sections before you plan the routine.</EmptyState>
+            <EmptyState
+              title="This semester has no sections"
+              action={
+                <Link to="/app/sections" className="link-line font-bold text-royal">
+                  Go to sections
+                </Link>
+              }
+            >
+              Add sections before you plan the routine.
+            </EmptyState>
           </Card>
         ) : (
           <RoutineEditor key={`${routine.id}-${routine.status}`} initial={board.data} />
