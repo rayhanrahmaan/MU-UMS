@@ -33,7 +33,7 @@ export function PublicFooter({ links = [] }: { links?: PageLink[] }) {
           <ul className="space-y-2">
             {links.map((link) => (
               <li key={link.href}>
-                <a href={link.href} className="text-white/85 hover:text-white hover:underline">
+                <a href={link.href} className="link-line text-white/85 transition hover:text-white">
                   {link.label}
                 </a>
               </li>
@@ -47,13 +47,13 @@ export function PublicFooter({ links = [] }: { links?: PageLink[] }) {
             </li>
             <li className="flex gap-3">
               <Mail size={18} className="shrink-0 text-crimson" aria-hidden />
-              <a href={`mailto:${email}`} className="hover:text-white hover:underline">
+              <a href={`mailto:${email}`} className="link-line transition hover:text-white">
                 {email}
               </a>
             </li>
             <li className="flex gap-3">
               <Globe size={18} className="shrink-0 text-crimson" aria-hidden />
-              <a href={website} target="_blank" rel="noreferrer" className="hover:text-white hover:underline">
+              <a href={website} target="_blank" rel="noreferrer" className="link-line transition hover:text-white">
                 University website
               </a>
             </li>

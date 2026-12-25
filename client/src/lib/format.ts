@@ -11,6 +11,19 @@ const momentFormat = new Intl.DateTimeFormat('en-GB', {
 export const formatDay = (value: string) => dateFormat.format(new Date(value));
 export const formatMoment = (value: string) => momentFormat.format(new Date(value));
 
+const campusTime = { timeZone: 'Asia/Dhaka' } as const;
+const timeFormat = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit', ...campusTime });
+const monthFormat = new Intl.DateTimeFormat('en-GB', { month: 'short', ...campusTime });
+const dayFormat = new Intl.DateTimeFormat('en-GB', { day: 'numeric', ...campusTime });
+
+/** Clock time on campus, for example 10:00 AM. */
+export const formatTime = (value: string) => timeFormat.format(new Date(value));
+/** The parts of a date block, in campus time. */
+export const dateParts = (value: string) => {
+  const date = new Date(value);
+  return { day: dayFormat.format(date), month: monthFormat.format(date) };
+};
+
 /** Converts an ISO time to the local value that a datetime-local input needs. */
 export function toLocalInput(value: string | null): string {
   if (!value) return '';

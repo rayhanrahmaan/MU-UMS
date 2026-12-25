@@ -18,17 +18,15 @@ export const university = {
   images: {
     logo: '/logo.png',
     logoWhite: '/logo-white.png',
-    // No campus photo is available. Set a path here to show one in the login page band.
-    campus: '',
   },
 
   activeSemester: { name: 'Spring 2027', term: 'spring', year: 2027 },
 
   stats: [
-    { value: '6,000+', label: 'Active Students' },
-    { value: '250+', label: 'Expert Faculty & Staff' },
-    { value: '100%', label: 'Permanent Campus' },
-    { value: '10,000+', label: 'Global Alumni' },
+    { value: '6,000+', label: 'Active Students', icon: 'students', note: 'Learning together across eight departments.' },
+    { value: '250+', label: 'Expert Faculty & Staff', icon: 'faculty', note: 'Teaching, guiding and supporting every class.' },
+    { value: '100%', label: 'Permanent Campus', icon: 'campus', note: 'Classes, labs and offices in one place.' },
+    { value: '10,000+', label: 'Global Alumni', icon: 'alumni', note: 'Graduates working at home and abroad.' },
   ],
 
   // idCode is the department part of a student ID. Only the CSE code is known.

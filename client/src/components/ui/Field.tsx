@@ -1,9 +1,9 @@
 import { useId, useState, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes } from 'react';
-import { CircleAlert, Eye, EyeOff } from 'lucide-react';
+import { CircleAlert, Eye, EyeOff, type LucideIcon } from 'lucide-react';
 import { cx } from '@/lib/cx';
 
 export const controlClass =
-  'h-11 w-full rounded-control border border-field bg-white px-3.5 text-navy transition placeholder:text-field hover:border-navy disabled:bg-canvas disabled:text-slate aria-invalid:border-crimson';
+  'h-11 w-full rounded-control border border-field bg-white px-3.5 text-navy transition placeholder:text-field hover:border-navy focus:border-royal focus:ring-1 focus:ring-royal focus:shadow-[0_0_0_5px_rgb(37_99_235/0.16)] focus:outline-hidden disabled:bg-canvas disabled:text-slate aria-invalid:not-focus:border-crimson';
 
 interface ControlProps {
   id: string;
@@ -55,15 +55,29 @@ export function FieldMessage({ id, error, hint }: { id?: string; error?: string;
   ) : null;
 }
 
-export function Input({ className, ...rest }: InputHTMLAttributes<HTMLInputElement>) {
-  return <input className={cx(controlClass, className)} {...rest} />;
+export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
+  icon?: LucideIcon;
+}
+
+export function Input({ className, icon: Icon, ...rest }: InputProps) {
+  if (!Icon) return <input className={cx(controlClass, className)} {...rest} />;
+  return (
+    <div className="relative">
+      <input className={cx('peer pl-11', controlClass, className)} {...rest} />
+      <Icon
+        size={18}
+        aria-hidden
+        className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-field transition peer-focus:text-royal"
+      />
+    </div>
+  );
 }
 
 export function Select({ className, ...rest }: SelectHTMLAttributes<HTMLSelectElement>) {
   return <select className={cx(controlClass, className)} {...rest} />;
 }
 
-export function PasswordInput(props: Omit<InputHTMLAttributes<HTMLInputElement>, 'type'>) {
+export function PasswordInput(props: Omit<InputProps, 'type'>) {
   const [isVisible, setIsVisible] = useState(false);
   const Icon = isVisible ? EyeOff : Eye;
   return (

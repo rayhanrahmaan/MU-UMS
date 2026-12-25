@@ -15,8 +15,8 @@ export function PublicHeader({ links = [] }: { links?: PageLink[] }) {
     <header>
       <div className="bg-navy text-[13px] text-white">
         <div className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-x-6 px-4 py-2 md:px-8">
-          <a href={`mailto:${email}`} className="inline-flex items-center gap-2 hover:underline">
-            <Mail size={14} aria-hidden /> {email}
+          <a href={`mailto:${email}`} className="inline-flex items-center gap-2">
+            <Mail size={14} aria-hidden /> <span className="link-line">{email}</span>
           </a>
           <span className="hidden items-center gap-2 sm:inline-flex">
             <MapPin size={14} aria-hidden /> {fullAddress}
@@ -31,7 +31,7 @@ export function PublicHeader({ links = [] }: { links?: PageLink[] }) {
           {links.length > 0 && (
             <nav aria-label="Page sections" className="hidden gap-7 font-semibold text-navy md:flex">
               {links.map((link) => (
-                <a key={link.href} href={link.href} className="transition hover:text-royal">
+                <a key={link.href} href={link.href} className="link-line">
                   {link.label}
                 </a>
               ))}

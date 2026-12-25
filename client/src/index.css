@@ -22,8 +22,40 @@
   --shadow-card: 0 1px 2px rgb(20 27 77 / 0.04), 0 8px 24px -12px rgb(20 27 77 / 0.14);
   --shadow-raised: 0 24px 60px -20px rgb(20 27 77 / 0.35);
 
-  --default-transition-duration: 150ms;
+  --default-transition-duration: 200ms;
   --default-transition-timing-function: ease-out;
+
+  --animate-ripple: ripple 250ms ease-out forwards;
+  --animate-shake: shake 250ms ease-in-out;
+  --animate-pop: pop 200ms ease-out;
+
+  @keyframes ripple {
+    from {
+      transform: scale(0);
+      opacity: 0.35;
+    }
+    to {
+      transform: scale(1);
+      opacity: 0;
+    }
+  }
+  @keyframes shake {
+    25% {
+      transform: translateX(-5px);
+    }
+    50% {
+      transform: translateX(5px);
+    }
+    75% {
+      transform: translateX(-3px);
+    }
+  }
+  @keyframes pop {
+    from {
+      transform: scale(0.4);
+      opacity: 0;
+    }
+  }
 }
 
 @layer base {
@@ -50,6 +82,25 @@
 @utility band {
   position: absolute;
   transform: skewX(-18deg);
+}
+
+/* A crimson underline that grows from the left. */
+@utility link-line {
+  background: linear-gradient(var(--color-crimson), var(--color-crimson)) left bottom / 0 2px no-repeat;
+  padding-bottom: 3px;
+  transition:
+    background-size 200ms ease-out,
+    color 200ms ease-out;
+
+  &:focus-visible {
+    background-size: 100% 2px;
+  }
+  @media (hover: hover) {
+    &:hover,
+    a:hover > & {
+      background-size: 100% 2px;
+    }
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

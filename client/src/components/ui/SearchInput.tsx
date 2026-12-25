@@ -11,16 +11,15 @@ export function SearchInput({ label, onSearch }: { label: string; onSearch: (tex
   }, [text, onSearch]);
 
   return (
-    <div className="relative w-full sm:max-w-xs">
-      <Search size={18} aria-hidden className="absolute top-1/2 left-3.5 -translate-y-1/2 text-field" />
+    <div className="w-full sm:max-w-xs">
       <Input
+        icon={Search}
         type="search"
         aria-label={label}
         placeholder={label}
         maxLength={100}
         value={text}
         onChange={(event) => setText(event.target.value)}
-        className="pl-10"
       />
     </div>
   );

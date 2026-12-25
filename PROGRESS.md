@@ -13,8 +13,8 @@
 - npm workspaces: `shared` ships TypeScript source. Vite, tsx and esbuild compile it.
 - `npm run build` type-checks all three workspaces in parallel, then bundles server and client.
 - `client/src/config/university.js` is the only source of branding. `shared` re-exports it for the server.
-- The brief mentions a campus photo in one band but also says that no photo exists. The band stays plain
-  until `images.campus` has a path.
+- There is no campus photo. The login page uses solid colour bands.
+- Sample announcements and events live in `client/src/features/auth/demoContent.ts` until Step 5.
 - Department short names other than CSE are working names. Only the CSE student ID code (115) is set.
 - MongoDB must be a replica set because the app uses transactions. The server checks this at start.
 - Passwords use scrypt from Node.js. Temporary passwords are shown once and never stored as text.
@@ -29,5 +29,5 @@
 ## Open for later steps
 
 - Step 2: use the routine on the student and teacher dashboards.
-- Step 5: connect announcements and events on the login page, add the notification bell, build the full
+- Step 5: replace `demoContent.ts` with the notices and events API, add the notification bell, build the full
   role dashboards, add security headers.

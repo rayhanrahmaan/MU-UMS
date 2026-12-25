@@ -53,8 +53,9 @@ Montserrat variable, self-hosted. Body text is 15px with a line height of 1.55.
 
 - The angle is 18 degrees from vertical, made with `skewX(-18deg)`. Use the `Bands` components.
 - It appears only on the login page, the sidebar, the student banner and printed documents.
+  On the login page that includes a small red and grey stripe on the Active Students card.
 - Text sits on one band only. It never crosses into a second colour.
-- The login page has one band for a campus photo. Without a photo the band stays plain.
+- The bands are solid colour. There is no campus photo.
 
 ## Layout
 
@@ -74,9 +75,38 @@ Montserrat variable, self-hosted. Body text is 15px with a line height of 1.55.
 
 ## Motion
 
-- Motion only answers a user action: hover, press, open, save. 150ms, ease-out.
-- No motion on page load, no carousels, no confetti.
-- `prefers-reduced-motion` turns transitions off.
+- Motion only answers a user action: hover, press, open, save. 150 to 250ms, 200ms by default, ease-out.
+- One exception: the numbers in University at a Glance count up once, in 1.2 seconds, when they first appear.
+- No other motion on page load, no carousels, no confetti.
+- `prefers-reduced-motion` removes lifts, slides, ripples and the count-up. Colour changes stay.
+- Touch screens have no hover effects. They only show the press effect.
+
+## Buttons, links and inputs
+
+All of these come from `components/ui` and `index.css`. Do not restyle them on one page.
+
+| Element | Hover | Press or state |
+| --- | --- | --- |
+| Primary button | Darker blue, lifts 2px, soft blue shadow, arrow slides 4px right | 97% size and a ripple |
+| Danger button | The same in crimson | The same |
+| Secondary button | Navy fills in from the left, text turns white | 97% size and a ripple |
+| Quiet button | Light blue tint | 97% size and a ripple |
+| Tabs | Light crimson tint, the icon moves up 2px | The crimson block slides to the selected tab |
+| Nav and footer links | A 2px crimson underline grows from the left | The same line on keyboard focus |
+
+- Use an arrow (`hasArrow`) only when a button moves the user forward.
+- The login button shows a spinner while it works, a check mark on success and a small shake on error.
+- Input focus: 2px blue border and a soft blue glow. The icon inside turns blue.
+- Keyboard focus on buttons and links is a 3px blue outline, or white on navy.
+
+## Content cards on the login page
+
+- University at a Glance: four cards, 4 columns on desktop, 2 on tablet, 1 on mobile. Active Students is
+  wider and navy. Each card has an icon badge, a large number, a label and one short line.
+- On hover a stat card lifts 4px, its border turns blue and its icon badge turns crimson.
+- Announcement: category, date, title, short text and "Read more", which opens the full text in a dialog.
+- Event: a date block with a crimson month above a navy day, then title, time and place.
+- On hover an announcement or event shows a crimson line on the left and its title turns blue.
 
 ## States
 

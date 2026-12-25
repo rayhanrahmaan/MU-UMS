@@ -12,7 +12,8 @@ interface LoginValues {
 
 interface AuthValue {
   user: UserDto | null;
-  login: (values: LoginValues) => Promise<void>;
+  /** `beforeEnter` runs after a correct password and before the page changes. */
+  login: (values: LoginValues, beforeEnter?: () => Promise<void>) => Promise<void>;
   logout: () => Promise<void>;
   changePassword: (values: { currentPassword: string; newPassword: string }) => Promise<void>;
 }
@@ -56,8 +57,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const value = useMemo<AuthValue>(
     () => ({
       user,
-      async login(values) {
+      async login(values, beforeEnter) {
         const session = await api<SessionDto>('/auth/login', { method: 'POST', body: values });
+        await beforeEnter?.();
         queryClient.clear();
         accept(session);
       },
