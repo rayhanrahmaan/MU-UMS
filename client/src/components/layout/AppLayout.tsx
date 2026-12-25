@@ -1,21 +1,14 @@
 import { useEffect, useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
 import { CalendarDays, KeyRound, LogOut, Menu, X } from 'lucide-react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router';
-import type { SemesterDto } from '@ums/shared';
 import { useToast } from '@/components/ui/Toast';
 import { university } from '@/config/university.js';
 import { useAuth, useCurrentUser } from '@/features/auth/AuthProvider';
-import { api, messageOf } from '@/lib/api';
+import { messageOf } from '@/lib/api';
 import { cx } from '@/lib/cx';
+import { useActiveSemester } from '@/lib/semester';
 import { MiniBands } from './Bands';
 import { navigation, roleLabels } from './navigation';
-
-const useActiveSemester = () =>
-  useQuery({
-    queryKey: ['semester', 'active'],
-    queryFn: () => api<SemesterDto | null>('/academics/semesters/active'),
-  });
 
 function Sidebar({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
   const { role } = useCurrentUser();
@@ -128,7 +121,7 @@ export function AppLayout() {
       <Sidebar isOpen={isMenuOpen} onClose={() => setIsMenuOpen(false)} />
       <div className="min-w-0">
         <TopBar onOpenMenu={() => setIsMenuOpen(true)} />
-        <main className="mx-auto max-w-[1264px] px-4 py-7 md:px-8">
+        <main className="mx-auto max-w-[1600px] px-4 py-7 md:px-8">
           <Outlet />
         </main>
       </div>

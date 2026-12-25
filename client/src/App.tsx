@@ -10,6 +10,9 @@ import { DashboardPage } from './features/dashboard/DashboardPage';
 const AcademicsPage = lazy(() =>
   import('./features/academics/AcademicsPage').then((module) => ({ default: module.AcademicsPage })),
 );
+const AdminRoutinePage = lazy(() =>
+  import('./features/routine/AdminRoutinePage').then((module) => ({ default: module.AdminRoutinePage })),
+);
 const UsersPage = lazy(() => import('./features/users/UsersPage').then((module) => ({ default: module.UsersPage })));
 
 export function App() {
@@ -28,6 +31,7 @@ export function App() {
         >
           <Route index element={<DashboardPage />} />
           <Route element={<RequireUser roles={['admin']} />}>
+            <Route path="routine" element={<AdminRoutinePage />} />
             <Route path="academics/:resource?" element={<AcademicsPage />} />
             <Route path="users/:group?" element={<UsersPage />} />
           </Route>
