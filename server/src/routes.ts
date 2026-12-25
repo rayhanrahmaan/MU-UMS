@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { academicsRouter } from './modules/academics/academics.routes';
 import { authRouter } from './modules/auth/auth.routes';
+import { sectionsRouter } from './modules/sections/sections.routes';
 import { usersRouter } from './modules/users/users.routes';
 
 export const apiRouter = Router();
@@ -11,3 +12,4 @@ apiRouter.get('/health', (_req, res) => {
 apiRouter.use('/auth', authRouter);
 apiRouter.use('/academics', academicsRouter);
 apiRouter.use('/users', usersRouter);
+apiRouter.use('/sections', sectionsRouter);

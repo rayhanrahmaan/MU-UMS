@@ -33,6 +33,18 @@ export const ROOM_TYPE_LABELS: Record<RoomType, string> = {
   hardware_lab: 'Hardware lab',
 };
 
+export const RESULT_STATUSES = ['draft', 'submitted', 'approved', 'published'] as const;
+export type ResultStatus = (typeof RESULT_STATUSES)[number];
+
+/** The parts of a course mark. A new section starts with these, and they always add up to 100. */
+export const DEFAULT_MARK_DISTRIBUTION = [
+  { name: 'Attendance', max: 10 },
+  { name: 'Class tests', max: 15 },
+  { name: 'Midterm', max: 25 },
+  { name: 'Final', max: 50 },
+];
+export const TOTAL_MARKS = 100;
+
 export const PASSWORD_MIN_LENGTH = 8;
 export const PASSWORD_MAX_LENGTH = 128;
 export const CSV_IMPORT_MAX_ROWS = 300;

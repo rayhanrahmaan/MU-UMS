@@ -21,7 +21,7 @@ export interface ResourceConfig<TSchema extends z.ZodType, TDto> {
   prepare?: (input: z.output<TSchema>, id: string | null) => Promise<object | void>;
   /** Active records that would be left without a parent after archiving. */
   dependents?: { model: () => AnyModel; field: string; label: string }[];
-  beforeArchive?: (doc: any) => void;
+  beforeArchive?: (doc: any) => void | Promise<void>;
 }
 
 /** The same list, create, update and archive behaviour for every academic record. */
@@ -78,7 +78,7 @@ export function createResource<TSchema extends z.ZodType, TDto>(config: Resource
       const doc = await model.findById(id).lean();
       if (!doc) throw notFound(label);
       if (isArchived) {
-        config.beforeArchive?.(doc);
+        await config.beforeArchive?.(doc);
         for (const dependent of config.dependents ?? []) {
           const count = await dependent.model().countDocuments({ [dependent.field]: id, isArchived: false });
           if (count > 0) throw conflict(`Archive its ${dependent.label} first. ${count} still in use`);

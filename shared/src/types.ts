@@ -1,4 +1,4 @@
-import type { MeetingKind, Role, RoomType, Term } from './constants';
+import type { MeetingKind, ResultStatus, Role, RoomType, Term } from './constants';
 import type { Period } from './periods';
 
 export interface ApiErrorBody {
@@ -87,6 +87,25 @@ export interface SemesterDto {
   workingDays: number[];
   periods: Period[];
   isActive: boolean;
+  isArchived: boolean;
+}
+
+export interface MarkPart {
+  name: string;
+  max: number;
+}
+
+export interface SectionDto {
+  id: string;
+  course: Ref & { title: string; credits: number };
+  semester: Ref;
+  label: string;
+  teacher: Ref;
+  cohort: Ref | null;
+  capacity: number;
+  enrolledCount: number;
+  markDistribution: MarkPart[];
+  resultStatus: ResultStatus;
   isArchived: boolean;
 }
 

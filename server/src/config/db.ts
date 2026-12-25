@@ -2,12 +2,15 @@ import mongoose, { type ClientSession } from 'mongoose';
 import { env } from './env';
 import { logger } from './logger';
 
+/** The cluster can hold other databases. This app only ever opens this one, whatever the URI says. */
+export const DATABASE_NAME = 'ums';
+
 export async function connectDatabase(): Promise<void> {
   mongoose.set('strictQuery', 'throw');
   mongoose.connection.on('disconnected', () => logger.warn('MongoDB disconnected'));
   mongoose.connection.on('reconnected', () => logger.info('MongoDB reconnected'));
 
-  await mongoose.connect(env.MONGODB_URI, { serverSelectionTimeoutMS: 10_000 });
+  await mongoose.connect(env.MONGODB_URI, { dbName: DATABASE_NAME, serverSelectionTimeoutMS: 10_000 });
 
   const hello = await mongoose.connection.db!.admin().command({ hello: 1 });
   if (!hello.setName && hello.msg !== 'isdbgrid') {

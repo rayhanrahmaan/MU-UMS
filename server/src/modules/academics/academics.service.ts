@@ -12,6 +12,7 @@ import type {
 } from '@ums/shared';
 import { inTransaction } from '../../config/db';
 import { conflict, invalidField, notFound } from '../../utils/errors';
+import { SectionModel } from '../sections/section.model';
 import { StudentModel } from '../users/student.model';
 import { TeacherModel } from '../users/teacher.model';
 import {
@@ -119,6 +120,7 @@ const cohorts = createResource({
       throw invalidField('program', 'This cohort has students, so its program cannot change');
     }
   },
+  dependents: [{ model: () => SectionModel, field: 'cohort', label: 'sections' }],
 });
 
 /** Follows prerequisites upwards. Finds a chain that leads back to the course. */
@@ -163,7 +165,10 @@ const courses = createResource({
       throw invalidField('prerequisites', 'These prerequisites lead back to this course');
     }
   },
-  dependents: [{ model: () => CourseModel, field: 'prerequisites', label: 'follow-up courses' }],
+  dependents: [
+    { model: () => CourseModel, field: 'prerequisites', label: 'follow-up courses' },
+    { model: () => SectionModel, field: 'course', label: 'sections' },
+  ],
 });
 
 const rooms = createResource({
