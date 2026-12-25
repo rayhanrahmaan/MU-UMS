@@ -1,8 +1,9 @@
 import { useState, type ChangeEvent } from 'react';
-import { CircleCheck, Download } from 'lucide-react';
+import { CircleCheck, Download, FileUp } from 'lucide-react';
 import { CSV_IMPORT_MAX_ROWS, university, type CsvImportResult, type IssuedCredential } from '@ums/shared';
 import { Button } from '@/components/ui/Button';
-import { Field, Input } from '@/components/ui/Field';
+import { Field } from '@/components/ui/Field';
+import { MainButton } from '@/components/ui/MainButton';
 import { Modal } from '@/components/ui/Modal';
 import { FormError, LoadingRows } from '@/components/ui/States';
 import { api, messageOf } from '@/lib/api';
@@ -74,15 +75,14 @@ export function ImportModal({ kind, onClose, onCreated }: ImportModalProps) {
       </Button>
 
       <div className="mt-4">
-        <Field label="CSV file" hint="The file is checked first. No account is created yet.">
+        <Field label="CSV file" icon={FileUp} hint="The file is checked first. No account is created yet.">
           {(control) => (
-            <Input
+            <input
               {...control}
               type="file"
               accept=".csv,text/csv"
               disabled={isBusy}
               onChange={(event) => void handleFile(event)}
-              className="py-2"
             />
           )}
         </Field>
@@ -116,13 +116,20 @@ export function ImportModal({ kind, onClose, onCreated }: ImportModalProps) {
         )}
       </div>
 
-      <div className="mt-6 flex justify-end gap-2 border-t border-line pt-5">
-        <Button variant="secondary" onClick={onClose}>
+      <div className="mt-6 flex flex-col-reverse gap-3 border-t border-line pt-5 sm:flex-row sm:justify-end">
+        <Button variant="secondary" size="lg" onClick={onClose}>
           Cancel
         </Button>
-        <Button disabled={!isReady} isLoading={isBusy && isReady} onClick={() => void send(csv, false)}>
+        <MainButton
+          type="button"
+          disabled={!isReady}
+          status={isBusy && isReady ? 'loading' : 'idle'}
+          busyLabel="Creating accounts"
+          onClick={() => void send(csv, false)}
+          className="sm:w-64"
+        >
           Create accounts
-        </Button>
+        </MainButton>
       </div>
     </Modal>
   );

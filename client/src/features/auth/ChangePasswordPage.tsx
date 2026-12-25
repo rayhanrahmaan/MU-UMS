@@ -4,8 +4,9 @@ import { PASSWORD_MIN_LENGTH } from '@ums/shared';
 import { PublicHeader } from '@/components/layout/PublicHeader';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
-import { Field, PasswordInput } from '@/components/ui/Field';
+import { PasswordField } from '@/components/ui/Field';
 import { PageHeader } from '@/components/ui/Heading';
+import { MainButton } from '@/components/ui/MainButton';
 import { FormError } from '@/components/ui/States';
 import { ApiError, messageOf } from '@/lib/api';
 import { useAuth } from './AuthProvider';
@@ -56,31 +57,39 @@ export function ChangePasswordPage() {
           }
         />
         <Card>
-          <form onSubmit={handleSubmit} className="space-y-5">
-            <Field label={isFirstLogin ? 'Temporary password' : 'Current password'} error={fields.currentPassword}>
-              {(control) => <PasswordInput {...control} {...bind('currentPassword', 'current-password')} />}
-            </Field>
-            <Field
+          <form onSubmit={handleSubmit} className="space-y-2">
+            <PasswordField
+              label={isFirstLogin ? 'Temporary password' : 'Current password'}
+              error={fields.currentPassword}
+              {...bind('currentPassword', 'current-password')}
+            />
+            <PasswordField
               label="New password"
               hint={`At least ${PASSWORD_MIN_LENGTH} characters, with a letter and a number.`}
               error={fields.newPassword}
-            >
-              {(control) => <PasswordInput {...control} {...bind('newPassword', 'new-password')} />}
-            </Field>
-            <Field label="Repeat new password" error={isMismatch ? 'The two passwords do not match' : undefined}>
-              {(control) => <PasswordInput {...control} {...bind('repeated', 'new-password')} />}
-            </Field>
+              {...bind('newPassword', 'new-password')}
+            />
+            <PasswordField
+              label="Repeat new password"
+              error={isMismatch ? 'The two passwords do not match' : undefined}
+              {...bind('repeated', 'new-password')}
+            />
             {error !== null && Object.keys(fields).length === 0 && <FormError>{messageOf(error)}</FormError>}
-            <div className="flex flex-wrap gap-3">
-              <Button type="submit" isLoading={isBusy} disabled={isMismatch}>
+            <div className="flex flex-col gap-3 pt-2 sm:flex-row">
+              <MainButton
+                status={isBusy ? 'loading' : 'idle'}
+                busyLabel="Saving"
+                disabled={isMismatch}
+                className="sm:w-64"
+              >
                 Save password
-              </Button>
+              </MainButton>
               {isFirstLogin ? (
-                <Button variant="quiet" onClick={() => void logout().catch(setError)}>
+                <Button variant="quiet" size="lg" onClick={() => void logout().catch(setError)}>
                   Sign out
                 </Button>
               ) : (
-                <Button variant="quiet" onClick={() => void navigate('/app')}>
+                <Button variant="quiet" size="lg" onClick={() => void navigate('/app')}>
                   Cancel
                 </Button>
               )}

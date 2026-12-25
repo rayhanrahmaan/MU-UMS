@@ -5,6 +5,8 @@ import { university } from '@/config/university.js';
 export interface PageLink {
   href: string;
   label: string;
+  /** Replaces the normal jump to `href`. */
+  onSelect?: () => void;
 }
 
 const { address, email, images, name } = university;

@@ -1,8 +1,18 @@
 import { useState, type FormEvent } from 'react';
 import { useQueries } from '@tanstack/react-query';
+import {
+  Calendar,
+  CalendarClock,
+  Hash,
+  List,
+  Mail,
+  TextCursorInput,
+  type LucideIcon,
+} from 'lucide-react';
 import type { Ref } from '@ums/shared';
 import { Button } from '@/components/ui/Button';
-import { Field, FieldMessage, Input, Select } from '@/components/ui/Field';
+import { Field, FieldMessage } from '@/components/ui/Field';
+import { MainButton } from '@/components/ui/MainButton';
 import { ErrorState, FormError, LoadingRows } from '@/components/ui/States';
 import { api, ApiError, messageOf } from '@/lib/api';
 import { cx } from '@/lib/cx';
@@ -18,6 +28,15 @@ interface EntityFormProps {
 }
 
 const inputTypes = { text: 'text', email: 'email', number: 'number', date: 'date', datetime: 'datetime-local' } as const;
+
+const kindIcons: Record<keyof typeof inputTypes | 'select', LucideIcon> = {
+  text: TextCursorInput,
+  email: Mail,
+  number: Hash,
+  date: Calendar,
+  datetime: CalendarClock,
+  select: List,
+};
 
 /** Finds the message for a field. Messages for list items show on the list itself. */
 function errorFor(name: string, errors: Record<string, string>): string | undefined {
@@ -88,10 +107,10 @@ export function EntityForm({ fields, initial, saveLabel, onSave, onCancel }: Ent
     }
 
     return (
-      <Field label={label} hint={hint} error={message} optional={isOptional}>
+      <Field label={label} icon={kindIcons[kind]} hint={hint} error={message} optional={isOptional}>
         {(control) =>
           kind === 'select' ? (
-            <Select {...control} required value={values[name]} onChange={(event) => set(event.target.value)}>
+            <select {...control} required value={values[name]} onChange={(event) => set(event.target.value)}>
               <option value="" disabled>
                 Choose one
               </option>
@@ -100,14 +119,14 @@ export function EntityForm({ fields, initial, saveLabel, onSave, onCancel }: Ent
                   {option.label}
                 </option>
               ))}
-            </Select>
+            </select>
           ) : (
-            <Input
+            <input
               {...control}
               type={inputTypes[kind]}
               step={kind === 'number' ? 'any' : undefined}
               required={!isOptional}
-              placeholder={placeholder}
+              placeholder={placeholder ?? control.placeholder}
               value={values[name] ?? ''}
               onChange={(event) => set(event.target.value)}
             />
@@ -119,7 +138,7 @@ export function EntityForm({ fields, initial, saveLabel, onSave, onCancel }: Ent
 
   return (
     <form onSubmit={handleSubmit}>
-      <div className="grid gap-5 sm:grid-cols-2">
+      <div className="grid gap-x-5 gap-y-2 sm:grid-cols-2">
         {fields.map((field) => (
           <div key={field.name} className={cx(field.isWide && 'sm:col-span-2')}>
             {renderField(field)}
@@ -131,13 +150,13 @@ export function EntityForm({ fields, initial, saveLabel, onSave, onCancel }: Ent
           <FormError>{messageOf(error)}</FormError>
         </div>
       )}
-      <div className="mt-6 flex justify-end gap-2 border-t border-line pt-5">
-        <Button variant="secondary" onClick={onCancel}>
+      <div className="mt-4 flex flex-col-reverse gap-3 border-t border-line pt-5 sm:flex-row sm:justify-end">
+        <Button variant="secondary" size="lg" onClick={onCancel}>
           Cancel
         </Button>
-        <Button type="submit" isLoading={isBusy}>
+        <MainButton status={isBusy ? 'loading' : 'idle'} busyLabel="Saving" className="sm:w-64">
           {saveLabel}
-        </Button>
+        </MainButton>
       </div>
     </form>
   );

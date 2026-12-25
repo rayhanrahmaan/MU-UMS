@@ -30,16 +30,56 @@ export const university = {
   ],
 
   // idCode is the department part of a student ID. Only the CSE code is known.
-  // An admin adds the others in the app.
+  // An admin adds the others in the app. Departments without a known page link to the main website.
   departments: [
-    { name: 'Computer Science and Engineering', short: 'CSE', idCode: '115' },
-    { name: 'Software Engineering', short: 'SWE', idCode: null },
-    { name: 'Electrical & Electronic Engineering', short: 'EEE', idCode: null },
-    { name: 'Data Science', short: 'DS', idCode: null },
-    { name: 'Business Administration', short: 'BBA', idCode: null },
-    { name: 'Economics', short: 'ECO', idCode: null },
-    { name: 'English', short: 'ENG', idCode: null },
-    { name: 'Law & Justice', short: 'LAW', idCode: null },
+    {
+      name: 'Computer Science and Engineering',
+      short: 'CSE',
+      idCode: '115',
+      url: 'https://metrouni.edu.bd/sites/school-of-science-technology/computer-science-engineering',
+    },
+    {
+      name: 'Software Engineering',
+      short: 'SWE',
+      idCode: null,
+      url: 'https://metrouni.edu.bd/sites/school-of-science-technology/software-engineering',
+    },
+    {
+      name: 'Electrical & Electronic Engineering',
+      short: 'EEE',
+      idCode: null,
+      url: 'https://metrouni.edu.bd/sites/departments/electrical-electronic-engineering',
+    },
+    {
+      name: 'Data Science',
+      short: 'DS',
+      idCode: null,
+      url: 'https://metrouni.edu.bd/sites/departments/data-science',
+    },
+    {
+      name: 'Business Administration',
+      short: 'BBA',
+      idCode: null,
+      url: 'https://metrouni.edu.bd',
+    },
+    {
+      name: 'Economics',
+      short: 'ECO',
+      idCode: null,
+      url: 'https://metrouni.edu.bd',
+    },
+    {
+      name: 'English',
+      short: 'ENG',
+      idCode: null,
+      url: 'https://metrouni.edu.bd',
+    },
+    {
+      name: 'Law & Justice',
+      short: 'LAW',
+      idCode: null,
+      url: 'https://metrouni.edu.bd',
+    },
   ],
 
   // Example: 232-115-001 = year 2023, semester 2 (Summer), department 115, serial 001.

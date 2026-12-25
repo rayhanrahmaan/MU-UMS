@@ -13,7 +13,11 @@
   --color-royal-dark: #1d4ed8;
   --color-canvas: #f4f6fa;
   --color-line: #dfe3ec;
-  --color-field: #858da0;
+  --color-field: #6b7387;
+  --color-fill: #f4f6fb;
+  --color-soft: #d9dfec;
+  --color-sky: #e3ecff;
+  --color-coral: #ff6b6f;
   --color-positive: #15803d;
   --color-caution: #b45309;
 
@@ -41,10 +45,10 @@
   }
   @keyframes shake {
     25% {
-      transform: translateX(-5px);
+      transform: translateX(-4px);
     }
     50% {
-      transform: translateX(5px);
+      transform: translateX(4px);
     }
     75% {
       transform: translateX(-3px);
@@ -76,6 +80,138 @@
   .bg-navy :focus-visible,
   .on-navy :focus-visible {
     outline-color: white;
+  }
+}
+
+/* Form field with the label inside. The markup is in components/ui/Field.tsx. */
+@layer components {
+  .field-box {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    height: 58px;
+    padding: 0 10px;
+    border: 1px solid var(--color-soft);
+    border-radius: var(--radius-control);
+    background: var(--color-fill);
+    transition:
+      background-color 200ms ease-out,
+      border-color 200ms ease-out,
+      box-shadow 200ms ease-out;
+  }
+  .field-box:not(:has(.field-icon)) {
+    padding-left: 16px;
+  }
+  .field-icon {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: var(--color-sky);
+    color: var(--color-royal);
+    transition:
+      background-color 200ms ease-out,
+      color 200ms ease-out;
+  }
+  .field-main {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+  }
+  .field-input {
+    width: 100%;
+    height: 100%;
+    padding: 22px 0 3px;
+    border: 0;
+    /* Visible only in forced colour modes. Other modes use the glow on the box. */
+    outline: 2px solid transparent;
+    background: transparent;
+    color: var(--color-navy);
+    font-size: 16px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  /* The label covers this place until the field has focus. */
+  .field-input::placeholder {
+    color: transparent;
+    transition: color 200ms ease-out;
+  }
+  .field-input:focus::placeholder {
+    color: var(--color-field);
+  }
+  .field-input:-webkit-autofill {
+    background-clip: text;
+    -webkit-text-fill-color: var(--color-navy);
+  }
+  .field-label {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    max-width: 100%;
+    overflow: hidden;
+    color: var(--color-slate);
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    pointer-events: none;
+    transform: translateY(-50%);
+    transform-origin: left center;
+    transition: transform 200ms ease-out;
+  }
+  /* Selects, dates and files never show a placeholder, so their label is always small. */
+  .field-input:focus + .field-label,
+  .field-input:not(:placeholder-shown) + .field-label {
+    transform: translateY(calc(-50% - 13px)) scale(0.8);
+  }
+  .field-input:-webkit-autofill + .field-label {
+    transform: translateY(calc(-50% - 13px)) scale(0.8);
+  }
+
+  @media (hover: hover) {
+    .field-box:hover {
+      background: white;
+    }
+  }
+  .field-box[data-invalid='true'] {
+    border-color: var(--color-crimson);
+    background: #fdeeef;
+  }
+  .field-box[data-invalid='true'] .field-icon {
+    background: #fbd9da;
+    color: var(--color-crimson-dark);
+  }
+  .field-box:has(.field-input:focus) {
+    border-color: var(--color-royal);
+    background: white;
+    box-shadow:
+      0 0 0 1px var(--color-royal),
+      0 0 0 5px rgb(37 99 235 / 0.16);
+  }
+  .field-box:has(.field-input:focus) .field-icon {
+    background: var(--color-royal);
+    color: white;
+  }
+
+  /* The slanted crimson part of the main button. It is as wide as the button and mostly hidden. */
+  .main-button-fill {
+    position: absolute;
+    inset: 0 -24px;
+    z-index: -1;
+    background: var(--color-crimson);
+    transform: translateX(calc(100% - 96px)) skewX(-18deg);
+    transition: transform 250ms ease-out;
+  }
+  .main-button[data-status='loading'] .main-button-fill,
+  .main-button[data-status='success'] .main-button-fill {
+    transform: translateX(calc(100% + 12px)) skewX(-18deg);
+  }
+  @media (hover: hover) {
+    .main-button:enabled:hover .main-button-fill {
+      transform: translateX(0) skewX(-18deg);
+    }
   }
 }
 

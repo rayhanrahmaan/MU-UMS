@@ -16,11 +16,15 @@ All tokens live in `client/src/index.css`.
 | `royal` | #2563EB | Buttons, links, focus ring, stat icons |
 | `canvas` | #F4F6FA | Work area behind cards |
 | `line` | #DFE3EC | Card borders and dividers |
-| `field` | #858DA0 | Input borders, 3:1 on white |
+| `field` | #6B7387 | Placeholder text and icons in compact inputs |
+| `fill` | #F4F6FB | Inside of form fields |
+| `soft` | #D9DFEC | Thin border of form fields |
+| `sky` | #E3ECFF | Icon square in a form field |
+| `coral` | #FF6B6F | Crimson titles and icons on navy, where #E31E24 is hard to read |
 | `positive` | #15803D | Success, free slots |
 | `caution` | #B45309 | Warnings, late |
 
-- Crimson text on navy is only for titles of 19px bold or larger. Smaller text on navy is white.
+- Text and icons on navy are white or `coral`. Plain crimson on navy is only for shapes.
 - Colour never carries a meaning alone. Add a word or an icon.
 - Crimson marks the current place or a problem. Royal blue marks something to click.
 
@@ -46,14 +50,15 @@ Montserrat variable, self-hosted. Body text is 15px with a line height of 1.55.
 - Spacing follows a 4px grid. Cards use 20px padding on mobile and 24px on desktop.
 - Page gutter: 16px on mobile, 32px on desktop. Content is at most 1200px wide.
 - Cards: white, 20px radius, 1px `line` border, soft shadow. Do not nest cards.
-- Inputs and buttons: 12px radius, 44px high. Badges are 8px radius.
-- Selected tab: solid crimson block, white text, 10px radius.
+- Form fields and the main button: 12px radius, 58px high. Other buttons and compact inputs: 44px high. Badges are 8px radius.
+- Selected tab in the app: solid crimson block, white text, 10px radius. The login card has its own tabs.
 
 ## Slanted shape
 
 - The angle is 18 degrees from vertical, made with `skewX(-18deg)`. Use the `Bands` components.
 - It appears only on the login page, the sidebar, the student banner and printed documents.
-  On the login page that includes a small red and grey stripe on the Active Students card.
+  On the login page that includes the login card header, the Active Students card and the footer link mark.
+  The main button also has a slanted crimson part, in every form.
 - Text sits on one band only. It never crosses into a second colour.
 - The bands are solid colour. There is no campus photo.
 
@@ -92,12 +97,45 @@ All of these come from `components/ui` and `index.css`. Do not restyle them on o
 | Secondary button | Navy fills in from the left, text turns white | 97% size and a ripple |
 | Quiet button | Light blue tint | 97% size and a ripple |
 | Tabs | Light crimson tint, the icon moves up 2px | The crimson block slides to the selected tab |
-| Nav and footer links | A 2px crimson underline grows from the left | The same line on keyboard focus |
+| Header links | A 2px crimson underline grows from the left | The same line on keyboard focus |
+| Main button | Crimson sweeps across, lifts 2px, arrow moves right | 97% size and a ripple |
 
 - Use an arrow (`hasArrow`) only when a button moves the user forward.
-- The login button shows a spinner while it works, a check mark on success and a small shake on error.
-- Input focus: 2px blue border and a soft blue glow. The icon inside turns blue.
+- `MainButton` completes a form: navy, text on the left, a slanted crimson part with an arrow on the right.
+  Use one per form. It shows a centred spinner while it works and a check mark on success.
+- `Button` primary (blue) is for actions outside a form, such as "Add cohort".
+
+### Form fields
+
+`Field` and `PasswordField` are for every labelled input. `Input` and `Select` are compact versions for
+search, filters and rows inside a form.
+
+- The label sits inside the field. It moves up on focus, with a value and with browser autofill.
+- The placeholder is an example and shows only while the field has focus.
+- Each field has an icon in a 38px `sky` square.
+- Hover: white fill. Focus: blue border, soft glow, solid blue icon square.
+- Error: light red fill, crimson border and a short message. One line below each field is always kept free
+  for the hint, warning or error, so the form does not move. The login password keeps two lines.
+- Passwords have a show button and a Caps Lock warning.
 - Keyboard focus on buttons and links is a 3px blue outline, or white on navy.
+
+## Login card
+
+- Looks like an ID card: 18px radius, deep navy shadow, no border, navy header with crimson and grey stripes.
+- Role tabs have no box: icon above label, a thin line below the row and a 4px crimson line that slides.
+  Left, Right, Home and End switch tabs.
+- A valid student ID shows a green check. An error shakes the card 4px.
+
+## Footer
+
+- Navy. 64px above the content, 40px before the bottom bar, 48px between columns.
+- Four columns from 1140px (1.3, 1.7, 0.8, 1.2), two from 640px, one below. On phones, Departments and
+  Quick links are accordions.
+- Titles: 17px bold `coral` with a crimson line, 28px wide.
+- Link hover: white text moves 6px right and a slanted crimson mark appears outside the text. Use transforms,
+  so nothing else moves.
+- Contact hover: the 40px icon square turns crimson and its icon white.
+- Links that leave the app open a new tab, show an external icon in lists and say so to screen readers.
 
 ## Content cards on the login page
 

@@ -6,7 +6,7 @@ import { PublicHeader } from '@/components/layout/PublicHeader';
 import { useAuth } from './AuthProvider';
 import { demoEvents, demoNotices } from './demoContent';
 import { GlanceSection } from './GlanceSection';
-import { LoginCard } from './LoginCard';
+import { focusLogin, LoginCard } from './LoginCard';
 import { AnnouncementsSection, EventsSection } from './NewsSections';
 
 const links = [
@@ -14,6 +14,7 @@ const links = [
   { href: '#announcements', label: 'Announcements' },
   { href: '#events', label: 'Events' },
 ];
+const footerLinks = [{ href: '#login-card', label: 'Sign in', onSelect: focusLogin }, ...links];
 
 const HeroText = () => (
   <>
@@ -62,7 +63,7 @@ export function LoginPage() {
           </div>
         </div>
       </main>
-      <PublicFooter links={links} />
+      <PublicFooter links={footerLinks} />
     </>
   );
 }

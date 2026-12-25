@@ -1,61 +1,93 @@
 import { useState, type FormEvent } from 'react';
-import { Check, GraduationCap, LockKeyhole, Presentation, ShieldCheck, UserRound, type LucideIcon } from 'lucide-react';
-import { PORTALS, university, type Portal } from '@ums/shared';
-import { Button } from '@/components/ui/Button';
-import { Field, Input, PasswordInput } from '@/components/ui/Field';
-import { SlidingBlock, useSlidingBlock } from '@/components/ui/SlidingBlock';
-import { FormError } from '@/components/ui/States';
+import { CircleCheck, IdCard } from 'lucide-react';
+import { STUDENT_ID_PATTERN, university, type Portal } from '@ums/shared';
+import { Field, PasswordField } from '@/components/ui/Field';
+import { MainButton } from '@/components/ui/MainButton';
 import { ApiError, messageOf } from '@/lib/api';
 import { cx } from '@/lib/cx';
 import { useAuth } from './AuthProvider';
+import { LOGIN_PANEL_ID, RoleTabs, tabId } from './RoleTabs';
 
-interface PortalText {
-  tab: string;
-  icon: LucideIcon;
-  idLabel: string;
-  placeholder: string;
-  hint?: string;
-}
-
-const portals: Record<Portal, PortalText> = {
-  student: {
-    tab: 'Student',
-    icon: GraduationCap,
-    idLabel: 'Student ID or email',
-    placeholder: university.studentId.example,
-  },
-  teacher: { tab: 'Teacher', icon: Presentation, idLabel: 'Employee ID or email', placeholder: 'T-1001' },
-  admin: {
-    tab: 'Admin',
-    icon: ShieldCheck,
-    idLabel: 'Login ID or email',
-    placeholder: 'admin',
-    hint: 'Registrar staff also sign in here.',
-  },
+const portals: Record<Portal, { idLabel: string; placeholder: string; hint?: string }> = {
+  student: { idLabel: 'Student ID or email', placeholder: university.studentId.example },
+  teacher: { idLabel: 'Employee ID or email', placeholder: 'T-1001' },
+  admin: { idLabel: 'Login ID or email', placeholder: 'admin', hint: 'Registrar staff also sign in here.' },
 };
+
+const LOGIN_CARD_ID = 'login-card';
+const LOGIN_FIELD_ID = 'login-id';
+
+/** Scrolls to the card and puts the cursor in the ID field. Used by links on the page. */
+export function focusLogin() {
+  document.getElementById(LOGIN_FIELD_ID)?.focus({ preventScroll: true });
+  document.getElementById(LOGIN_CARD_ID)?.scrollIntoView({ block: 'center' });
+}
 
 /** Long enough to see the check mark, short enough not to wait for it. */
 const SUCCESS_MS = 500;
+
+interface LoginErrors {
+  identifier?: string;
+  /** Shown below the password, where two lines are kept free. */
+  password?: string;
+  isIdentifierInvalid?: boolean;
+  isPasswordInvalid?: boolean;
+}
+
+/** Decides which field an error belongs to. A server or network problem marks no field. */
+function toLoginErrors(error: unknown): LoginErrors {
+  const fields = error instanceof ApiError ? error.fields : {};
+  if (fields.identifier || fields.password) {
+    return {
+      ...fields,
+      isIdentifierInvalid: Boolean(fields.identifier),
+      isPasswordInvalid: Boolean(fields.password),
+    };
+  }
+  const code = error instanceof ApiError ? error.code : '';
+  return {
+    password: messageOf(error),
+    isIdentifierInvalid: code === 'BAD_CREDENTIALS' || code === 'WRONG_PORTAL',
+    isPasswordInvalid: code === 'BAD_CREDENTIALS',
+  };
+}
 
 export function LoginCard() {
   const { login } = useAuth();
   const [portal, setPortal] = useState<Portal>('student');
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
-  const [error, setError] = useState<unknown>(null);
+  const [errors, setErrors] = useState<LoginErrors>({});
   const [status, setStatus] = useState<'idle' | 'loading' | 'success'>('idle');
   const [isShaking, setIsShaking] = useState(false);
-  const { listRef, block } = useSlidingBlock<HTMLDivElement>(portal);
   const { idLabel, placeholder, hint } = portals[portal];
-  const fields = error instanceof ApiError ? error.fields : {};
+  const isValidStudentId = portal === 'student' && STUDENT_ID_PATTERN.test(identifier.trim());
+
+  function fail(next: LoginErrors) {
+    setErrors(next);
+    setStatus('idle');
+    setIsShaking(true);
+  }
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
     // Enter can still submit the form while the button shows its check mark.
     if (status !== 'idle') return;
-    setStatus('loading');
-    setError(null);
     setIsShaking(false);
+
+    const hasId = identifier.trim() !== '';
+    if (!hasId || password === '') {
+      fail({
+        identifier: hasId ? undefined : 'Enter your ID or email',
+        password: password === '' ? 'Enter your password' : undefined,
+        isIdentifierInvalid: !hasId,
+        isPasswordInvalid: password === '',
+      });
+      return;
+    }
+
+    setStatus('loading');
+    setErrors({});
     try {
       // After this the page guard moves the user on.
       await login({ portal, identifier, password }, async () => {
@@ -63,99 +95,105 @@ export function LoginCard() {
         await new Promise((resolve) => setTimeout(resolve, SUCCESS_MS));
       });
     } catch (problem) {
-      setError(problem);
-      setStatus('idle');
-      setIsShaking(true);
+      fail(toLoginErrors(problem));
     }
   }
 
   return (
     <section
+      id={LOGIN_CARD_ID}
       aria-labelledby="login-title"
-      className="w-full max-w-[440px] rounded-3xl border border-line bg-white p-6 shadow-raised sm:p-8"
+      onAnimationEnd={(event) => event.target === event.currentTarget && setIsShaking(false)}
+      className={cx(
+        'w-full max-w-[440px] overflow-hidden rounded-[18px] bg-white shadow-[0_30px_70px_-20px_rgb(20_27_77/0.5)]',
+        isShaking && 'animate-shake',
+      )}
     >
-      <h2 id="login-title" className="text-2xl font-extrabold text-navy">
-        Sign in
-      </h2>
-      <span aria-hidden className="mt-2 block h-1 w-11 bg-crimson" />
+      <header className="relative overflow-hidden bg-navy px-5 py-6 text-white sm:px-[34px]">
+        <div aria-hidden className="absolute inset-0">
+          <span className="band inset-y-0 -right-6 w-16 bg-crimson" />
+          <span className="band inset-y-0 right-[52px] w-4 bg-[#A9AEB9]" />
+        </div>
+        <div className="relative pr-24">
+          <h2 id="login-title" className="text-2xl leading-tight font-extrabold">
+            Sign in
+          </h2>
+          <p className="mt-1 text-sm text-white/85">Choose your role to continue</p>
+        </div>
+      </header>
 
-      <div
-        ref={listRef}
-        role="group"
-        aria-label="Account type"
-        className="relative mt-6 grid grid-cols-3 gap-1 rounded-[14px] bg-canvas p-1"
+      <RoleTabs
+        value={portal}
+        onChange={(next) => {
+          setPortal(next);
+          setErrors({});
+        }}
+      />
+
+      <form
+        id={LOGIN_PANEL_ID}
+        role="tabpanel"
+        aria-labelledby={tabId(portal)}
+        noValidate
+        onSubmit={handleSubmit}
+        className="px-5 pt-7 pb-7 sm:px-[34px]"
       >
-        <SlidingBlock block={block} />
-        {PORTALS.map((item) => {
-          const { tab, icon: Icon } = portals[item];
-          const isSelected = item === portal;
-          return (
-            <button
-              key={item}
-              type="button"
-              aria-pressed={isSelected}
-              onClick={() => {
-                setPortal(item);
-                setError(null);
-              }}
-              className={cx(
-                'group/tab relative flex h-11 items-center justify-center gap-1.5 rounded-[10px] text-sm font-bold transition motion-safe:active:scale-97',
-                isSelected ? 'text-white' : 'text-navy hover:bg-crimson/8',
-              )}
-            >
-              <Icon
-                size={17}
-                aria-hidden
-                className={cx('transition', !isSelected && 'motion-safe:group-hover/tab:-translate-y-0.5')}
-              />
-              {tab}
-            </button>
-          );
-        })}
-      </div>
-
-      <form onSubmit={handleSubmit} className="mt-6 space-y-5">
-        <Field label={idLabel} hint={hint} error={fields.identifier}>
+        <Field
+          id={LOGIN_FIELD_ID}
+          label={idLabel}
+          icon={IdCard}
+          hint={hint}
+          error={errors.identifier}
+          isInvalid={errors.isIdentifierInvalid}
+          trailing={
+            isValidStudentId && (
+              <span className="shrink-0 animate-pop pr-2 text-positive">
+                <CircleCheck size={22} aria-hidden />
+                <span className="sr-only">The student ID format is correct</span>
+              </span>
+            )
+          }
+        >
           {(control) => (
-            <Input
+            <input
               {...control}
-              icon={UserRound}
               value={identifier}
-              onChange={(event) => setIdentifier(event.target.value)}
+              onChange={(event) => {
+                setIdentifier(event.target.value);
+                setErrors({});
+              }}
               placeholder={placeholder}
               autoComplete="username"
               autoCapitalize="none"
               spellCheck={false}
               required
-              className="tabular-nums"
             />
           )}
         </Field>
-        <Field label="Password" error={fields.password}>
-          {(control) => (
-            <PasswordInput
-              {...control}
-              icon={LockKeyhole}
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-              autoComplete="current-password"
-              required
-            />
-          )}
-        </Field>
-        {error !== null && Object.keys(fields).length === 0 && <FormError>{messageOf(error)}</FormError>}
-        <div className={cx(isShaking && 'animate-shake')} onAnimationEnd={(event) => event.target === event.currentTarget && setIsShaking(false)}>
-          <Button type="submit" isLoading={status === 'loading'} hasArrow={status === 'idle'} className="h-12 w-full">
-            {status === 'success' && <Check size={20} strokeWidth={3} className="animate-pop" aria-hidden />}
-            {{ idle: 'Sign in', loading: 'Signing in', success: 'Signed in' }[status]}
-          </Button>
+        <div className="mt-2">
+          <PasswordField
+            label="Password"
+            error={errors.password}
+            isInvalid={errors.isPasswordInvalid ?? false}
+            messageLines={2}
+            value={password}
+            onChange={(event) => {
+              setPassword(event.target.value);
+              setErrors({});
+            }}
+            autoComplete="current-password"
+            required
+          />
         </div>
+        <MainButton status={status} busyLabel="Signing in" doneLabel="Signed in" className="mt-2">
+          Sign in
+        </MainButton>
         <p role="status" className="sr-only">
           {status === 'loading' && 'Signing in'}
           {status === 'success' && 'Signed in'}
         </p>
+        <p className="mt-5 text-[13px]">Forgot your password? Ask the administrator for a temporary one.</p>
       </form>
-      <p className="mt-5 text-[13px]">Forgot your password? Ask the administrator for a temporary one.</p>
     </section>
   );
 }

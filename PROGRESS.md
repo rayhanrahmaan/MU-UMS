@@ -25,6 +25,7 @@
 - CSV import checks the whole file first and creates all accounts or none. The limit is 300 rows.
 - `User` has no name field, so admin and staff accounts show their login ID.
 - Semester names come from the term and the year.
+- `MainButton` (navy and crimson) completes forms. `Button` primary (blue) is for actions outside forms.
 
 ## Open for later steps
 

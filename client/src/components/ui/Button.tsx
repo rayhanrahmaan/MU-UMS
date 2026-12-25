@@ -1,7 +1,9 @@
-import { useState, type ButtonHTMLAttributes, type PointerEvent } from 'react';
+import type { ButtonHTMLAttributes } from 'react';
 import { ArrowRight, LoaderCircle } from 'lucide-react';
 import { cx } from '@/lib/cx';
+import { useRipple } from './useRipple';
 
+const sizes = { lg: 'h-[58px] px-6', md: 'h-11 px-5', sm: 'h-9 px-3 text-[13px]' };
 const lift = 'motion-safe:enabled:hover:-translate-y-0.5';
 
 const styles = {
@@ -13,16 +15,10 @@ const styles = {
   quiet: 'text-royal enabled:hover:bg-royal/8',
 };
 
-interface Ripple {
-  key: number;
-  size: number;
-  left: number;
-  top: number;
-}
-
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: keyof typeof styles;
-  size?: 'md' | 'sm';
+  /** `lg` matches the height of fields and the main button. */
+  size?: 'lg' | 'md' | 'sm';
   isLoading?: boolean;
   /** Adds an arrow that slides right on hover. For buttons that move the user forward. */
   hasArrow?: boolean;
@@ -40,30 +36,21 @@ export function Button({
   onPointerDown,
   ...rest
 }: ButtonProps) {
-  const [ripple, setRipple] = useState<Ripple | null>(null);
-
-  function handlePointerDown(event: PointerEvent<HTMLButtonElement>) {
-    const box = event.currentTarget.getBoundingClientRect();
-    const radius = Math.hypot(box.width, box.height);
-    setRipple({
-      key: event.timeStamp,
-      size: radius * 2,
-      left: event.clientX - box.left - radius,
-      top: event.clientY - box.top - radius,
-    });
-    onPointerDown?.(event);
-  }
+  const { ripple, startRipple } = useRipple();
 
   return (
     <button
       type={type}
       disabled={disabled || isLoading}
       aria-busy={isLoading || undefined}
-      onPointerDown={handlePointerDown}
+      onPointerDown={(event) => {
+        startRipple(event);
+        onPointerDown?.(event);
+      }}
       className={cx(
         'group/button relative isolate inline-flex items-center justify-center gap-2 overflow-hidden rounded-control font-semibold transition motion-safe:enabled:active:translate-y-0 motion-safe:enabled:active:scale-97 disabled:cursor-not-allowed',
         disabled && !isLoading && 'opacity-60',
-        size === 'md' ? 'h-11 px-5' : 'h-9 px-3 text-[13px]',
+        sizes[size],
         styles[variant],
         className,
       )}
@@ -73,20 +60,12 @@ export function Button({
       {children}
       {hasArrow && (
         <ArrowRight
-          size={size === 'md' ? 18 : 16}
+          size={size === 'sm' ? 16 : 18}
           aria-hidden
           className="transition motion-safe:group-hover/button:translate-x-1"
         />
       )}
-      {ripple && (
-        <span
-          key={ripple.key}
-          aria-hidden
-          onAnimationEnd={() => setRipple(null)}
-          className="pointer-events-none absolute animate-ripple rounded-full bg-current motion-reduce:hidden"
-          style={{ width: ripple.size, height: ripple.size, left: ripple.left, top: ripple.top }}
-        />
-      )}
+      {ripple}
     </button>
   );
 }
