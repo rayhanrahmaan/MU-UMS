@@ -9,6 +9,8 @@ export interface Student {
   program: Types.ObjectId;
   cohort: Types.ObjectId;
   duesCleared: boolean;
+  /** Grows with every registration change, so parallel requests of one student conflict. */
+  registrationRevision: number;
 }
 
 const studentSchema = new Schema<Student>(
@@ -19,6 +21,7 @@ const studentSchema = new Schema<Student>(
     program: { type: Schema.Types.ObjectId, ref: 'Program', required: true },
     cohort: { type: Schema.Types.ObjectId, ref: 'Cohort', required: true, index: true },
     duesCleared: { type: Boolean, default: false },
+    registrationRevision: { type: Number, default: 0 },
   },
   { timestamps: true },
 );
