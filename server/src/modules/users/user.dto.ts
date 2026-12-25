@@ -26,6 +26,7 @@ const toTeacherProfile = (teacher: TeacherWithRefs): TeacherProfile => ({
   name: teacher.name,
   department: ref(teacher.department._id, teacher.department.name),
   maxPeriodsPerDay: teacher.maxPeriodsPerDay,
+  unavailableSlots: teacher.unavailableSlots,
 });
 
 /** Loads the student and teacher profiles for a list of users with two queries. */

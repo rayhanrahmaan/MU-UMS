@@ -13,6 +13,11 @@ export const employeeId = z
   .trim()
   .toUpperCase()
   .regex(/^[A-Z0-9][A-Z0-9-]{1,19}$/, 'Use 2 to 20 letters, numbers or dashes');
+const unavailableSlots = z
+  .array(z.string().regex(/^[0-6]-\d{1,2}$/, 'Choose slots from the grid'))
+  .max(84)
+  .default([])
+  .transform((slots) => [...new Set(slots)].sort());
 const maxPeriodsPerDay = z.number('Enter a number').int('Enter a whole number').min(1).max(12);
 
 export const listUsersQuery = pageQuery.extend({
@@ -25,7 +30,14 @@ export const listUsersQuery = pageQuery.extend({
 export type ListUsersQuery = z.infer<typeof listUsersQuery>;
 
 export const createStudentSchema = z.object({ studentId, name, email, cohort: objectId });
-export const createTeacherSchema = z.object({ employeeId, name, email, department: objectId, maxPeriodsPerDay });
+export const createTeacherSchema = z.object({
+  employeeId,
+  name,
+  email,
+  department: objectId,
+  maxPeriodsPerDay,
+  unavailableSlots,
+});
 export const createOfficeUserSchema = z.object({
   loginId: z
     .string()
@@ -37,7 +49,13 @@ export const createOfficeUserSchema = z.object({
 });
 
 export const updateStudentSchema = z.object({ name, email, cohort: objectId });
-export const updateTeacherSchema = z.object({ name, email, department: objectId, maxPeriodsPerDay });
+export const updateTeacherSchema = z.object({
+  name,
+  email,
+  department: objectId,
+  maxPeriodsPerDay,
+  unavailableSlots,
+});
 export const updateOfficeUserSchema = z.object({ email });
 
 export const setActiveSchema = z.object({ isActive: z.boolean() });

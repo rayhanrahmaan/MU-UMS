@@ -72,14 +72,14 @@ export async function createStudent(
 export async function createTeacher(
   input: z.output<typeof schemas.createTeacherSchema>,
 ): Promise<IssuedCredential> {
-  const { employeeId, name, email, maxPeriodsPerDay } = input;
+  const { employeeId, name, email, maxPeriodsPerDay, unavailableSlots } = input;
   const department = await requireDepartment(input.department);
   const [credential] = await createAccounts([
     {
       role: 'teacher',
       loginId: employeeId.toLowerCase(),
       email,
-      profile: { employeeId, name, department: department._id, maxPeriodsPerDay },
+      profile: { employeeId, name, department: department._id, maxPeriodsPerDay, unavailableSlots },
     },
   ]);
   return credential!;
@@ -118,7 +118,12 @@ export async function updateUser(id: string, body: unknown): Promise<UserDto> {
     saveProfile = (session) =>
       TeacherModel.updateOne(
         { user: id },
-        { name: input.name, department: department._id, maxPeriodsPerDay: input.maxPeriodsPerDay },
+        {
+          name: input.name,
+          department: department._id,
+          maxPeriodsPerDay: input.maxPeriodsPerDay,
+          unavailableSlots: input.unavailableSlots,
+        },
         { session },
       );
   } else {

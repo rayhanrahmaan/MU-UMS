@@ -124,6 +124,8 @@ export interface TeacherProfile {
   name: string;
   department: Ref;
   maxPeriodsPerDay: number;
+  /** Slot keys such as "0-1" when the teacher cannot teach. */
+  unavailableSlots: string[];
 }
 
 export interface UserDto {

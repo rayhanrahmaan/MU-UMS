@@ -16,7 +16,13 @@ export type NewAccount = AccountBase &
     | { role: 'student'; profile: { studentId: string; name: string; program: Types.ObjectId; cohort: Types.ObjectId } }
     | {
         role: 'teacher';
-        profile: { employeeId: string; name: string; department: Types.ObjectId; maxPeriodsPerDay?: number };
+        profile: {
+          employeeId: string;
+          name: string;
+          department: Types.ObjectId;
+          maxPeriodsPerDay?: number;
+          unavailableSlots?: string[];
+        };
       }
     | { role: Extract<Role, 'admin' | 'staff'>; profile: null }
   );
