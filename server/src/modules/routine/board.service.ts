@@ -48,7 +48,7 @@ const toBoardSection = (section: SectionForBoard): BoardSection => ({
   teacher: {
     id: section.teacher._id.toString(),
     name: section.teacher.name,
-    unavailableSlots: section.teacher.unavailableSlots,
+    unavailableSlots: section.teacher.unavailableSlots ?? [],
     maxPeriodsPerDay: section.teacher.maxPeriodsPerDay,
   },
   cohort: section.cohort && { id: section.cohort._id.toString(), label: section.cohort.label },

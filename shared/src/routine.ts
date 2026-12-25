@@ -339,3 +339,9 @@ export function createClashChecker({ week, sections, rooms, entries }: Board) {
 }
 
 export type ClashChecker = ReturnType<typeof createClashChecker>;
+
+/** What the admin needs to know before a draft goes live. */
+export interface PublishCheckDto {
+  clashes: string[];
+  unplaced: number;
+}
