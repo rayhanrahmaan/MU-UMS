@@ -59,3 +59,10 @@ export const scanLimiter = createLimiter({
   message: 'Too many scans. Wait a minute and try again',
   key: (req) => req.currentUser?.id.toString() ?? ipKey(req),
 });
+
+/** For the public page. Counts per network address, because nobody is signed in there. */
+export const verifyLimiter = createLimiter({
+  minutes: 5,
+  limit: 40,
+  message: 'Too many checks from this network. Wait a few minutes and try again',
+});
