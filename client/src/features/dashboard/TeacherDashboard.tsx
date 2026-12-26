@@ -1,4 +1,3 @@
-import { useQuery } from '@tanstack/react-query';
 import { WEEKDAYS, type SectionDto, type WeeklyClass } from '@ums/shared';
 import { Banner } from '@/components/layout/Banner';
 import { MainLink } from '@/components/ui/ButtonLink';
@@ -8,14 +7,20 @@ import { ProgressBar } from '@/components/ui/ProgressBar';
 import { EmptyState, ErrorState, LoadingRows } from '@/components/ui/States';
 import { useCurrentUser } from '@/features/auth/AuthProvider';
 import { usePersonalRoutine } from '@/features/routine/usePersonalRoutine';
-import { api } from '@/lib/api';
+import { useOwnSections } from '@/features/sections/useOwnSections';
 import { findNextClass } from '@/lib/campusTime';
 import { formatDay } from '@/lib/format';
 import { useNow } from '@/lib/useNow';
 import { CardLink, DayCard, WeekLoad } from './RoutineCards';
 
-const useOwnSections = () =>
-  useQuery({ queryKey: ['sections', 'mine'], queryFn: () => api<SectionDto[]>('/sections/mine') });
+/** Works on every day. A class outside the routine is saved as an extra class. */
+const StartAttendance = ({ section }: { section?: string }) => (
+  <div className="mt-5">
+    <MainLink to={section ? `/app/attendance?section=${section}` : '/app/attendance'} isOnNavy>
+      Start Live QR Attendance
+    </MainLink>
+  </div>
+);
 
 function NextClassBanner({ name }: { name: string }) {
   const routine = usePersonalRoutine();
@@ -32,7 +37,11 @@ function NextClassBanner({ name }: { name: string }) {
         : routine.data.isPublished
           ? 'You have no more classes this semester'
           : 'The routine is not published yet';
-    return <Banner title={name} detail={detail} />;
+    return (
+      <Banner title={name} detail={detail}>
+        <StartAttendance />
+      </Banner>
+    );
   }
   const { item, isRunning, isToday, date } = next;
   const { periods } = routine.data!.week;
@@ -48,11 +57,7 @@ function NextClassBanner({ name }: { name: string }) {
         section && `${item.name}${item.kind === 'lab' ? ', lab' : ''}. ${section.enrolledCount} students registered.`
       }
     >
-      <div className="mt-5">
-        <MainLink to="/app/routine" isOnNavy>
-          Open my routine
-        </MainLink>
-      </div>
+      <StartAttendance section={item.sectionId} />
     </Banner>
   );
 }

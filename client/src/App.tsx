@@ -10,6 +10,9 @@ import { DashboardPage } from './features/dashboard/DashboardPage';
 const AcademicsPage = lazy(() =>
   import('./features/academics/AcademicsPage').then((module) => ({ default: module.AcademicsPage })),
 );
+const ProjectorPage = lazy(() =>
+  import('./features/attendance/ProjectorPage').then((module) => ({ default: module.ProjectorPage })),
+);
 const RegistrationPage = lazy(() =>
   import('./features/registration/RegistrationPage').then((module) => ({ default: module.RegistrationPage })),
 );
@@ -19,6 +22,12 @@ const RoutinePage = lazy(() =>
 const SectionsPage = lazy(() =>
   import('./features/sections/SectionsPage').then((module) => ({ default: module.SectionsPage })),
 );
+const SessionPage = lazy(() =>
+  import('./features/attendance/SessionPage').then((module) => ({ default: module.SessionPage })),
+);
+const TeacherAttendancePage = lazy(() =>
+  import('./features/attendance/TeacherAttendancePage').then((module) => ({ default: module.TeacherAttendancePage })),
+);
 const UsersPage = lazy(() => import('./features/users/UsersPage').then((module) => ({ default: module.UsersPage })));
 
 export function App() {
@@ -27,6 +36,15 @@ export function App() {
       <Routes>
         <Route path="/" element={<LoginPage />} />
         <Route path="/change-password" element={<ChangePasswordPage />} />
+        {/* Outside the app layout, because it fills the whole screen. */}
+        <Route
+          path="/attendance/:id/live"
+          element={
+            <RequireUser roles={['teacher']}>
+              <ProjectorPage />
+            </RequireUser>
+          }
+        />
         <Route
           path="/app"
           element={
@@ -41,6 +59,10 @@ export function App() {
           </Route>
           <Route element={<RequireUser roles={['student']} />}>
             <Route path="registration" element={<RegistrationPage />} />
+          </Route>
+          <Route element={<RequireUser roles={['teacher']} />}>
+            <Route path="attendance" element={<TeacherAttendancePage />} />
+            <Route path="attendance/:id" element={<SessionPage />} />
           </Route>
           <Route element={<RequireUser roles={['admin']} />}>
             <Route path="sections" element={<SectionsPage />} />

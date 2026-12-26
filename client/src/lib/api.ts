@@ -32,6 +32,7 @@ interface RequestOptions {
 let accessToken: string | null = null;
 let onSessionEnded: () => void = () => {};
 
+export const getAccessToken = () => accessToken;
 export const setAccessToken = (token: string | null) => {
   accessToken = token;
 };

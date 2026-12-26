@@ -1,4 +1,13 @@
-import { BookOpenCheck, Building2, CalendarDays, Layers, LayoutDashboard, Users, type LucideIcon } from 'lucide-react';
+import {
+  BookOpenCheck,
+  Building2,
+  CalendarDays,
+  Layers,
+  LayoutDashboard,
+  QrCode,
+  Users,
+  type LucideIcon,
+} from 'lucide-react';
 import type { Role } from '@ums/shared';
 
 export interface NavItem {
@@ -40,7 +49,13 @@ export const navigation: Record<Role, NavGroup[]> = {
   ],
   teacher: [
     { title: 'Overview', items: [dashboard] },
-    { title: 'Teaching', items: [ownRoutine] },
+    {
+      title: 'Teaching',
+      items: [
+        { to: '/app/attendance', label: 'Live attendance', shortLabel: 'Attendance', icon: QrCode },
+        ownRoutine,
+      ],
+    },
   ],
   student: [
     { title: 'Overview', items: [dashboard] },
