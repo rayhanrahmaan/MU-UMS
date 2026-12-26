@@ -1,6 +1,6 @@
 import type { RequestHandler } from 'express';
 import { currentUser } from '../../middleware/auth';
-import { idParams } from '../../utils/validation';
+import { idParams, pageQuery } from '../../utils/validation';
 import * as marksheets from './marksheet.service';
 import { getOwnResults } from './ownResults.service';
 import { actionParams, saveMarksSchema } from './results.schema';
@@ -26,6 +26,11 @@ export const saveMarks: RequestHandler = async (req, res) => {
   const { marks } = saveMarksSchema.parse(req.body);
   await marksheets.saveMarks(currentUser(req), idParams.parse(req.params).id, marks);
   res.json({ data: null });
+};
+
+export const listChanges: RequestHandler = async (req, res) => {
+  const { page, pageSize } = pageQuery.parse(req.query);
+  res.json({ data: await marksheets.listChanges(currentUser(req), idParams.parse(req.params).id, { page, pageSize }) });
 };
 
 export const changeStatus: RequestHandler = async (req, res) => {

@@ -3,15 +3,18 @@ import {
   addMarks,
   findScoreProblem,
   RESULT_STEPS,
+  type AuditEntryDto,
   type MarkInput,
   type MarksheetDto,
   type MarksheetRow,
+  type Page,
   type ResultAction,
   type SectionResultDto,
 } from '@ums/shared';
 import { inTransaction } from '../../config/db';
 import type { CurrentUser } from '../../middleware/auth';
 import { AppError, badRequest, conflict, forbidden } from '../../utils/errors';
+import { listSectionChanges, logChanges, type NewAuditEntry } from '../audit/audit.service';
 import { EnrollmentModel, type Enrollment } from '../registration/enrollment.model';
 import { findActiveSections, requireSection, toSectionName, type NamedSection } from '../sections/access';
 import { SectionModel, type Section } from '../sections/section.model';
@@ -83,10 +86,11 @@ export async function getMarksheet(user: CurrentUser, id: string): Promise<Marks
  * write to the same record, so MongoDB runs them one after another. No mark slips in after a submit.
  */
 const lockSection = (id: Types.ObjectId, from: string[], change: object, session: ClientSession) =>
+  // Returns the record as it was before, so the log can name the old status.
   SectionModel.findOneAndUpdate(
     { _id: id, resultStatus: { $in: from } },
     { ...change, $inc: { marksRevision: 1 } },
-    { session, returnDocument: 'after' },
+    { session, returnDocument: 'before' },
   ).lean<Section>();
 
 export async function saveMarks(user: CurrentUser, id: string, inputs: MarkInput[]): Promise<void> {
@@ -100,6 +104,7 @@ export async function saveMarks(user: CurrentUser, id: string, inputs: MarkInput
       section: _id,
       status: 'enrolled',
     }).session(session);
+    const changes: NewAuditEntry[] = [];
     const enrollmentOf = new Map(enrollments.map((item) => [item._id.toString(), item]));
 
     for (const { enrollment: enrollmentId, part: name, score } of inputs) {
@@ -110,7 +115,20 @@ export async function saveMarks(user: CurrentUser, id: string, inputs: MarkInput
       const problem = score === null ? null : findScoreProblem(score, part.max);
       if (problem) throw badRequest(`${name}: ${problem}`);
 
-      const others = enrollment.marks.filter((mark) => mark.name !== name).map(({ name: other, score: value }) => ({ name: other, score: value }));
+      const before = enrollment.marks.find((mark) => mark.name === name)?.score ?? null;
+      if (before === score) continue;
+      changes.push({
+        actor: user.id,
+        action: 'marks.change',
+        section: _id,
+        student: enrollment.student,
+        part: name,
+        before,
+        after: score,
+      });
+      const others = enrollment.marks
+        .filter((mark) => mark.name !== name)
+        .map((mark) => ({ name: mark.name, score: mark.score }));
       enrollment.marks = score === null ? others : [...others, { name, score }];
     }
     for (const enrollment of enrollments) {
@@ -121,6 +139,7 @@ export async function saveMarks(user: CurrentUser, id: string, inputs: MarkInput
       enrollment.gradePoint = isComplete ? band!.point : null;
       await enrollment.save({ session });
     }
+    await logChanges(changes, session);
   });
 }
 
@@ -133,6 +152,20 @@ export async function changeStatus(user: CurrentUser, id: string, action: Result
   await inTransaction(async (session) => {
     const section = await lockSection(_id, from, { $set: { resultStatus: to } }, session);
     if (!section) throw conflict('Somebody changed the status of these results. Reload the page');
+    await logChanges(
+      [
+        {
+          actor: user.id,
+          action: 'results.status',
+          section: _id,
+          student: null,
+          part: null,
+          before: section.resultStatus,
+          after: to,
+        },
+      ],
+      session,
+    );
     if (action === 'reopen') return;
 
     // Checked at every step, because a student can still join the section after the submit.
@@ -149,4 +182,12 @@ export async function changeStatus(user: CurrentUser, id: string, action: Result
     }
   });
   return getMarksheet(user, id);
+}
+
+export async function listChanges(
+  user: CurrentUser,
+  id: string,
+  query: { page: number; pageSize: number },
+): Promise<Page<AuditEntryDto>> {
+  return listSectionChanges((await requireSection(user, id))._id, query);
 }

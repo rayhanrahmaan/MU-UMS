@@ -12,6 +12,7 @@ resultsRouter.get('/mine', requireRole('student'), controller.listOwn);
 // A teacher reaches only the own sections. The service checks each one.
 resultsRouter.get('/sections', requireRole('teacher', 'admin'), controller.listSections);
 resultsRouter.get('/sections/:id', requireRole('teacher', 'admin'), controller.getMarksheet);
+resultsRouter.get('/sections/:id/changes', requireRole('teacher', 'admin'), controller.listChanges);
 resultsRouter.put('/sections/:id/marks', requireRole('teacher'), controller.saveMarks);
 // The teacher submits. The admin approves, publishes and reopens.
 resultsRouter.post('/sections/:id/:action', requireRole('teacher', 'admin'), controller.changeStatus);
