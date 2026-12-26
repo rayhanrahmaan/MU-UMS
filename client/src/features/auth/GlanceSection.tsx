@@ -69,7 +69,7 @@ export function GlanceSection() {
             <li
               key={label}
               className={cx(
-                'group/stat relative flex flex-col overflow-hidden rounded-card border p-6 shadow-card transition hover:border-royal hover:shadow-raised motion-safe:hover:-translate-y-1',
+                'group/stat @container relative flex flex-col overflow-hidden rounded-card border p-6 shadow-card transition hover:border-royal hover:shadow-raised motion-safe:hover:-translate-y-1',
                 isMain ? 'border-navy bg-navy text-white' : 'border-line bg-white',
               )}
             >
@@ -82,10 +82,11 @@ export function GlanceSection() {
               <span className="grid size-12 place-items-center rounded-control bg-royal text-white transition group-hover/stat:bg-crimson">
                 <Icon size={24} aria-hidden />
               </span>
+              {/* cqi follows the width of the card, so a long number shrinks instead of breaking. */}
               <p
                 className={cx(
-                  'mt-6 leading-none font-extrabold tabular-nums',
-                  isMain ? 'text-[52px] lg:text-[60px]' : 'text-4xl text-navy',
+                  'mt-6 leading-none font-extrabold whitespace-nowrap tabular-nums',
+                  isMain ? 'text-[min(52px,24cqi)] lg:text-[min(60px,24cqi)]' : 'text-[min(36px,20cqi)] text-navy',
                 )}
               >
                 <span aria-hidden>{scaleValue(value, progress)}</span>

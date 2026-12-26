@@ -280,6 +280,7 @@ search, filters and rows inside a form.
 
 - University at a Glance: four cards, 4 columns on desktop, 2 on tablet, 1 on mobile. Active Students is
   wider and navy. Each card has an icon badge, a large number, a label and one short line.
+  The number always stays on one line. Its size follows the width of the card.
 - On hover a stat card lifts 4px, its border turns blue and its icon badge turns crimson.
 - Announcement: category, date, title, short text and "Read more", which opens the full text in a dialog.
 - Event: a date block with a crimson month above a navy day, then title, time and place.
