@@ -1,6 +1,7 @@
 import {
   BookOpenCheck,
   Building2,
+  Calculator,
   CalendarDays,
   ChartLine,
   ClipboardPen,
@@ -73,6 +74,7 @@ export const navigation: Record<Role, NavGroup[]> = {
         ownRoutine,
         { to: '/app/attendance', label: 'Attendance', shortLabel: 'Attendance', icon: UserCheck },
         { to: '/app/results', label: 'Results', shortLabel: 'Results', icon: GraduationCap },
+        { to: '/app/planner', label: 'CGPA planner', shortLabel: 'Planner', icon: Calculator },
       ],
     },
   ],

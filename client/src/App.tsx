@@ -22,6 +22,9 @@ const MarksheetPage = lazy(() =>
 const MarksListPage = lazy(() =>
   import('./features/results/MarksListPage').then((module) => ({ default: module.MarksListPage })),
 );
+const PlannerPage = lazy(() =>
+  import('./features/planner/PlannerPage').then((module) => ({ default: module.PlannerPage })),
+);
 const ProjectorPage = lazy(() =>
   import('./features/attendance/ProjectorPage').then((module) => ({ default: module.ProjectorPage })),
 );
@@ -81,6 +84,7 @@ export function App() {
             <Route path="results" element={<ResultsPage />} />
           </Route>
           <Route element={<RequireUser roles={['student']} />}>
+            <Route path="planner" element={<PlannerPage />} />
             <Route path="registration" element={<RegistrationPage />} />
           </Route>
           <Route element={<RequireUser roles={['teacher']} />}>
