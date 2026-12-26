@@ -7,6 +7,7 @@ import { useSlidingBlock } from '@/components/ui/SlidingBlock';
 import { useToast } from '@/components/ui/Toast';
 import { university } from '@/config/university.js';
 import { useAuth, useCurrentUser } from '@/features/auth/AuthProvider';
+import { useSectionResults } from '@/features/results/queries';
 import { api, messageOf } from '@/lib/api';
 import { cx } from '@/lib/cx';
 import { navigation, type NavItem } from './navigation';
@@ -23,8 +24,17 @@ function useMenuCounts(user: UserDto): Record<string, { count: number; text: str
     queryFn: () => api<SetupSummaryDto>('/academics/summary'),
     enabled: user.role === 'admin',
   });
-  const count = data?.departmentsWithoutIdCode ?? 0;
-  return count > 0 ? { '/app/academics': { count, text: `${count} departments without a student ID code` } } : {};
+  const results = useSectionResults(user.role === 'admin');
+  const counts: Record<string, { count: number; text: string }> = {};
+  const departments = data?.departmentsWithoutIdCode ?? 0;
+  if (departments > 0) {
+    counts['/app/academics'] = { count: departments, text: `${departments} departments without a student ID code` };
+  }
+  const submitted = results.data?.filter((item) => item.status === 'submitted').length ?? 0;
+  if (submitted > 0) {
+    counts['/app/results'] = { count: submitted, text: `${submitted} results wait for approval` };
+  }
+  return counts;
 }
 
 const initialsOf = (name: string) =>

@@ -4,6 +4,7 @@ import {
   CalendarDays,
   CalendarRange,
   CircleCheck,
+  ClipboardCheck,
   IdCard,
   TriangleAlert,
   Users,
@@ -91,9 +92,29 @@ function findAlerts(
       isProblem: true,
     });
   }
+  const submitted = sections?.filter((item) => item.resultStatus === 'submitted').length ?? 0;
+  if (submitted > 0) {
+    alerts.push({
+      text: `${submitted} ${submitted === 1 ? 'result waits' : 'results wait'} for approval`,
+      detail: 'Submitted by teachers.',
+      to: '/app/results',
+      action: 'Review',
+      icon: ClipboardCheck,
+    });
+  }
+  const approved = sections?.filter((item) => item.resultStatus === 'approved').length ?? 0;
+  if (approved > 0) {
+    alerts.push({
+      text: `${approved} ${approved === 1 ? 'result is' : 'results are'} ready to publish`,
+      detail: 'Students do not see them yet.',
+      to: '/app/results',
+      action: 'Publish',
+      icon: ClipboardCheck,
+    });
+  }
   if (routine?.unplaced) {
     alerts.push({
-      text: `${routine.unplaced} ${routine.unplaced === 1 ? 'class has' : 'classes have'} no place`,
+      text: `${routine.unplaced} ${routine.unplaced === 1 ? 'class is' : 'classes are'} not placed`,
       detail: routine.draft ? 'In the newest draft of the routine.' : 'In the live routine.',
       to: '/app/routine',
       action: 'Place',

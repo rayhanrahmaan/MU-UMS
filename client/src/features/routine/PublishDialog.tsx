@@ -62,7 +62,7 @@ export function PublishDialog({ routineId, onClose, onPublished }: PublishDialog
         {unplaced > 0 && (
           <p className="mt-2 flex items-start gap-2 font-semibold text-caution">
             <TriangleAlert size={20} className="mt-px shrink-0" aria-hidden />
-            {unplaced} {unplaced === 1 ? 'class has' : 'classes have'} no place yet and will not appear.
+            {unplaced} {unplaced === 1 ? 'class is' : 'classes are'} not placed yet and will not appear.
           </p>
         )}
         {studentsWithClash > 0 && (

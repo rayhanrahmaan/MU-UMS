@@ -4,7 +4,7 @@
 | --- | --- | --- |
 | 1 | Foundation, login and academic setup | Done, features untested |
 | 2 | Class routine and course registration | Done, features untested |
-| 3 | Live QR attendance and results | Not started |
+| 3 | Live QR attendance and results | Done, features untested |
 | 4 | CGPA planner, transcript and admit card | Not started |
 | 5 | Auto routine, dashboards and release | Not started |
 
@@ -23,7 +23,7 @@
 - Registrar staff sign in through the Admin tab.
 - Every student belongs to a cohort. The program comes from the cohort.
 - CSV import checks the whole file first and creates all accounts or none. The limit is 300 rows.
-- `User` has no name field, so admin and staff accounts show their login ID.
+- `User` has an optional name for admin and staff. Old accounts without one show their login ID.
 - Semester names come from the term and the year.
 - `Button` has the variants `main`, `secondary`, `soft` and `danger`. `quiet` is only for the login page.
 - The signed-in area has its own look inside `.app-shell`. The rules in `DESIGN.md` apply to all later steps.
@@ -31,7 +31,7 @@
   teacher the own sections. Both work only on the signed-in account.
 - The admin banner reads the semester stage from records. There are no exam dates, so the exam stage starts after the
   last day of the semester and ends with the first submitted results.
-- Dashboards show real records only. Attendance, results and documents join them when their steps are built.
+- Dashboards show real records only. Documents join them in Step 4.
 - The app and the seed always open the database `ums`, whatever the connection string says.
 - Clash rules live in `shared/src/routine.ts`. The grid shows them and the server enforces them.
 - Only drafts change. To change the live routine, copy it to a new draft and publish that.
@@ -44,6 +44,24 @@
 - Before registration a student sees the plan of the cohort, and after it the registered courses.
 - A section with classes in a routine cannot change its teacher or cohort, or raise its capacity.
 - The seed creates missing records and keeps existing ones. Demo accounts get their demo values and password again.
+- `PUBLIC_APP_URL` in `server/.env` is the address in the QR code. Vite reads the same setting and lets this host name
+  in, so one HTTPS tunnel to port 5173 carries the page, the API, the cookies and Socket.io. Set `TRUST_PROXY=1` then.
+- The QR token holds the session ID and 128 bits of the HMAC-SHA256, which keeps the code easy to scan.
+- A class starts for today only, on any day, in any period. Without a matching class in the live routine it is an extra
+  class. A section has at most one open class at a time.
+- A scan counts as late from 10 minutes after the start. An open class closes itself after 90 minutes.
+- The first record of a student wins over a later scan, so a decision of the teacher stays.
+- One phone marks one student per class. The phone is known by a random value in its browser, so a private window or a
+  second browser counts as another phone.
+- Attendance percent: late counts as attended, excused classes do not count, and the value is rounded down.
+- The seed adds ten past classes for CSE-311 A and B in the weeks before today. The semester starts later, so they are
+  extra classes.
+- Marks save as a queue with one request at a time. A total, grade and point are stored only when every part is entered.
+- Submitting needs every mark. A student who missed a test gets 0.
+- Saving marks and changing a status both raise `marksRevision` of the section, so they never overlap.
+- The parts of the marks of a section are fixed once any mark is entered.
+- Reopening published results hides them from students until they are published again.
+- `AuditLog` stores each mark and status change in the same transaction as the change itself.
 
 ## Open for later steps
 

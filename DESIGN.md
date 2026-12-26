@@ -103,14 +103,14 @@ The approved reference is `dashboard-preview.html`, which is not in the reposito
 - Two columns from 1024px, 1.55 to 1, with 22px gaps. One column below.
 - Classes and items are plain rows (`RowList`, `Row`) with thin lines between them. The one that is on now or next
   has a light blue background. No box inside a card.
-- Student, "where do I go next": facts in the banner. Classes of the day and CGPA trend on the left, this semester
-  and classes per day on the right.
-- Teacher, "which class is next": the next class in the banner, one card per section, then the day and the classes
-  per day.
-- Admin, "what needs me": the six stages of the semester in the banner. Then actions and routine status, seats by
-  course and setup.
+- Student, "where do I go next": facts in the banner. Classes of the day and CGPA trend on the left. Attendance by
+  course, this semester and classes per day on the right.
+- Teacher, "which class is next": the next class and "Start Live QR Attendance" in the banner, one card per section
+  with its average attendance. Then attendance trend and day on the left, marks to finish and classes per day on the right.
+- Admin, "what needs me": the six stages of the semester in the banner. Then actions and routine status, attendance by
+  week and seats by course, and setup over the full width.
 - Staff: one card with the semester.
-- Attendance, marks and documents join the same grid in Steps 3 and 4.
+- Documents join the same grid in Step 4.
 - Show real records only. Leave a section out until its step is built.
 
 ## Status colours
@@ -139,6 +139,27 @@ Always add text. Use `Badge` for labels and `ProgressBar` for bars, with the num
   The credit meter shows the credits of the previewed course in a lighter colour.
 - A course with a registered section is light blue. A blocked section has no button and shows the reason in red.
 - The week stays in view while the list scrolls. On phones it is a smaller version above the list.
+
+## Attendance
+
+- Present is green, late amber, absent red and excused blue. The word always stands next to the colour.
+- Below 75% the bar and the number are red, with one line of text that names the course.
+- Projector: fills the screen without the menu, `navy-deep` by default with a light version. The QR code is dark on a
+  white panel and as large as the height allows. A bar and a number count down to the next code.
+- The present count is the largest text on the projector. New names appear on top of the list.
+- When the connection is lost, the old code disappears and "Reconnecting" shows. Nothing needs a click.
+- `StatusButtons` shows all four choices, so a correction is one click.
+- Scan page on the phone: one card, one large icon, one sentence, one button.
+
+## Results
+
+- Status steps: draft, submitted, approved, published. Done steps are green with a check mark, the current one navy.
+  One sentence tells what the status means.
+- Marks table: fields of 44px, the name stays in view on the left, total and grade on the right. Enter and the arrow
+  keys move between fields.
+- A grade is grey until every mark is entered. A mark above the maximum turns the field red and is not saved.
+- The save sign says "Saving", "Saved" or "Not saved" with a button to try again. It stays in view.
+- `ConfirmDialog` asks before anything that other people notice: closing a class, submitting, approving, publishing.
 
 ## Charts
 

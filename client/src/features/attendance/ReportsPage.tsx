@@ -1,4 +1,4 @@
-import { useNavigate, useParams } from 'react-router';
+import { Navigate, useParams } from 'react-router';
 import {
   isLowAttendance,
   LOW_ATTENDANCE_PERCENT,
@@ -9,8 +9,8 @@ import { Badge } from '@/components/ui/Badge';
 import { Card } from '@/components/ui/Card';
 import { DataTable, type Column } from '@/components/ui/DataTable';
 import { CardTitle, PageHeader } from '@/components/ui/Heading';
-import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { EmptyState, ErrorState, LoadingRows } from '@/components/ui/States';
+import { TabLinks } from '@/components/ui/TabLinks';
 import { useOwnSections } from '@/features/sections/useOwnSections';
 import { useSectionReport } from './queries';
 import { WeekTrend } from './WeekTrend';
@@ -101,9 +101,10 @@ function SectionReport({ id }: { id: string }) {
 
 export function ReportsPage() {
   const { section: chosen } = useParams();
-  const navigate = useNavigate();
   const sections = useOwnSections();
-  const id = sections.data?.find((item) => item.id === chosen)?.id ?? sections.data?.[0]?.id;
+  const first = sections.data?.[0]?.id;
+  const id = sections.data?.find((item) => item.id === chosen)?.id;
+  if (!id && first) return <Navigate to={`/app/reports/${first}`} replace />;
 
   return (
     <>
@@ -117,14 +118,13 @@ export function ReportsPage() {
       ) : (
         <>
           {sections.data.length > 1 && (
-            <div className="mb-[22px]">
-              <SegmentedControl
-                label="Section"
-                value={id}
-                options={sections.data.map((item) => ({ value: item.id, label: `${item.course.label} ${item.label}` }))}
-                onChange={(value) => void navigate(`/app/reports/${value}`, { replace: true })}
-              />
-            </div>
+            <TabLinks
+              label="Sections"
+              items={sections.data.map((item) => ({
+                to: `/app/reports/${item.id}`,
+                label: `${item.course.label} ${item.label}`,
+              }))}
+            />
           )}
           <SectionReport key={id} id={id} />
         </>

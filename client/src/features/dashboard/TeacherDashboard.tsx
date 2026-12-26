@@ -1,13 +1,24 @@
-import { isLowAttendance, WEEKDAYS, type SectionAttendance, type SectionDto, type WeeklyClass } from '@ums/shared';
+import { ClipboardCheck, ClipboardPen } from 'lucide-react';
+import {
+  isLowAttendance,
+  WEEKDAYS,
+  type SectionAttendance,
+  type SectionDto,
+  type SectionResultDto,
+  type WeeklyClass,
+} from '@ums/shared';
 import { Banner } from '@/components/layout/Banner';
+import { Badge } from '@/components/ui/Badge';
 import { MainLink, SoftLink } from '@/components/ui/ButtonLink';
 import { Card } from '@/components/ui/Card';
 import { CardTitle } from '@/components/ui/Heading';
 import { ProgressBar } from '@/components/ui/ProgressBar';
+import { Row, RowList } from '@/components/ui/Row';
 import { EmptyState, ErrorState, LoadingRows } from '@/components/ui/States';
 import { useAttendanceOverview } from '@/features/attendance/queries';
 import { WeekTrend } from '@/features/attendance/WeekTrend';
 import { useCurrentUser } from '@/features/auth/AuthProvider';
+import { useSectionResults } from '@/features/results/queries';
 import { usePersonalRoutine } from '@/features/routine/usePersonalRoutine';
 import { useOwnSections } from '@/features/sections/useOwnSections';
 import { findNextClass } from '@/lib/campusTime';
@@ -103,12 +114,60 @@ function SectionCard({ section, classes, attendance }: SectionCardProps) {
   );
 }
 
+/** The parts with empty marks in every draft. A section without any mark is one row. */
+function MarksToFinish({ results }: { results: SectionResultDto[] }) {
+  const drafts = results.filter((item) => item.status === 'draft' && item.studentCount > 0);
+  if (drafts.length === 0) return <p className="font-semibold text-positive">Nothing is waiting. All marks are submitted.</p>;
+  return (
+    <RowList>
+      {drafts.flatMap(({ section, parts, studentCount, missing }) => {
+        if (missing === 0) {
+          return [
+            <Row
+              key={section.id}
+              icon={ClipboardCheck}
+              title={section.name}
+              detail="All marks are entered"
+              end={<Badge tone="info">Ready to submit</Badge>}
+            />,
+          ];
+        }
+        if (parts.every((part) => part.entered === 0)) {
+          return [
+            <Row
+              key={section.id}
+              icon={ClipboardPen}
+              iconTone="problem"
+              title={section.name}
+              detail={`${studentCount} students`}
+              end={<Badge tone="problem">Not started</Badge>}
+            />,
+          ];
+        }
+        return parts
+          .filter((part) => part.entered < studentCount)
+          .map((part) => (
+            <Row
+              key={`${section.id} ${part.name}`}
+              icon={ClipboardPen}
+              iconTone="caution"
+              title={section.name}
+              detail={`${part.name}, ${part.entered} of ${studentCount} entered`}
+              end={<Badge tone="caution">{studentCount - part.entered} left</Badge>}
+            />
+          ));
+      })}
+    </RowList>
+  );
+}
+
 /** Answers "which class is next". */
 export function TeacherDashboard() {
   const { name, teacher } = useCurrentUser();
   const routine = usePersonalRoutine();
   const sections = useOwnSections();
   const attendance = useAttendanceOverview();
+  const results = useSectionResults();
   if (!teacher) return <EmptyState title="This account has no teacher record">Contact the administrator.</EmptyState>;
 
   function renderSections() {
@@ -149,6 +208,12 @@ export function TeacherDashboard() {
     return <WeekLoad week={routine.data.week} classes={routine.data.classes} limit={teacher!.maxPeriodsPerDay} />;
   }
 
+  function renderMarks() {
+    if (results.isPending) return <LoadingRows rows={3} />;
+    if (results.isError) return <ErrorState error={results.error} onRetry={() => void results.refetch()} />;
+    return <MarksToFinish results={results.data} />;
+  }
+
   function renderTrend() {
     if (attendance.isPending) return <LoadingRows rows={3} />;
     if (attendance.isError) return <ErrorState error={attendance.error} onRetry={() => void attendance.refetch()} />;
@@ -170,6 +235,12 @@ export function TeacherDashboard() {
           <DayCard showCohort />
         </div>
         <div className="space-y-[22px]">
+          <Card labelledBy="marks-title">
+            <CardTitle id="marks-title" action={<CardLink to="/app/marks">Enter marks</CardLink>}>
+              Marks to finish
+            </CardTitle>
+            <div className="mt-3">{renderMarks()}</div>
+          </Card>
           <Card labelledBy="load-title">
             <CardTitle id="load-title" action={<CardLink to="/app/routine">See my week</CardLink>}>
               Classes per day

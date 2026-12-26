@@ -16,6 +16,12 @@ const AttendancePage = lazy(() =>
 const AttendPage = lazy(() =>
   import('./features/attendance/AttendPage').then((module) => ({ default: module.AttendPage })),
 );
+const MarksheetPage = lazy(() =>
+  import('./features/results/MarksheetPage').then((module) => ({ default: module.MarksheetPage })),
+);
+const MarksListPage = lazy(() =>
+  import('./features/results/MarksListPage').then((module) => ({ default: module.MarksListPage })),
+);
 const ProjectorPage = lazy(() =>
   import('./features/attendance/ProjectorPage').then((module) => ({ default: module.ProjectorPage })),
 );
@@ -24,6 +30,9 @@ const RegistrationPage = lazy(() =>
 );
 const ReportsPage = lazy(() =>
   import('./features/attendance/ReportsPage').then((module) => ({ default: module.ReportsPage })),
+);
+const ResultsPage = lazy(() =>
+  import('./features/results/ResultsPage').then((module) => ({ default: module.ResultsPage })),
 );
 const RoutinePage = lazy(() =>
   import('./features/routine/RoutinePage').then((module) => ({ default: module.RoutinePage })),
@@ -68,14 +77,20 @@ export function App() {
           <Route element={<RequireUser roles={['teacher', 'student']} />}>
             <Route path="attendance" element={<AttendancePage />} />
           </Route>
+          <Route element={<RequireUser roles={['admin', 'student']} />}>
+            <Route path="results" element={<ResultsPage />} />
+          </Route>
           <Route element={<RequireUser roles={['student']} />}>
             <Route path="registration" element={<RegistrationPage />} />
           </Route>
           <Route element={<RequireUser roles={['teacher']} />}>
             <Route path="attendance/:id" element={<SessionPage />} />
             <Route path="reports/:section?" element={<ReportsPage />} />
+            <Route path="marks" element={<MarksListPage />} />
+            <Route path="marks/:id" element={<MarksheetPage />} />
           </Route>
           <Route element={<RequireUser roles={['admin']} />}>
+            <Route path="results/:id" element={<MarksheetPage />} />
             <Route path="sections" element={<SectionsPage />} />
             <Route path="academics/:resource?" element={<AcademicsPage />} />
             <Route path="users/:group?" element={<UsersPage />} />

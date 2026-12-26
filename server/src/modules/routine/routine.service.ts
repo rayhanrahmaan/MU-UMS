@@ -257,7 +257,7 @@ export async function publishRoutine(id: string, acceptUnplaced: boolean): Promi
     if (clashes.length > 0) throw clashError(clashes);
     const unplaced = countUnplaced(board);
     if (unplaced > 0 && !acceptUnplaced) {
-      throw new AppError(409, 'UNPLACED_CLASSES', `${unplaced} classes have no place yet`);
+      throw new AppError(409, 'UNPLACED_CLASSES', `${unplaced} classes are not placed yet`);
     }
     await RoutineModel.updateMany(
       { semester: routine.semester, status: 'published' },

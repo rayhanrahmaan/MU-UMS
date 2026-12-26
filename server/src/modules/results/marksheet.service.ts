@@ -9,6 +9,7 @@ import {
   type MarksheetRow,
   type Page,
   type ResultAction,
+  type ResultStatus,
   type SectionResultDto,
 } from '@ums/shared';
 import { inTransaction } from '../../config/db';
@@ -85,7 +86,7 @@ export async function getMarksheet(user: CurrentUser, id: string): Promise<Marks
  * Checks the status and raises the marks revision of the section. Saving marks and changing the status
  * write to the same record, so MongoDB runs them one after another. No mark slips in after a submit.
  */
-const lockSection = (id: Types.ObjectId, from: string[], change: object, session: ClientSession) =>
+const lockSection = (id: Types.ObjectId, from: ResultStatus[], change: object, session: ClientSession) =>
   // Returns the record as it was before, so the log can name the old status.
   SectionModel.findOneAndUpdate(
     { _id: id, resultStatus: { $in: from } },

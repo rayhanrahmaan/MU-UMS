@@ -3,6 +3,8 @@ import {
   Building2,
   CalendarDays,
   ChartLine,
+  ClipboardPen,
+  GraduationCap,
   Layers,
   LayoutDashboard,
   QrCode,
@@ -44,6 +46,7 @@ export const navigation: Record<Role, NavGroup[]> = {
     {
       title: 'Records',
       items: [
+        { to: '/app/results', label: 'Results', shortLabel: 'Results', icon: GraduationCap },
         { to: '/app/users', label: 'Users', shortLabel: 'Users', icon: Users },
         { to: '/app/academics', label: 'Academic setup', shortLabel: 'Setup', icon: Building2 },
       ],
@@ -56,6 +59,7 @@ export const navigation: Record<Role, NavGroup[]> = {
       items: [
         { to: '/app/attendance', label: 'Live attendance', shortLabel: 'Attendance', icon: QrCode },
         ownRoutine,
+        { to: '/app/marks', label: 'Marks entry', shortLabel: 'Marks', icon: ClipboardPen },
         { to: '/app/reports', label: 'Reports', shortLabel: 'Reports', icon: ChartLine },
       ],
     },
@@ -68,6 +72,7 @@ export const navigation: Record<Role, NavGroup[]> = {
         { to: '/app/registration', label: 'Registration', shortLabel: 'Register', icon: BookOpenCheck },
         ownRoutine,
         { to: '/app/attendance', label: 'Attendance', shortLabel: 'Attendance', icon: UserCheck },
+        { to: '/app/results', label: 'Results', shortLabel: 'Results', icon: GraduationCap },
       ],
     },
   ],

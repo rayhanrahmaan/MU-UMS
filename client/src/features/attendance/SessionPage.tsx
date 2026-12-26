@@ -59,7 +59,7 @@ export function SessionPage() {
         actions={
           isOpen ? (
             <>
-              <Button variant="danger" className="h-[50px]" onClick={() => setIsClosing(true)}>
+              <Button variant="danger" onClick={() => setIsClosing(true)}>
                 Close attendance
               </Button>
               <MainLink to={projectorPath(id)}>Show QR code</MainLink>
