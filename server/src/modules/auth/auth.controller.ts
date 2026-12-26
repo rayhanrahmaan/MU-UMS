@@ -12,13 +12,15 @@ import { endSession, REFRESH_LIFETIME_MS } from './token.service';
 const COOKIE_NAME = 'ums_refresh';
 const cookieOptions: CookieOptions = {
   httpOnly: true,
-  secure: isProduction,
   sameSite: 'strict',
   path: `${API_BASE}/auth`,
 };
 
+/** Also marks the cookie as secure when a phone comes through the HTTPS tunnel in development. */
+const optionsFor = (res: Response): CookieOptions => ({ ...cookieOptions, secure: isProduction || res.req.secure });
+
 function sendSession(res: Response, result: { session: SessionDto; refreshToken: string }) {
-  res.cookie(COOKIE_NAME, result.refreshToken, { ...cookieOptions, maxAge: REFRESH_LIFETIME_MS });
+  res.cookie(COOKIE_NAME, result.refreshToken, { ...optionsFor(res), maxAge: REFRESH_LIFETIME_MS });
   res.json({ data: result.session });
 }
 
@@ -37,7 +39,7 @@ export const refresh: RequestHandler = async (req, res) => {
     sendSession(res, await authService.refresh(token));
   } catch (error) {
     // Keep the cookie when the database failed, so the user can try again.
-    if (error instanceof AppError) res.clearCookie(COOKIE_NAME, cookieOptions);
+    if (error instanceof AppError) res.clearCookie(COOKIE_NAME, optionsFor(res));
     throw error;
   }
 };
@@ -45,7 +47,7 @@ export const refresh: RequestHandler = async (req, res) => {
 export const logout: RequestHandler = async (req, res) => {
   const token: unknown = req.cookies[COOKIE_NAME];
   if (typeof token === 'string' && token) await endSession(token);
-  res.clearCookie(COOKIE_NAME, cookieOptions);
+  res.clearCookie(COOKIE_NAME, optionsFor(res));
   res.json({ data: null });
 };
 

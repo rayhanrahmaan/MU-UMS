@@ -21,6 +21,11 @@ const envSchema = z.object({
     .min(32, 'must have at least 32 characters'),
   ACCESS_TOKEN_MINUTES: z.coerce.number().int().positive().default(15),
   REFRESH_TOKEN_DAYS: z.coerce.number().int().positive().default(7),
+  // The address that phones open from the attendance QR code. Only the origin is used.
+  PUBLIC_APP_URL: z
+    .url({ protocol: /^https?$/, error: 'must be a full address, such as https://example.com' })
+    .default('http://localhost:5173')
+    .transform((value) => new URL(value).origin),
   // Number of proxies in front of the app. Keep 0 when the app is reached directly.
   TRUST_PROXY: z.coerce.number().int().min(0).default(0),
   CLIENT_DIST: z.string().default('../client/dist'),
