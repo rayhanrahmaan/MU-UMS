@@ -11,19 +11,19 @@ export const REFRESH_LIFETIME_MS = env.REFRESH_TOKEN_DAYS * DAY_MS;
 
 const hashToken = (token: string) => createHash('sha256').update(token).digest('hex');
 
-export function signAccessToken(userId: Types.ObjectId): string {
-  return jwt.sign({}, env.JWT_ACCESS_SECRET, {
+export function signAccessToken(user: { _id: Types.ObjectId; sessionVersion?: number }): string {
+  return jwt.sign({ version: user.sessionVersion ?? 0 }, env.JWT_ACCESS_SECRET, {
     algorithm: 'HS256',
-    subject: userId.toString(),
+    subject: user._id.toString(),
     expiresIn: env.ACCESS_TOKEN_MINUTES * 60,
   });
 }
 
-/** Returns the user ID inside a valid access token. */
-export function verifyAccessToken(token: string): string {
+/** Returns the user ID and the session version inside a valid access token. */
+export function verifyAccessToken(token: string): { userId: string; version: number } {
   try {
     const payload = jwt.verify(token, env.JWT_ACCESS_SECRET, { algorithms: ['HS256'] });
-    if (typeof payload === 'object' && payload.sub) return payload.sub;
+    if (typeof payload === 'object' && payload.sub) return { userId: payload.sub, version: Number(payload.version ?? 0) };
   } catch {
     // Expired, changed and malformed tokens all get the same answer.
   }

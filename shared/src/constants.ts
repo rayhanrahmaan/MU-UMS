@@ -48,6 +48,6 @@ export const DEFAULT_MARK_DISTRIBUTION = [
 ];
 export const TOTAL_MARKS = 100;
 
-export const PASSWORD_MIN_LENGTH = 8;
+export const PASSWORD_MIN_LENGTH = 10;
 export const PASSWORD_MAX_LENGTH = 128;
 export const CSV_IMPORT_MAX_ROWS = 300;

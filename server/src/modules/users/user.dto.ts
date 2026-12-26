@@ -1,5 +1,5 @@
 import type { Types } from 'mongoose';
-import type { Ref, StudentProfile, TeacherProfile, UserDto } from '@ums/shared';
+import type { AccountStatus, Ref, StudentProfile, TeacherProfile, UserDto } from '@ums/shared';
 import type { User } from './user.model';
 import { StudentModel, type Student } from './student.model';
 import { TeacherModel, type Teacher } from './teacher.model';
@@ -29,6 +29,11 @@ const toTeacherProfile = (teacher: TeacherWithRefs): TeacherProfile => ({
   unavailableSlots: teacher.unavailableSlots ?? [],
 });
 
+export const accountStatus = (user: Pick<User, 'isActive' | 'needsActivation'>): AccountStatus => {
+  if (!user.isActive) return 'deactivated';
+  return user.needsActivation ? 'not_activated' : 'active';
+};
+
 /** Loads the student and teacher profiles for a list of users with two queries. */
 export async function toUserDtos(users: User[]): Promise<UserDto[]> {
   const ids = users.map((user) => user._id);
@@ -52,7 +57,7 @@ export async function toUserDtos(users: User[]): Promise<UserDto[]> {
       loginId: user.loginId,
       role: user.role,
       name: student?.name ?? teacher?.name ?? user.name ?? user.loginId,
-      isActive: user.isActive,
+      status: accountStatus(user),
       mustChangePassword: user.mustChangePassword,
       student: student ? toStudentProfile(student) : null,
       teacher: teacher ? toTeacherProfile(teacher) : null,

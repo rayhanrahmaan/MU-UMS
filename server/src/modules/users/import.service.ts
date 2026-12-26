@@ -1,4 +1,5 @@
 import { parse } from 'csv-parse/sync';
+import type { Types } from 'mongoose';
 import type { z } from 'zod';
 import { CSV_IMPORT_MAX_ROWS, type CsvImportResult, type CsvRowError } from '@ums/shared';
 import { badRequest } from '../../utils/errors';
@@ -140,7 +141,10 @@ async function checkDuplicates(accounts: ValidRow<NewAccount>[], idField: string
 }
 
 /** Creates all accounts in the file, or none when any row has a problem. */
-export async function importUsers({ kind, csv, dryRun }: ImportInput): Promise<CsvImportResult> {
+export async function importUsers(
+  actor: Types.ObjectId,
+  { kind, csv, dryRun }: ImportInput,
+): Promise<CsvImportResult> {
   const columns = COLUMNS[kind];
   const rows = readRows(csv, columns);
   const errors: CsvRowError[] = [];
@@ -151,6 +155,6 @@ export async function importUsers({ kind, csv, dryRun }: ImportInput): Promise<C
   errors.sort((a, b) => a.row - b.row);
 
   const canCreate = !dryRun && errors.length === 0;
-  const created = canCreate ? await createAccounts(accounts.map(({ data }) => data)) : [];
+  const created = canCreate ? await createAccounts(actor, accounts.map(({ data }) => data)) : [];
   return { totalRows: rows.length, errors, created };
 }

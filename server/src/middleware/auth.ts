@@ -1,8 +1,7 @@
 import type { Request, RequestHandler } from 'express';
 import type { Types } from 'mongoose';
 import type { Role } from '@ums/shared';
-import { verifyAccessToken } from '../modules/auth/token.service';
-import { UserModel } from '../modules/users/user.model';
+import { loadSessionUser } from '../modules/auth/sessionUser';
 import { forbidden, unauthorized } from '../utils/errors';
 import { userLimiter } from './rateLimit';
 
@@ -19,19 +18,14 @@ declare global {
   }
 }
 
-/**
- * Reads the access token and loads the account, so a deactivated user or a changed role
- * takes effect at once instead of after the token expires.
- */
 function authenticate(allowTemporaryPassword: boolean): RequestHandler {
   return async (req, res, next) => {
     const [scheme, token] = (req.get('authorization') ?? '').split(' ');
     if (scheme !== 'Bearer' || !token) throw unauthorized();
 
-    const user = await UserModel.findById(verifyAccessToken(token)).lean();
-    if (!user?.isActive) throw unauthorized('Your session has ended. Please sign in again', 'SESSION_ENDED');
+    const user = await loadSessionUser(token);
     if (user.mustChangePassword && !allowTemporaryPassword) {
-      throw forbidden('Change your temporary password first', 'PASSWORD_CHANGE_REQUIRED');
+      throw forbidden('Choose your own password first', 'PASSWORD_CHANGE_REQUIRED');
     }
     req.currentUser = { id: user._id, role: user.role };
     await userLimiter(req, res, next);
@@ -39,7 +33,7 @@ function authenticate(allowTemporaryPassword: boolean): RequestHandler {
 }
 
 export const requireAuth = authenticate(false);
-/** Only for the account routes that a user with a temporary password still needs. */
+/** Only for the account routes that an older account with a temporary password still needs. */
 export const requireAuthForPasswordChange = authenticate(true);
 
 export const requireRole =

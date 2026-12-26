@@ -1,3 +1,4 @@
+import type { AccountStatus } from './accounts';
 import type { MeetingKind, ResultStatus, Role, RoomType, Term } from './constants';
 import type { Period } from './periods';
 
@@ -146,7 +147,8 @@ export interface UserDto {
   loginId: string;
   role: Role;
   name: string;
-  isActive: boolean;
+  status: AccountStatus;
+  /** Only true for an older account that still has a password from the administrator. */
   mustChangePassword: boolean;
   student: StudentProfile | null;
   teacher: TeacherProfile | null;
@@ -157,11 +159,13 @@ export interface SessionDto {
   user: UserDto;
 }
 
-export interface IssuedCredential {
+/** The only time that a code leaves the server. */
+export interface IssuedCode {
   name: string;
   loginId: string;
   email: string;
-  temporaryPassword: string;
+  code: string;
+  expiresAt: string;
 }
 
 export interface CsvRowError {
@@ -173,7 +177,7 @@ export interface CsvRowError {
 export interface CsvImportResult {
   totalRows: number;
   errors: CsvRowError[];
-  created: IssuedCredential[];
+  created: IssuedCode[];
 }
 
 export interface SetupSummaryDto {

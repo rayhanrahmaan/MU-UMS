@@ -5,6 +5,11 @@ export const AUDIT_ACTIONS = [
   'transcript.revoke',
   'transcript.supersede',
   'dues.change',
+  'account.create',
+  'account.code',
+  'account.activate',
+  'account.deactivate',
+  'account.reactivate',
 ] as const;
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];
 

@@ -1,5 +1,5 @@
 import type { Types } from 'mongoose';
-import { portalForRole, type SessionDto } from '@ums/shared';
+import { findPasswordProblem, portalForRole, type SessionDto } from '@ums/shared';
 import { areDemoAccountsAllowed, isDemoAccount } from '../../config/demoAccounts';
 import { logger } from '../../config/logger';
 import { disconnectUser } from '../../sockets/io';
@@ -15,12 +15,9 @@ interface NewSession {
   refreshToken: string;
 }
 
-// Checked when the account does not exist, so both cases take the same time.
-const placeholderHash = hashPassword('no-such-account');
-
 async function createSession(user: User, refreshToken: string): Promise<NewSession> {
   return {
-    session: { accessToken: signAccessToken(user._id), user: await toUserDto(user) },
+    session: { accessToken: signAccessToken(user), user: await toUserDto(user) },
     refreshToken,
   };
 }
@@ -36,8 +33,9 @@ export async function login({ portal, identifier, password }: LoginInput, ip?: s
     .select('+passwordHash')
     .lean<User>();
 
-  const isCorrect = await verifyPassword(password, user?.passwordHash ?? (await placeholderHash));
-  if (!user || !isCorrect) {
+  // An account without a password gives the same answer as an unknown ID.
+  const isCorrect = await verifyPassword(password, user?.passwordHash);
+  if (!user || !isCorrect || user.needsActivation) {
     // The address also shows whether TRUST_PROXY is right. The password and the ID are never logged.
     logger.info({ ip }, 'Sign-in failed');
     throw unauthorized('The ID or password is not correct', 'BAD_CREDENTIALS');
@@ -57,7 +55,7 @@ export async function login({ portal, identifier, password }: LoginInput, ip?: s
 
 export async function refresh(oldToken: string): Promise<NewSession> {
   const { userId, token } = await rotateRefreshToken(oldToken);
-  const user = await UserModel.findOne({ _id: userId, isActive: true }).lean<User>();
+  const user = await UserModel.findOne({ _id: userId, isActive: true, needsActivation: { $ne: true } }).lean<User>();
   if (!user) {
     await endAllSessions(userId);
     throw unauthorized('Your session has ended. Please sign in again', 'SESSION_ENDED');
@@ -73,8 +71,11 @@ export async function changePassword(userId: Types.ObjectId, input: ChangePasswo
   if (!(await verifyPassword(input.currentPassword, user.passwordHash))) {
     throw invalidField('currentPassword', 'The current password is not correct');
   }
+  const problem = findPasswordProblem(input.newPassword, user.loginId);
+  if (problem) throw invalidField('newPassword', problem);
   user.passwordHash = await hashPassword(input.newPassword);
   user.mustChangePassword = false;
+  user.sessionVersion = (user.sessionVersion ?? 0) + 1;
   await user.save();
   await endAllSessions(user._id);
   disconnectUser(userId.toString());

@@ -1,4 +1,5 @@
 import { randomBytes, randomInt, scrypt, timingSafeEqual, type ScryptOptions } from 'node:crypto';
+import { ACTIVATION_CODE_ALPHABET, ACTIVATION_CODE_LENGTH } from '@ums/shared';
 
 const COST = { N: 32_768, r: 8, p: 1 };
 const KEY_LENGTH = 32;
@@ -17,7 +18,12 @@ export async function hashPassword(password: string): Promise<string> {
   return ['scrypt', COST.N, COST.r, COST.p, salt.toString('base64'), key.toString('base64')].join('$');
 }
 
-export async function verifyPassword(password: string, stored: string): Promise<boolean> {
+/** Without a stored hash it does the same work and says no, so the time does not show whether an account exists. */
+export async function verifyPassword(password: string, stored: string | null | undefined): Promise<boolean> {
+  if (!stored) {
+    await derive(password, randomBytes(16), COST);
+    return false;
+  }
   const [scheme, N, r, p, salt, key] = stored.split('$');
   if (scheme !== 'scrypt' || !salt || !key) return false;
   const expected = Buffer.from(key, 'base64');
@@ -25,9 +31,7 @@ export async function verifyPassword(password: string, stored: string): Promise<
   return expected.length === actual.length && timingSafeEqual(expected, actual);
 }
 
-// Letters and digits that are easy to confuse (0 O 1 l I) are left out.
-const TEMPORARY_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789';
-
-export function createTemporaryPassword(length = 12): string {
-  return Array.from({ length }, () => TEMPORARY_ALPHABET[randomInt(TEMPORARY_ALPHABET.length)]).join('');
+export function createActivationCode(): string {
+  const { length } = ACTIVATION_CODE_ALPHABET;
+  return Array.from({ length: ACTIVATION_CODE_LENGTH }, () => ACTIVATION_CODE_ALPHABET[randomInt(length)]).join('');
 }

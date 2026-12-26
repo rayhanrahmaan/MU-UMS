@@ -2,8 +2,7 @@ import type { Server as HttpServer } from 'node:http';
 import { Server, type DefaultEventsMap, type Socket } from 'socket.io';
 import type { ClientToServerEvents, Role, ServerToClientEvents } from '@ums/shared';
 import type { CurrentUser } from '../middleware/auth';
-import { verifyAccessToken } from '../modules/auth/token.service';
-import { UserModel } from '../modules/users/user.model';
+import { loadSessionUser } from '../modules/auth/sessionUser';
 import { AppError } from '../utils/errors';
 
 interface SocketData {
@@ -21,8 +20,7 @@ export const roleRoom = (role: Role) => `role:${role}`;
 async function authenticate(socket: AppSocket) {
   const token: unknown = socket.handshake.auth.token;
   if (typeof token !== 'string') throw new Error('TOKEN_INVALID');
-  const user = await UserModel.findById(verifyAccessToken(token)).lean();
-  if (!user?.isActive) throw new Error('SESSION_ENDED');
+  const user = await loadSessionUser(token);
   if (user.mustChangePassword) throw new Error('PASSWORD_CHANGE_REQUIRED');
   socket.data.user = { id: user._id, role: user.role };
 }

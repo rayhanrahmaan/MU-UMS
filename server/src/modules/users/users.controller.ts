@@ -10,15 +10,11 @@ export const list: RequestHandler = async (req, res) => {
 };
 
 export const createStudent: RequestHandler = async (req, res) => {
-  res.status(201).json({ data: await service.createStudent(schemas.createStudentSchema.parse(req.body)) });
+  res.status(201).json({ data: await service.createStudent(currentUser(req).id, schemas.createStudentSchema.parse(req.body)) });
 };
 
 export const createTeacher: RequestHandler = async (req, res) => {
-  res.status(201).json({ data: await service.createTeacher(schemas.createTeacherSchema.parse(req.body)) });
-};
-
-export const createOfficeUser: RequestHandler = async (req, res) => {
-  res.status(201).json({ data: await service.createOfficeUser(schemas.createOfficeUserSchema.parse(req.body)) });
+  res.status(201).json({ data: await service.createTeacher(currentUser(req).id, schemas.createTeacherSchema.parse(req.body)) });
 };
 
 /** The fields depend on the role of the account, so the service picks the schema. */
@@ -32,10 +28,10 @@ export const setActive: RequestHandler = async (req, res) => {
   res.json({ data: await service.setUserActive(currentUser(req).id, id, isActive) });
 };
 
-export const resetPassword: RequestHandler = async (req, res) => {
-  res.json({ data: await service.resetPassword(currentUser(req).id, idParams.parse(req.params).id) });
+export const createNewCode: RequestHandler = async (req, res) => {
+  res.status(201).json({ data: await service.createNewCode(currentUser(req).id, idParams.parse(req.params).id) });
 };
 
 export const importCsv: RequestHandler = async (req, res) => {
-  res.json({ data: await importUsers(schemas.importSchema.parse(req.body)) });
+  res.json({ data: await importUsers(currentUser(req).id, schemas.importSchema.parse(req.body)) });
 };

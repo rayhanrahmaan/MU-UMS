@@ -67,6 +67,20 @@ export const loginLimiters = [
   }),
 ];
 
+const activationMessage = 'Too many attempts. Wait 15 minutes and try again';
+
+/** Failed attempts only. The limit per ID counts all addresses together, and unknown IDs count too. */
+export const activationLimiters = [
+  createLimiter({ minutes: 15, limit: 20, message: activationMessage, countFailuresOnly: true }),
+  createLimiter({
+    minutes: 15,
+    limit: 5,
+    message: activationMessage,
+    countFailuresOnly: true,
+    key: (req) => String(req.body?.loginId ?? '').trim().toLowerCase().slice(0, 40),
+  }),
+];
+
 export const refreshLimiter = createLimiter({
   minutes: 5,
   limit: 300,

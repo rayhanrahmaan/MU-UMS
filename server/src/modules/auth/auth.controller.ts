@@ -5,7 +5,8 @@ import { currentUser } from '../../middleware/auth';
 import { AppError, unauthorized } from '../../utils/errors';
 import { toUserDto } from '../users/user.dto';
 import { UserModel, type User } from '../users/user.model';
-import { changePasswordSchema, loginSchema } from './auth.schema';
+import { activateAccount, checkCode } from './activation.service';
+import { activateSchema, activationCodeSchema, changePasswordSchema, loginSchema } from './auth.schema';
 import * as authService from './auth.service';
 import { endSession, REFRESH_LIFETIME_MS } from './token.service';
 
@@ -48,6 +49,17 @@ export const logout: RequestHandler = async (req, res) => {
   const token: unknown = req.cookies[COOKIE_NAME];
   if (typeof token === 'string' && token) await endSession(token);
   res.clearCookie(COOKIE_NAME, optionsFor(res));
+  res.json({ data: null });
+};
+
+/** Lets the page check the code before it asks for a password. The code stays unused. */
+export const checkActivation: RequestHandler = async (req, res) => {
+  await checkCode(activationCodeSchema.parse(req.body), req.ip);
+  res.json({ data: null });
+};
+
+export const activate: RequestHandler = async (req, res) => {
+  await activateAccount(activateSchema.parse(req.body), req.ip);
   res.json({ data: null });
 };
 

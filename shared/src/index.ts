@@ -1,4 +1,5 @@
 export * from './university';
+export * from './accounts';
 export * from './analytics';
 export * from './constants';
 export * from './grading';

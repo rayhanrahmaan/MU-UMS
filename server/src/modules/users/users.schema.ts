@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { ROLES, STUDENT_ID_PATTERN, university } from '@ums/shared';
+import { ACCOUNT_STATUSES, ROLES, STUDENT_ID_PATTERN, university } from '@ums/shared';
 import { objectId, pageQuery } from '../../utils/validation';
 
 const name = z.string().trim().min(2, 'Enter the full name').max(120);
@@ -25,7 +25,7 @@ export const listUsersQuery = pageQuery.extend({
     .string()
     .transform((value) => value.split(','))
     .pipe(z.array(z.enum(ROLES)).min(1)),
-  status: z.enum(['active', 'inactive', 'all']).default('all'),
+  status: z.enum(['all', ...ACCOUNT_STATUSES]).default('all'),
 });
 export type ListUsersQuery = z.infer<typeof listUsersQuery>;
 
@@ -37,16 +37,6 @@ export const createTeacherSchema = z.object({
   department: objectId,
   maxPeriodsPerDay,
   unavailableSlots,
-});
-export const createOfficeUserSchema = z.object({
-  loginId: z
-    .string()
-    .trim()
-    .toLowerCase()
-    .regex(/^[a-z][a-z0-9._-]{2,29}$/, 'Use 3 to 30 letters, numbers, dots or dashes. Start with a letter'),
-  name,
-  email,
-  role: z.enum(['admin', 'staff']),
 });
 
 export const updateStudentSchema = z.object({ name, email, cohort: objectId });
