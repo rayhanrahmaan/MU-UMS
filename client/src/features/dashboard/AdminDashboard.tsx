@@ -19,6 +19,8 @@ import { CardTitle } from '@/components/ui/Heading';
 import { ProgressBar } from '@/components/ui/ProgressBar';
 import { Row, RowList } from '@/components/ui/Row';
 import { EmptyState, ErrorState, LoadingRows } from '@/components/ui/States';
+import { useAttendanceOverview } from '@/features/attendance/queries';
+import { WeekTrend } from '@/features/attendance/WeekTrend';
 import { formatMoment } from '@/lib/format';
 import { windowOf } from '@/lib/registrationWindow';
 import { useActiveSemester } from '@/lib/semester';
@@ -269,7 +271,7 @@ function setupItems(data: SetupSummaryDto): SetupItem[] {
 
 function SetupList({ items }: { items: SetupItem[] }) {
   return (
-    <ul className="-mx-3 divide-y divide-[#edf0f7]">
+    <ul className="-mx-3 max-lg:divide-y max-lg:divide-[#edf0f7] lg:grid lg:grid-cols-3 lg:gap-x-6">
       {items.map(({ label, detail, to, isDone }) => (
         <li key={label}>
           <Link to={to} className="flex items-center gap-3 rounded-control px-3 py-2.5 transition hover:bg-[#f3f6fd]">
@@ -294,6 +296,7 @@ export function AdminDashboard() {
   const setup = useSetupSummary();
   const sections = useSemesterSections(semester?.id);
   const routine = useRoutineOverview(semester?.id);
+  const attendance = useAttendanceOverview();
 
   const queries = [active, setup, ...(semester ? [sections, routine] : [])];
   const isLoading = queries.some((query) => query.isPending);
@@ -355,6 +358,16 @@ export function AdminDashboard() {
           </Card>
         )}
         {semester && (
+          <Card labelledBy="attendance-title">
+            <CardTitle id="attendance-title">Attendance by week</CardTitle>
+            <div className="mt-4">
+              {renderQuery(attendance, (data) => (
+                <WeekTrend weeks={data.weeks} />
+              ))}
+            </div>
+          </Card>
+        )}
+        {semester && (
           <Card labelledBy="seats-title">
             <CardTitle id="seats-title" action={<CardLink to="/app/sections">Go to sections</CardLink>}>
               Seats filled by course
@@ -370,7 +383,7 @@ export function AdminDashboard() {
             </div>
           </Card>
         )}
-        <Card labelledBy="setup-title">
+        <Card labelledBy="setup-title" className="lg:col-span-2">
           <CardTitle
             id="setup-title"
             action={

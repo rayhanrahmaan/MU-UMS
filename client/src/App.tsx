@@ -10,6 +10,9 @@ import { DashboardPage } from './features/dashboard/DashboardPage';
 const AcademicsPage = lazy(() =>
   import('./features/academics/AcademicsPage').then((module) => ({ default: module.AcademicsPage })),
 );
+const AttendancePage = lazy(() =>
+  import('./features/attendance/AttendancePage').then((module) => ({ default: module.AttendancePage })),
+);
 const AttendPage = lazy(() =>
   import('./features/attendance/AttendPage').then((module) => ({ default: module.AttendPage })),
 );
@@ -19,6 +22,9 @@ const ProjectorPage = lazy(() =>
 const RegistrationPage = lazy(() =>
   import('./features/registration/RegistrationPage').then((module) => ({ default: module.RegistrationPage })),
 );
+const ReportsPage = lazy(() =>
+  import('./features/attendance/ReportsPage').then((module) => ({ default: module.ReportsPage })),
+);
 const RoutinePage = lazy(() =>
   import('./features/routine/RoutinePage').then((module) => ({ default: module.RoutinePage })),
 );
@@ -27,9 +33,6 @@ const SectionsPage = lazy(() =>
 );
 const SessionPage = lazy(() =>
   import('./features/attendance/SessionPage').then((module) => ({ default: module.SessionPage })),
-);
-const TeacherAttendancePage = lazy(() =>
-  import('./features/attendance/TeacherAttendancePage').then((module) => ({ default: module.TeacherAttendancePage })),
 );
 const UsersPage = lazy(() => import('./features/users/UsersPage').then((module) => ({ default: module.UsersPage })));
 
@@ -62,12 +65,15 @@ export function App() {
           <Route element={<RequireUser roles={['admin', 'teacher', 'student']} />}>
             <Route path="routine" element={<RoutinePage />} />
           </Route>
+          <Route element={<RequireUser roles={['teacher', 'student']} />}>
+            <Route path="attendance" element={<AttendancePage />} />
+          </Route>
           <Route element={<RequireUser roles={['student']} />}>
             <Route path="registration" element={<RegistrationPage />} />
           </Route>
           <Route element={<RequireUser roles={['teacher']} />}>
-            <Route path="attendance" element={<TeacherAttendancePage />} />
             <Route path="attendance/:id" element={<SessionPage />} />
+            <Route path="reports/:section?" element={<ReportsPage />} />
           </Route>
           <Route element={<RequireUser roles={['admin']} />}>
             <Route path="sections" element={<SectionsPage />} />

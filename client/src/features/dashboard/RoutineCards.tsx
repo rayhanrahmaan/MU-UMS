@@ -7,6 +7,9 @@ import { CardTitle } from '@/components/ui/Heading';
 import { ProgressBar } from '@/components/ui/ProgressBar';
 import { EmptyState, ErrorState, LoadingRows } from '@/components/ui/States';
 import { DayTimeline } from '@/features/routine/DayTimeline';
+import { statusLabels } from '@/features/attendance/attendanceView';
+import { useOwnAttendance } from '@/features/attendance/queries';
+import { useCurrentUser } from '@/features/auth/AuthProvider';
 import { usePersonalRoutine } from '@/features/routine/usePersonalRoutine';
 import { campusNow, findNextClass, timeUntil } from '@/lib/campusTime';
 import { cx } from '@/lib/cx';
@@ -27,6 +30,7 @@ export const CardNote = ({ children }: { children: ReactNode }) => (
 /** The classes of today, or of the next class day when today has none. */
 export function DayCard({ showCohort }: { showCohort?: boolean }) {
   const query = usePersonalRoutine();
+  const attendance = useOwnAttendance(useCurrentUser().role === 'student');
   const now = useNow();
   let title = "Today's classes";
   let note: string | null = null;
@@ -47,7 +51,14 @@ export function DayCard({ showCohort }: { showCohort?: boolean }) {
     if (next) note = next.isRunning ? 'Class on now' : `Next class in ${timeUntil(next, week.periods, now)}`;
     if (todayClasses.length === 0 && next) title = `Classes on ${WEEKDAYS[next.item.day]}, ${formatDay(next.date)}`;
 
+    /** The attendance of the student in a class of today. */
+    const markOf = (item: WeeklyClass) =>
+      attendance.data
+        ?.find((course) => course.section.id === item.sectionId)
+        ?.classes.find((entry) => entry.date === today.date && entry.startPeriod === item.startPeriod)?.status;
     const statusOf = (item: WeeklyClass) => {
+      const mark = todayClasses.length > 0 ? markOf(item) : undefined;
+      if (mark) return <Badge tone={statusLabels[mark].tone}>{statusLabels[mark].label}</Badge>;
       if (item.id === next?.item.id) {
         return next.isRunning ? <Badge tone="positive">Now</Badge> : <Badge tone="info">Next</Badge>;
       }

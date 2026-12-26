@@ -2,9 +2,11 @@ import {
   BookOpenCheck,
   Building2,
   CalendarDays,
+  ChartLine,
   Layers,
   LayoutDashboard,
   QrCode,
+  UserCheck,
   Users,
   type LucideIcon,
 } from 'lucide-react';
@@ -54,6 +56,7 @@ export const navigation: Record<Role, NavGroup[]> = {
       items: [
         { to: '/app/attendance', label: 'Live attendance', shortLabel: 'Attendance', icon: QrCode },
         ownRoutine,
+        { to: '/app/reports', label: 'Reports', shortLabel: 'Reports', icon: ChartLine },
       ],
     },
   ],
@@ -64,6 +67,7 @@ export const navigation: Record<Role, NavGroup[]> = {
       items: [
         { to: '/app/registration', label: 'Registration', shortLabel: 'Register', icon: BookOpenCheck },
         ownRoutine,
+        { to: '/app/attendance', label: 'Attendance', shortLabel: 'Attendance', icon: UserCheck },
       ],
     },
   ],

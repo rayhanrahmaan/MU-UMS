@@ -7,10 +7,12 @@ import { CardTitle } from '@/components/ui/Heading';
 import { ProgressBar } from '@/components/ui/ProgressBar';
 import { Row, RowList } from '@/components/ui/Row';
 import { EmptyState, ErrorState, LoadingRows } from '@/components/ui/States';
+import { CourseBars } from '@/features/attendance/CourseBars';
+import { useOwnAttendance } from '@/features/attendance/queries';
 import { useCurrentUser } from '@/features/auth/AuthProvider';
 import { api } from '@/lib/api';
 import { windowText } from '@/lib/registrationWindow';
-import { DayCard, WeekCard } from './RoutineCards';
+import { CardLink, DayCard, WeekCard } from './RoutineCards';
 import { TrendChart } from './TrendChart';
 
 const useSummary = () =>
@@ -64,6 +66,26 @@ function CgpaCard() {
   return (
     <Card labelledBy="cgpa-title">
       <CardTitle id="cgpa-title">CGPA trend</CardTitle>
+      <div className="mt-4">{renderContent()}</div>
+    </Card>
+  );
+}
+
+function AttendanceCard() {
+  const query = useOwnAttendance();
+
+  function renderContent() {
+    if (query.isPending) return <LoadingRows rows={3} />;
+    if (query.isError) return <ErrorState error={query.error} onRetry={() => void query.refetch()} />;
+    if (query.data.length === 0) return <p>Your courses appear here after you register.</p>;
+    return <CourseBars courses={query.data} />;
+  }
+
+  return (
+    <Card labelledBy="attendance-title">
+      <CardTitle id="attendance-title" action={<CardLink to="/app/attendance">See all classes</CardLink>}>
+        Attendance
+      </CardTitle>
       <div className="mt-4">{renderContent()}</div>
     </Card>
   );
@@ -130,6 +152,7 @@ export function StudentDashboard() {
           <CgpaCard />
         </div>
         <div className="space-y-[22px]">
+          <AttendanceCard />
           <SemesterCard />
           <WeekCard />
         </div>

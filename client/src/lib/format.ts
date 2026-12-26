@@ -7,6 +7,10 @@ const momentFormat = new Intl.DateTimeFormat('en-GB', {
   minute: '2-digit',
 });
 
+const shortDayFormat = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+/** A calendar date without the year, for chart labels. */
+export const formatShortDay = (value: string) => shortDayFormat.format(new Date(value));
+
 /** Formats a calendar date such as 2027-01-10 without a time zone shift. */
 export const formatDay = (value: string) => dateFormat.format(new Date(value));
 export const formatMoment = (value: string) => momentFormat.format(new Date(value));

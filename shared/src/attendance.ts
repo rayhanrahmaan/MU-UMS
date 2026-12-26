@@ -80,3 +80,55 @@ export interface ScanResultDto {
   /** True when the student was marked before this scan. */
   wasMarked: boolean;
 }
+
+/** One week of classes, from Sunday. */
+export interface AttendanceWeek {
+  start: string;
+  percent: number;
+}
+
+export interface SectionAttendance {
+  section: SectionName;
+  studentCount: number;
+  /** Closed classes. */
+  classCount: number;
+  /** Null while no class is closed. */
+  percent: number | null;
+  lastPercent: number | null;
+}
+
+/** The own sections for a teacher, all sections of the active semester for an admin. */
+export interface AttendanceOverviewDto {
+  weeks: AttendanceWeek[];
+  sections: SectionAttendance[];
+}
+
+export interface StudentAttendanceRow {
+  student: string;
+  studentId: string;
+  name: string;
+  counts: AttendanceCounts;
+  percent: number | null;
+}
+
+export interface SectionReportDto extends SectionAttendance {
+  weeks: AttendanceWeek[];
+  students: StudentAttendanceRow[];
+}
+
+export interface CourseAttendance {
+  section: SectionName;
+  teacher: string;
+  counts: AttendanceCounts;
+  percent: number | null;
+  /** Newest first. */
+  classes: {
+    id: string;
+    date: string;
+    startPeriod: number;
+    start: string;
+    end: string;
+    isExtra: boolean;
+    status: AttendanceStatus;
+  }[];
+}

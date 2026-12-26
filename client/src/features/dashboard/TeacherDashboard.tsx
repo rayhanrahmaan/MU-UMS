@@ -1,10 +1,12 @@
-import { WEEKDAYS, type SectionDto, type WeeklyClass } from '@ums/shared';
+import { isLowAttendance, WEEKDAYS, type SectionAttendance, type SectionDto, type WeeklyClass } from '@ums/shared';
 import { Banner } from '@/components/layout/Banner';
-import { MainLink } from '@/components/ui/ButtonLink';
+import { MainLink, SoftLink } from '@/components/ui/ButtonLink';
 import { Card } from '@/components/ui/Card';
 import { CardTitle } from '@/components/ui/Heading';
 import { ProgressBar } from '@/components/ui/ProgressBar';
 import { EmptyState, ErrorState, LoadingRows } from '@/components/ui/States';
+import { useAttendanceOverview } from '@/features/attendance/queries';
+import { WeekTrend } from '@/features/attendance/WeekTrend';
 import { useCurrentUser } from '@/features/auth/AuthProvider';
 import { usePersonalRoutine } from '@/features/routine/usePersonalRoutine';
 import { useOwnSections } from '@/features/sections/useOwnSections';
@@ -25,6 +27,7 @@ const StartAttendance = ({ section }: { section?: string }) => (
 function NextClassBanner({ name }: { name: string }) {
   const routine = usePersonalRoutine();
   const sections = useOwnSections();
+  const attendance = useAttendanceOverview();
   // Renews the banner when a class starts or ends.
   useNow();
 
@@ -49,12 +52,16 @@ function NextClassBanner({ name }: { name: string }) {
   const end = periods[item.startPeriod + item.length - 1]!.end;
   const when = isToday ? `at ${start}` : `on ${WEEKDAYS[item.day]}, ${formatDay(date)} at ${start}`;
   const section = sections.data?.find((entry) => entry.id === item.sectionId);
+  const last = attendance.data?.sections.find((entry) => entry.section.id === item.sectionId)?.lastPercent ?? null;
   return (
     <Banner
       intro={isRunning ? `Class now until ${end} in ${item.room}` : `Next class ${when} in ${item.room}`}
       title={`${item.courseTitle}, ${item.cohort ?? `section ${section?.label ?? item.name}`}`}
       detail={
-        section && `${item.name}${item.kind === 'lab' ? ', lab' : ''}. ${section.enrolledCount} students registered.`
+        section &&
+        `${item.name}${item.kind === 'lab' ? ', lab' : ''}. ${section.enrolledCount} students.${
+          last === null ? '' : ` Last attendance was ${last}%.`
+        }`
       }
     >
       <StartAttendance section={item.sectionId} />
@@ -62,9 +69,16 @@ function NextClassBanner({ name }: { name: string }) {
   );
 }
 
-function SectionCard({ section, classes }: { section: SectionDto; classes: WeeklyClass[] }) {
-  const { course, label, cohort, enrolledCount, capacity } = section;
-  const isFull = enrolledCount >= capacity;
+interface SectionCardProps {
+  section: SectionDto;
+  classes: WeeklyClass[];
+  attendance?: SectionAttendance;
+}
+
+function SectionCard({ section, classes, attendance }: SectionCardProps) {
+  const { id, course, label, cohort, enrolledCount } = section;
+  const percent = attendance?.percent ?? null;
+  const students = `${enrolledCount} ${enrolledCount === 1 ? 'student' : 'students'}`;
   const days = classes.map((item) => WEEKDAYS[item.day]!.slice(0, 3)).join(', ');
   return (
     <li className="relative overflow-hidden rounded-card bg-white p-5 shadow-soft">
@@ -74,12 +88,17 @@ function SectionCard({ section, classes }: { section: SectionDto; classes: Weekl
         {course.label} {label}
       </h3>
       <p className="text-[13px]">{course.title}</p>
-      <p className="mt-3 text-[34px] leading-tight font-extrabold text-navy tabular-nums">{enrolledCount}</p>
-      <p className="text-[13px] tabular-nums">
-        students of {capacity} seats{isFull && ', full'}
+      <p className="mt-3 text-[34px] leading-tight font-extrabold text-navy tabular-nums">
+        {percent === null ? enrolledCount : `${percent}%`}
       </p>
-      <ProgressBar value={enrolledCount} max={capacity} tone={isFull ? 'problem' : 'royal'} className="mt-3" />
-      <p className="mt-3 text-[13px] font-semibold text-navy">{days || 'No class times yet'}</p>
+      <p className="text-[13px] tabular-nums">
+        {percent === null ? 'students, no attendance yet' : `average attendance, ${students}`}
+      </p>
+      <ProgressBar value={percent ?? 0} max={100} tone={isLowAttendance(percent) ? 'problem' : 'royal'} className="mt-3" />
+      <p className="mt-3 mb-4 text-[13px] font-semibold text-navy">{days || 'No class times yet'}</p>
+      <SoftLink to={`/app/reports/${id}`} about={`${course.label} ${label}`}>
+        Open section
+      </SoftLink>
     </li>
   );
 }
@@ -89,6 +108,7 @@ export function TeacherDashboard() {
   const { name, teacher } = useCurrentUser();
   const routine = usePersonalRoutine();
   const sections = useOwnSections();
+  const attendance = useAttendanceOverview();
   if (!teacher) return <EmptyState title="This account has no teacher record">Contact the administrator.</EmptyState>;
 
   function renderSections() {
@@ -115,6 +135,7 @@ export function TeacherDashboard() {
             key={section.id}
             section={section}
             classes={routine.data?.classes.filter((item) => item.sectionId === section.id) ?? []}
+            attendance={attendance.data?.sections.find((item) => item.section.id === section.id)}
           />
         ))}
       </ul>
@@ -128,18 +149,34 @@ export function TeacherDashboard() {
     return <WeekLoad week={routine.data.week} classes={routine.data.classes} limit={teacher!.maxPeriodsPerDay} />;
   }
 
+  function renderTrend() {
+    if (attendance.isPending) return <LoadingRows rows={3} />;
+    if (attendance.isError) return <ErrorState error={attendance.error} onRetry={() => void attendance.refetch()} />;
+    return <WeekTrend weeks={attendance.data.weeks} />;
+  }
+
   return (
     <>
       <NextClassBanner name={name} />
       {renderSections()}
       <div className="mt-[22px] grid items-start gap-[22px] lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
-        <DayCard showCohort />
-        <Card labelledBy="load-title">
-          <CardTitle id="load-title" action={<CardLink to="/app/routine">See my week</CardLink>}>
-            Classes per day
-          </CardTitle>
-          <div className="mt-4">{renderLoad()}</div>
-        </Card>
+        <div className="space-y-[22px]">
+          <Card labelledBy="trend-title">
+            <CardTitle id="trend-title" action={<CardLink to="/app/reports">See reports</CardLink>}>
+              Attendance trend
+            </CardTitle>
+            <div className="mt-4">{renderTrend()}</div>
+          </Card>
+          <DayCard showCohort />
+        </div>
+        <div className="space-y-[22px]">
+          <Card labelledBy="load-title">
+            <CardTitle id="load-title" action={<CardLink to="/app/routine">See my week</CardLink>}>
+              Classes per day
+            </CardTitle>
+            <div className="mt-4">{renderLoad()}</div>
+          </Card>
+        </div>
       </div>
     </>
   );
