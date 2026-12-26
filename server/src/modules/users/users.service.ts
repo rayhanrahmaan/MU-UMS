@@ -25,7 +25,7 @@ export async function listUsers(query: schemas.ListUsersQuery): Promise<Page<Use
       StudentModel.distinct('user', { name: pattern }),
       TeacherModel.distinct('user', { name: pattern }),
     ]);
-    filter.$or = [{ loginId: pattern }, { email: pattern }, { _id: { $in: [...students, ...teachers] } }];
+    filter.$or = [{ loginId: pattern }, { email: pattern }, { name: pattern }, { _id: { $in: [...students, ...teachers] } }];
   }
   const [users, total] = await Promise.all([
     UserModel.find(filter)
@@ -88,7 +88,8 @@ export async function createTeacher(
 export async function createOfficeUser(
   input: z.output<typeof schemas.createOfficeUserSchema>,
 ): Promise<IssuedCredential> {
-  const [credential] = await createAccounts([{ ...input, profile: null }]);
+  const { loginId, name, email, role } = input;
+  const [credential] = await createAccounts([{ loginId, email, role, profile: { name } }]);
   return credential!;
 }
 
@@ -97,6 +98,7 @@ export async function updateUser(id: string, body: unknown): Promise<UserDto> {
   if (!user) throw notFound('User');
 
   let email: string;
+  let { name } = user;
   let saveProfile: (session: ClientSession) => Promise<unknown> = async () => undefined;
 
   if (user.role === 'student') {
@@ -127,14 +129,14 @@ export async function updateUser(id: string, body: unknown): Promise<UserDto> {
         { session },
       );
   } else {
-    email = schemas.updateOfficeUserSchema.parse(body).email;
+    ({ name, email } = schemas.updateOfficeUserSchema.parse(body));
   }
 
   await inTransaction(async (session) => {
-    await UserModel.updateOne({ _id: id }, { email }, { session });
+    await UserModel.updateOne({ _id: id }, { email, name }, { session });
     await saveProfile(session);
   });
-  return toUserDto({ ...user, email });
+  return toUserDto({ ...user, email, name });
 }
 
 export async function setUserActive(actor: Types.ObjectId, id: string, isActive: boolean): Promise<UserDto> {

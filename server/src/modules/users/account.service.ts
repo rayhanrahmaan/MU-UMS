@@ -24,7 +24,7 @@ export type NewAccount = AccountBase &
           unavailableSlots?: string[];
         };
       }
-    | { role: Extract<Role, 'admin' | 'staff'>; profile: null }
+    | { role: Extract<Role, 'admin' | 'staff'>; profile: { name: string } }
   );
 
 /**
@@ -51,6 +51,7 @@ export async function createAccounts(accounts: NewAccount[]): Promise<IssuedCred
         loginId: account.loginId,
         email: account.email,
         role: account.role,
+        name: account.role === 'admin' || account.role === 'staff' ? account.profile.name : null,
         passwordHash,
       })),
       { session },
@@ -66,7 +67,7 @@ export async function createAccounts(accounts: NewAccount[]): Promise<IssuedCred
   });
 
   return prepared.map(({ account, temporaryPassword }) => ({
-    name: account.profile?.name ?? account.loginId,
+    name: account.profile.name,
     loginId: account.loginId,
     email: account.email,
     temporaryPassword,

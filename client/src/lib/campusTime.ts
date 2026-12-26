@@ -1,21 +1,15 @@
-import { toMinutes, type PersonalRoutineDto, type WeeklyClass } from '@ums/shared';
+import {
+  addDays,
+  CAMPUS_OFFSET_MS,
+  campusNow,
+  toMinutes,
+  type PersonalRoutineDto,
+  type WeeklyClass,
+} from '@ums/shared';
+
+export { campusNow };
 
 const DAY_MS = 86_400_000;
-/** Bangladesh is six hours ahead of UTC all year. */
-const CAMPUS_OFFSET_MS = 6 * 3_600_000;
-
-/** The date, weekday and minute on campus, whatever the time zone of the device is. */
-export function campusNow(now = Date.now()) {
-  const local = new Date(now + CAMPUS_OFFSET_MS);
-  return {
-    date: local.toISOString().slice(0, 10),
-    day: local.getUTCDay(),
-    minutes: local.getUTCHours() * 60 + local.getUTCMinutes(),
-  };
-}
-
-const addDays = (date: string, days: number) =>
-  new Date(Date.parse(date) + days * DAY_MS).toISOString().slice(0, 10);
 
 export interface UpcomingClass {
   item: WeeklyClass;

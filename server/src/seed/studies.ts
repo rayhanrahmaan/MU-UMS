@@ -92,9 +92,20 @@ async function recountSeats(sections: Types.ObjectId[]) {
 interface SeedContext {
   courseIds: Ids;
   semesterIds: Ids;
+  /** IDs of the demo students by cohort label. */
+  studentIds: Map<string, string[]>;
 }
 
-export async function seedStudies({ courseIds, semesterIds }: SeedContext) {
+/** Two sections meet at the same time when the demo plan gives them the same slot. */
+function meetsAtSameTime(first: string, second: string) {
+  const slotsOf = (name: string) =>
+    data.activeSections.find((item) => `${item.course} ${item.label}` === name)?.slots.map(String) ?? [];
+  const slots = slotsOf(second);
+  return slotsOf(first).some((slot) => slots.includes(slot));
+}
+
+/** Returns the sections of the active semester by name, such as "CSE-311 A". */
+export async function seedStudies({ courseIds, semesterIds, studentIds }: SeedContext): Promise<Ids> {
   const [courses, teachers, cohorts] = await Promise.all([
     CourseModel.find({ _id: { $in: [...courseIds.values()] } }).lean(),
     TeacherModel.find({ employeeId: { $in: data.teachers.map((item) => item.employeeId) } }).lean(),
@@ -103,14 +114,7 @@ export async function seedStudies({ courseIds, semesterIds }: SeedContext) {
   const creditsOf = new Map(courses.map((course) => [course.code, course.credits]));
   const teacherIds: Ids = new Map(teachers.map((teacher) => [teacher.employeeId, teacher._id]));
   const cohortIds: Ids = new Map(cohorts.map((cohort) => [cohort.label, cohort._id]));
-  const demoIds = COHORTS.flatMap((label) => {
-    const cohort = data.cohorts.find((item) => item.label === label)!;
-    return Array.from(
-      { length: cohort.students },
-      (_, offset) =>
-        `${cohort.intake}-${university.departments[0]!.idCode}-${String(cohort.firstSerial + offset).padStart(3, '0')}`,
-    );
-  });
+  const demoIds = COHORTS.flatMap((label) => studentIds.get(label) ?? []);
   const students = await StudentModel.find({ studentId: { $in: demoIds } }).sort({ studentId: 1 }).lean();
   const studentsOf = (cohort: string) => students.filter((item) => item.cohort.equals(idFrom(cohortIds, cohort)));
 
@@ -177,11 +181,20 @@ export async function seedStudies({ courseIds, semesterIds }: SeedContext) {
     activeIds.set(`${item.course} ${item.label}`, section._id);
     seededSections.push(section._id);
   }
-  for (const { section, cohort, fromSerial, toSerial } of data.registrations) {
+  const sectionNames = new Map([...activeIds].map(([name, id]) => [id.toString(), name]));
+  const current = await EnrollmentModel.find({ semester: active, status: 'enrolled' }, 'student section').lean();
+  const wouldClash = (student: Types.ObjectId, section: string) =>
+    current.some((item) => {
+      const name = sectionNames.get(item.section.toString());
+      return item.student.equals(student) && name !== undefined && name !== section && meetsAtSameTime(name, section);
+    });
+  for (const { section, cohort, fromSerial, toSerial, except = [] } of data.registrations) {
     const code = section.split(' ')[0]!;
     for (const student of studentsOf(cohort)) {
       const { serial } = parseStudentId(student.studentId)!;
-      if (serial < fromSerial || serial > toSerial) continue;
+      if (serial < fromSerial || serial > toSerial || except.includes(student.studentId)) continue;
+      // A course that you registered by hand at the same time wins.
+      if (wouldClash(student._id, section)) continue;
       enrollments.push({
         student: student._id,
         section: idFrom(activeIds, section),
@@ -192,8 +205,21 @@ export async function seedStudies({ courseIds, semesterIds }: SeedContext) {
     }
   }
   await ensureEnrollments(enrollments);
+
+  // The demo student could have dropped the course or chosen the other section before.
+  const { studentId, section: fixedName } = data.fixedRegistration;
+  const fixedStudent = students.find((item) => item.studentId === studentId)!;
+  if (wouldClash(fixedStudent._id, fixedName)) {
+    console.warn(`${studentId} is not in ${fixedName}, because another registered course meets at the same time.`);
+  } else {
+    await EnrollmentModel.updateOne(
+      { student: fixedStudent._id, course: idFrom(courseIds, fixedName.split(' ')[0]!), semester: active },
+      { section: idFrom(activeIds, fixedName), status: 'enrolled' },
+    );
+  }
   await recountSeats(seededSections);
   await seedRoutines(active, activeIds);
+  return activeIds;
 }
 
 /** Adds one live routine and one draft with open classes. Skipped when the semester has any routine. */

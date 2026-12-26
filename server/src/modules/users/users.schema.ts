@@ -44,6 +44,7 @@ export const createOfficeUserSchema = z.object({
     .trim()
     .toLowerCase()
     .regex(/^[a-z][a-z0-9._-]{2,29}$/, 'Use 3 to 30 letters, numbers, dots or dashes. Start with a letter'),
+  name,
   email,
   role: z.enum(['admin', 'staff']),
 });
@@ -56,7 +57,7 @@ export const updateTeacherSchema = z.object({
   maxPeriodsPerDay,
   unavailableSlots,
 });
-export const updateOfficeUserSchema = z.object({ email });
+export const updateOfficeUserSchema = z.object({ name, email });
 
 export const setActiveSchema = z.object({ isActive: z.boolean() });
 

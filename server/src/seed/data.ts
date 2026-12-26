@@ -20,6 +20,12 @@ export const cohorts = [
   { label: 'CSE-61-A', batch: 61, program: CSE, size: 35, intake: '251', firstSerial: 1, students: 10 },
 ];
 
+/** Students added after the first version of the demo. They come last, so nobody else gets a new name. */
+export const moreStudents = [
+  { cohort: 'CSE-59-A', firstSerial: 15, students: 11 },
+  { cohort: 'CSE-59-B', firstSerial: 53, students: 8 },
+];
+
 const theory = (perWeek = 2): CourseMeeting => ({ kind: 'theory', perWeek, length: 1, roomType: 'classroom' });
 const lab = (roomType: CourseMeeting['roomType'] = 'computer_lab'): CourseMeeting => ({
   kind: 'lab',
@@ -96,8 +102,8 @@ export const teachers = [
 ];
 
 export const officeUsers = [
-  { loginId: 'admin', email: 'admin@example.com', role: 'admin' },
-  { loginId: 'registrar', email: 'registrar@example.com', role: 'staff' },
+  { loginId: 'admin', name: 'Mahbub Alam Chowdhury', email: 'admin@example.com', role: 'admin' },
+  { loginId: 'registrar', name: 'Shirin Akhter Dola', email: 'registrar@example.com', role: 'staff' },
 ] as const;
 
 const givenNames = [
@@ -179,8 +185,22 @@ export const openInDraft: [section: string, slot: number][] = [
 ];
 export const lockedInDraft: [section: string, slot: number] = ['CSE-311 A', 0];
 
-/** Fills CSE-331 A to the last seat, and gives the demo student one course to start with. */
+/**
+ * Fills CSE-331 A to the last seat, gives the demo student one course to start with,
+ * and fills both sections of T-1001. The student who failed CSE-211 cannot take CSE-311.
+ */
 export const registrations = [
   { section: 'CSE-331 A', cohort: 'CSE-59-A', fromSerial: 2, toSerial: 13 },
   { section: 'CSE-321 A', cohort: 'CSE-59-A', fromSerial: 1, toSerial: 1 },
+  { section: 'CSE-311 A', cohort: 'CSE-59-A', fromSerial: 1, toSerial: 999, except: [failedResult.studentId] },
+  { section: 'CSE-311 B', cohort: 'CSE-59-B', fromSerial: 1, toSerial: 999 },
 ];
+
+/** The demo student is always in this section, because the attendance demo needs it. */
+export const fixedRegistration = { studentId: '232-115-001', section: 'CSE-311 A' };
+
+export const attendanceSections = ['CSE-311 A', 'CSE-311 B'];
+/** Two classes a week for five weeks. */
+export const attendanceClasses = 10;
+/** Positions in the student list of a section. These students stay below 75%. */
+export const oftenAbsent = [5, 11];

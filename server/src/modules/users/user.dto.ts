@@ -51,7 +51,7 @@ export async function toUserDtos(users: User[]): Promise<UserDto[]> {
       email: user.email,
       loginId: user.loginId,
       role: user.role,
-      name: student?.name ?? teacher?.name ?? user.loginId,
+      name: student?.name ?? teacher?.name ?? user.name ?? user.loginId,
       isActive: user.isActive,
       mustChangePassword: user.mustChangePassword,
       student: student ? toStudentProfile(student) : null,

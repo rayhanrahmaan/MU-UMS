@@ -15,6 +15,7 @@ import { StudentModel } from '../modules/users/student.model';
 import { TeacherModel } from '../modules/users/teacher.model';
 import { UserModel } from '../modules/users/user.model';
 import { hashPassword } from '../utils/password';
+import { seedAttendance } from './attendance';
 import * as data from './data';
 import { seedStudies } from './studies';
 
@@ -110,7 +111,11 @@ async function seedPeople({ departmentIds, programIds }: { departmentIds: Ids; p
   const saveUser = (loginId: string, email: string, role: Role, mustChangePassword = false) =>
     upsert(UserModel, { loginId }, { email, role, passwordHash, mustChangePassword, isActive: true });
 
-  for (const { loginId, email, role } of data.officeUsers) await saveUser(loginId, email, role);
+  for (const { loginId, name, email, role } of data.officeUsers) {
+    const user = await saveUser(loginId, email, role);
+    // A name that you changed stays.
+    await UserModel.updateOne({ _id: user, name: null }, { name });
+  }
 
   for (const { employeeId, name, department } of data.teachers) {
     const loginId = employeeId.toLowerCase();
@@ -123,13 +128,16 @@ async function seedPeople({ departmentIds, programIds }: { departmentIds: Ids; p
     await TeacherModel.updateOne({ employeeId, unavailableSlots: { $size: 0 } }, { unavailableSlots: slots });
   }
 
+  const { idCode } = university.departments[0]!;
+  const idFor = (intake: string, serial: number) => `${intake}-${idCode}-${String(serial).padStart(3, '0')}`;
+  const studentIds = new Map<string, string[]>();
   let nameIndex = 0;
   for (const { label, batch, size, program, intake, firstSerial, students } of data.cohorts) {
     const programId = idFrom(programIds, program);
     const cohort = await ensure(CohortModel, { label }, { batch, size, program: programId });
-    const { idCode } = university.departments[0]!;
+    studentIds.set(label, []);
     for (let offset = 0; offset < students; offset += 1) {
-      const studentId = `${intake}-${idCode}-${String(firstSerial + offset).padStart(3, '0')}`;
+      const studentId = idFor(intake, firstSerial + offset);
       // The second student shows the forced password change at first login.
       const user = await saveUser(studentId, `${studentId}@example.com`, 'student', nameIndex === 1);
       await upsert(StudentModel, { studentId }, {
@@ -138,10 +146,39 @@ async function seedPeople({ departmentIds, programIds }: { departmentIds: Ids; p
         program: programId,
         cohort,
       });
+      studentIds.get(label)!.push(studentId);
       nameIndex += 1;
     }
   }
-  return nameIndex;
+
+  for (const { cohort: label, firstSerial, students } of data.moreStudents) {
+    const { intake } = data.cohorts.find((item) => item.label === label)!;
+    const cohort = (await CohortModel.findOne({ label }).lean())!;
+    let serial = firstSerial;
+    for (let added = 0; added < students; serial += 1) {
+      const studentId = idFor(intake, serial);
+      const email = `${studentId}@example.com`;
+      // You may have added a student with this ID by hand. That student stays, and the next ID is used.
+      const isTaken = await UserModel.exists({
+        $or: [
+          { loginId: studentId, email: { $ne: email } },
+          { email, loginId: { $ne: studentId } },
+        ],
+      });
+      if (isTaken) continue;
+      const user = await saveUser(studentId, email, 'student');
+      await upsert(StudentModel, { studentId }, {
+        user,
+        name: data.studentName(nameIndex),
+        program: cohort.program,
+        cohort: cohort._id,
+      });
+      studentIds.get(label)!.push(studentId);
+      nameIndex += 1;
+      added += 1;
+    }
+  }
+  return studentIds;
 }
 
 if (isProduction && process.env.ALLOW_DEMO_SEED !== 'true') {
@@ -154,8 +191,10 @@ try {
   // A second guard: the seed never writes to any other database of the cluster.
   if (mongoose.connection.name !== DATABASE_NAME) throw new Error(`The seed only runs on "${DATABASE_NAME}"`);
   const academics = await seedAcademics();
-  const studentCount = await seedPeople(academics);
-  await seedStudies(academics);
+  const studentIds = await seedPeople(academics);
+  const activeSections = await seedStudies({ ...academics, studentIds });
+  await seedAttendance(activeSections);
+  const studentCount = [...studentIds.values()].flat().length;
   console.log(`Demo data is ready: ${data.teachers.length} teachers and ${studentCount} students.`);
   console.log(`Password for every demo account: ${data.DEMO_PASSWORD}`);
   const examples: [Role, string][] = [

@@ -4,6 +4,8 @@ export * from './grading';
 export * from './studentId';
 export * from './periods';
 export * from './routine';
+export * from './campusTime';
+export * from './attendance';
 export * from './registration';
 export * from './socketEvents';
 export * from './types';
