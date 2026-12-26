@@ -6,7 +6,7 @@
 | 2 | Class routine and course registration | Done, features untested |
 | 3 | Live QR attendance and results | Done, features untested |
 | 4 | CGPA planner, transcript and admit card | Done, features untested |
-| 5 | Auto routine, dashboards and release | Not started |
+| 5 | Auto routine, dashboards and release | Done, features untested |
 
 ## Decisions
 
@@ -14,7 +14,7 @@
 - `npm run build` type-checks all three workspaces in parallel, then bundles server and client.
 - `client/src/config/university.js` is the only source of branding. `shared` re-exports it for the server.
 - There is no campus photo. The login page uses solid colour bands.
-- Sample announcements and events live in `client/src/features/auth/demoContent.ts` until Step 5.
+- The login page shows the public notices and events from the database.
 - Department short names other than CSE are working names. Only the CSE student ID code (115) is set.
 - MongoDB must be a replica set because the app uses transactions. The server checks this at start.
 - Passwords use scrypt from Node.js. Temporary passwords are shown once and never stored as text.
@@ -29,7 +29,7 @@
 - The signed-in area has its own look inside `.app-shell`. The rules in `DESIGN.md` apply to all later steps.
 - `GET /results/summary` gives a student the CGPA and credits from published results. `GET /sections/mine` gives a
   teacher the own sections. Both work only on the signed-in account.
-- The admin banner reads the semester stage from records. There are no exam dates, so the exam stage starts after the
+- The admin banner reads the semester stage from records. The exam stage starts after the
   last day of the semester and ends with the first submitted results.
 - Dashboards show real records only.
 - The app and the seed always open the database `ums`, whatever the connection string says.
@@ -74,12 +74,34 @@
 - The public page hides the results of a revoked transcript. The reason is only for the office.
 - `Exam` has one record per section. Every change of the schedule raises `examRevision` of the semester, so two parallel
   changes cannot create a clash. Exams can be up to 90 days after the semester.
-- Exam clashes are checked per cohort and room. A student who takes a section of another cohort is not checked.
+- Exam clashes are checked per room, cohort and registered student, also across cohorts. Setting an exam and registering
+  write to the same section record, so the two cannot miss each other. Exams from before this rule are not moved. The exam
+  page and the admin dashboard show how many students have a clash.
 - The cohort and the seats of a section with an exam are fixed until the exam is removed.
 - The admit card needs cleared dues, one registered course and one exam date. Its PDF is made at each download.
 - `AuditLog` also stores issued, superseded and revoked transcripts and every change of dues.
+- The routine generator keeps its result in the memory of the server for 30 minutes. The draft changes only when the admin
+  accepts it, and only when nobody changed the draft in between. One run at a time.
+- The generator can move classes of the draft that are not locked. The solver stops at 20 seconds, or earlier when the
+  score stops rising.
+- The large demo draft is in the semester Summer 2027, so the active semester stays as it is.
+- The audience of a notice is fixed after publishing. Text and last day can change. Notices are archived, never deleted.
+- A teacher writes only to own sections of the active semester. Own notices never count as unread.
+- `NoticeRead` stores what each user has read, so the unread count is the same on every device.
+- Demo notices and events have fixed IDs. The seed finds them again and leaves your changes alone.
+- Analytics use published results only. The department filter is the department of the course.
+- Demo accounts are the ones with an example.com address. In production they cannot sign in and the seed does not run,
+  unless `ALLOW_DEMO_ACCOUNTS=true`. The password comes from `DEMO_PASSWORD`.
+- In production the server does not start without an https `PUBLIC_APP_URL`.
+- The content security policy allows workers from blobs and inline styles, because the QR scanner needs both. The
+  permissions policy allows the camera for the own site only.
+- Rate limits: per address for the whole API, the login page news and transcript checks. Per account for everything
+  behind a login, and lower for PDF files, imports, the generator, scans and new notices.
+- Signing out, a new password and a reused refresh token also end the live connections of the account.
 
-## Open for later steps
+## Known limits
 
-- Step 5: replace `demoContent.ts` with the notices and events API, add the notification bell, build the full
-  role dashboards, add security headers.
+- Nothing was tested automatically. Each step has a list of checks by hand in its report.
+- Rate limits, generator results and live connections are in the memory of one server. Several servers would need a
+  shared store.
+- Restoring an archived section does not check its old exam for clashes. The exam page shows a student clash.
