@@ -173,7 +173,7 @@ export function EntityForm({ fields: allFields, initial, saveLabel, onSave, onCa
     <form onSubmit={handleSubmit}>
       <div className="grid gap-x-5 gap-y-2 sm:grid-cols-2">
         {fields.filter(({ kind }) => kind !== 'hidden').map((field) => (
-          <div key={field.name} className={cx(field.isWide && 'sm:col-span-2')}>
+          <div key={field.name} className={cx('min-w-0', field.isWide && 'sm:col-span-2')}>
             {renderField(field)}
           </div>
         ))}

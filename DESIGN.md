@@ -112,6 +112,8 @@ The approved reference is `dashboard-preview.html`, which is not in the reposito
   week and seats by course, and setup over the full width.
 - Staff: "Find a student" in the banner, then the newest transcripts and the semester.
 - The student banner also shows the dues. A documents card on the right shows the state of each paper.
+- Each dashboard also has the three newest notices. The admin sees the next events next to them, and the week of the semester
+  below the routine status.
 - Show real records only. Leave a section out until its step is built.
 
 ## Status colours
@@ -179,11 +181,29 @@ Always add text. Use `Badge` for labels and `ProgressBar` for bars, with the num
   a grey border. Each has its own icon and begins with a different word.
 - A locked document shows an amber panel with the reason and what to do. It never shows a dead button.
 
+## Notices and events
+
+- The bell stands in the top bar on every page. A crimson number shows the unread notices and the screen reader name says it too.
+  The panel holds the six newest ones. On phones it is as wide as the screen.
+- `NoticeItem` is the only look of a notice in a list: a slanted mark, crimson and extra bold while unread, grey after that.
+- A notice opens in a dialog, and that marks it as read. The dialog always says who wrote it and who gets it.
+- A new notice shows one short message. It never moves the page.
+- `ManagedList` is the page of the writers, for notices and for events.
+
+## Routine generator
+
+- The dialog first explains impossible inputs, one short sentence for each. A blocking problem has no start button.
+- While it runs: classes placed, best score, time and Cancel. Classes appear one after another on the overview of all cohorts.
+- The result has two buttons: use the plan, or go back to the draft. Classes without a place are listed with a reason.
+
 ## Charts
 
 - Horizontal grid lines in `line`, no chart border, axis labels 12px in `slate`.
 - One series uses `royal`. A second series uses `navy`. Crimson marks a limit or a problem.
 - Label the last or the highest value directly. Prefer this to a legend.
+- Analytics: three facts in the banner. Grade spread and attendance by week on the left, pass rate and seats by course on the
+  right. The filters stand in one row above the charts. Pass rates below 60% and full courses are red.
+- Grade columns have the count on top and the grade below. F is crimson.
 - Every chart has a text summary for screen readers and an empty state.
 
 ## Motion
@@ -192,6 +212,7 @@ Always add text. Use `Badge` for labels and `ProgressBar` for bars, with the num
 - One exception: the numbers in University at a Glance count up once, in 1.2 seconds, when they first appear.
 - The menu tab slides in 250ms. The sidebar width changes in 200ms.
 - No other motion on page load, no carousels, no confetti.
+- The routine generator shows its classes one by one, because the user started it.
 - `prefers-reduced-motion` removes lifts, slides, ripples and the count-up. Colour changes stay.
 - Touch screens have no hover effects. They only show the press effect.
 
@@ -265,8 +286,16 @@ search, filters and rows inside a form.
 
 - Loading: grey skeleton in the shape of the content.
 - Empty: one sentence on what is missing, and the button that fixes it when there is one.
+- A page that cannot be drawn shows `ErrorBoundary` with a reload button. The menu stays.
 - Error: what went wrong and a "Try again" button. Never a raw error code.
 - Form errors sit under the field and use an icon and text.
+
+## Long text and small screens
+
+- Names, titles and addresses go to the next line. Only the profile card of the menu and class cards cut them off.
+- In a flex row the text gets `min-w-0` and the number or button next to it `shrink-0`.
+- Every page works from 320px. Only the routine grid, the plan overview and the marks table scroll sideways, inside their card.
+- `PageHeader` also names the browser tab. A page without it calls `usePageTitle`.
 
 ## Words
 

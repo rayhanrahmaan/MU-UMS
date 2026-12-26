@@ -74,7 +74,7 @@ export function DataTable<T>({ caption, columns, rows, rowKey, actions }: DataTa
               {others.map((column) => (
                 <div key={column.header} className="flex justify-between gap-4">
                   <dt className="shrink-0">{column.header}</dt>
-                  <dd className="text-right font-semibold break-words text-navy tabular-nums">{column.cell(row)}</dd>
+                  <dd className="min-w-0 text-right font-semibold break-words text-navy tabular-nums">{column.cell(row)}</dd>
                 </div>
               ))}
             </dl>

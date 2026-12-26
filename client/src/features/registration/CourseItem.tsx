@@ -33,7 +33,7 @@ export function CourseItem(props: CourseItemProps) {
   return (
     <li className={cx('rounded-card shadow-soft', isRegistered ? 'bg-sky' : 'bg-white')}>
       <div className="flex flex-wrap items-start justify-between gap-3 px-5 pt-5 pb-3">
-        <div className="min-w-0">
+        <div className="min-w-0 flex-1 basis-60">
           <h2 className="text-base font-bold text-navy">
             {course.label} {course.title}
           </h2>

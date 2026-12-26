@@ -2,6 +2,7 @@ import { Suspense, useCallback, useEffect, useRef, useState, type RefObject } fr
 import { CalendarDays, KeyRound, Menu } from 'lucide-react';
 import { Link, Outlet, useLocation } from 'react-router';
 import { Badge } from '@/components/ui/Badge';
+import { ErrorBoundary } from '@/components/ui/ErrorBoundary';
 import { LoadingRows } from '@/components/ui/States';
 import { useCurrentUser } from '@/features/auth/AuthProvider';
 import { NoticeBell } from '@/features/notices/NoticeBell';
@@ -103,9 +104,11 @@ export function AppLayout() {
         <TopBar menuButton={menuButton} onOpenMenu={() => setIsMenuOpen(true)} />
         <main className="mx-auto max-w-[1320px] px-4 pt-6 pb-28 has-data-wide:max-w-[1640px] md:px-8 lg:pt-8 lg:pb-12">
           {/* A new page shows its loading state at once, so the menu answers without a delay. */}
-          <Suspense key={pathname.split('/')[2] ?? ''} fallback={<LoadingRows />}>
-            <Outlet />
-          </Suspense>
+          <ErrorBoundary key={pathname.split('/')[2] ?? ''}>
+            <Suspense fallback={<LoadingRows />}>
+              <Outlet />
+            </Suspense>
+          </ErrorBoundary>
           <ProjectNotice />
         </main>
         <BottomBar />

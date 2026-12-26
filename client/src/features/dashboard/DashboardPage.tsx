@@ -1,4 +1,5 @@
 import { useCurrentUser } from '@/features/auth/AuthProvider';
+import { usePageTitle } from '@/lib/usePageTitle';
 import { AdminDashboard } from './AdminDashboard';
 import { StaffDashboard } from './StaffDashboard';
 import { StudentDashboard } from './StudentDashboard';
@@ -12,6 +13,7 @@ const dashboards = {
 };
 
 export function DashboardPage() {
+  usePageTitle('Dashboard');
   const Dashboard = dashboards[useCurrentUser().role];
   return <Dashboard />;
 }

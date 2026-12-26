@@ -73,6 +73,23 @@
   body {
     @apply bg-canvas font-sans text-[15px] leading-[1.55] font-medium text-slate antialiased;
   }
+  /* A long name or address goes to the next line instead of out of its card. */
+  body {
+    overflow-wrap: break-word;
+  }
+  h1,
+  h2,
+  h3 {
+    overflow-wrap: anywhere;
+  }
+  /* Browsers make a fieldset as wide as its content, which breaks forms on phones. */
+  fieldset {
+    min-width: 0;
+  }
+  /* A field that gets the focus never stays behind the top bar or the bottom bar. */
+  html:has(.app-shell) {
+    scroll-padding-block: 84px;
+  }
   button:not(:disabled),
   [role='button'] {
     cursor: pointer;

@@ -64,7 +64,7 @@ export function StaffDashboard() {
           {rows.map(([label, value]) => (
             <div key={label} className="flex justify-between gap-4 py-3">
               <dt>{label}</dt>
-              <dd className="font-bold text-navy tabular-nums">{value}</dd>
+              <dd className="text-right font-bold text-navy tabular-nums">{value}</dd>
             </div>
           ))}
           <div className="flex items-center justify-between gap-4 pt-3">

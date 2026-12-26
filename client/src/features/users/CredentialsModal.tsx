@@ -35,7 +35,7 @@ export function CredentialsModal({ items, onClose }: { items: IssuedCredential[]
         <dl className="mt-5 space-y-2 rounded-control bg-canvas p-4">
           <div className="flex justify-between gap-4">
             <dt>Name</dt>
-            <dd className="font-bold text-navy">{single.name}</dd>
+            <dd className="min-w-0 text-right font-bold text-navy">{single.name}</dd>
           </div>
           <div className="flex justify-between gap-4">
             <dt>Login ID</dt>

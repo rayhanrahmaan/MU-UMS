@@ -11,6 +11,7 @@ import { CardNote } from '@/features/dashboard/RoutineCards';
 import { api } from '@/lib/api';
 import { cx } from '@/lib/cx';
 import { useSemesterOptions } from '@/lib/semester';
+import { usePageTitle } from '@/lib/usePageTitle';
 import { CourseList } from './CourseList';
 import { GradeSpread } from './GradeSpread';
 
@@ -120,6 +121,7 @@ function Charts({ data }: { data: AnalyticsDto }) {
 }
 
 export function AnalyticsPage() {
+  usePageTitle('Analytics');
   const [semester, setSemester] = useState('');
   const [department, setDepartment] = useState('');
   const semesters = useSemesterOptions();

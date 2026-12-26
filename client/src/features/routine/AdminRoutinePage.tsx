@@ -145,7 +145,7 @@ function SemesterRoutines({ semesterId }: { semesterId: string }) {
           aria-label="Routine"
           value={routine.id}
           onChange={(event) => setChosenId(event.target.value)}
-          className="w-auto min-w-64"
+          className="sm:w-auto sm:min-w-64"
         >
           {routines.map((item) => (
             <option key={item.id} value={item.id}>
