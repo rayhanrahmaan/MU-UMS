@@ -4,6 +4,7 @@ export const AUDIT_ACTIONS = [
   'transcript.issue',
   'transcript.revoke',
   'transcript.supersede',
+  'dues.change',
 ] as const;
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];
 

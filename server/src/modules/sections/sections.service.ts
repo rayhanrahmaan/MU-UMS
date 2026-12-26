@@ -4,6 +4,7 @@ import { AppError, conflict, invalidField, notFound } from '../../utils/errors';
 import { escapeRegex } from '../../utils/validation';
 import { CohortModel, CourseModel, SemesterModel } from '../academics/academics.models';
 import { requireActive } from '../academics/resource';
+import { ExamModel } from '../exams/exam.model';
 import { EnrollmentModel } from '../registration/enrollment.model';
 import { isSectionPlaced } from '../routine/routine.usage';
 import { TeacherModel } from '../users/teacher.model';
@@ -134,6 +135,12 @@ export async function updateSection(id: string, input: UpdateSectionInput): Prom
     throw conflict(
       'This section has classes in a routine. Remove them there before you change its teacher or cohort, or raise its capacity',
     );
+  }
+
+  // The exam was checked for clashes with this cohort and for enough seats.
+  const isNewCohort = String(current.cohort ?? '') !== (input.cohort ?? '');
+  if ((isNewCohort || isGrowing) && (await ExamModel.exists({ section: current._id }))) {
+    throw conflict('This section has an exam. Remove the exam before you change the cohort or raise the capacity');
   }
 
   const isNewDistribution =

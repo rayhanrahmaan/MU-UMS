@@ -209,3 +209,24 @@ export const oftenAbsent = [5, 11];
 
 /** This student has one issued transcript, so the public page has something to show. */
 export const transcriptStudent = '232-115-001';
+
+/** Both sections of a course sit on the same day. `day` counts from the first exam day, a Sunday. */
+export const exams = [
+  { section: 'CSE-311 A', day: 0, room: 'Room 301' },
+  { section: 'CSE-311 B', day: 0, room: 'Room 302' },
+  { section: 'CSE-321 A', day: 2, room: 'Room 301' },
+  { section: 'CSE-321 B', day: 2, room: 'Room 302' },
+  { section: 'CSE-331 A', day: 4, room: 'Room 301' },
+  { section: 'CSE-331 B', day: 4, room: 'Room 302' },
+  { section: 'CSE-341 A', day: 7, room: 'Room 301' },
+  { section: 'CSE-341 B', day: 7, room: 'Room 302' },
+  { section: 'ECO-201 A', day: 9, room: 'Room 301' },
+  { section: 'ECO-201 B', day: 9, room: 'Room 302' },
+  { section: 'CSE-322 A', day: 11, room: 'Computer Lab 1' },
+  { section: 'CSE-322 B', day: 11, room: 'Computer Lab 2' },
+  { section: 'CSE-411 A', day: 14, room: 'Room 303' },
+];
+export const examTime = { start: '10:00', end: '12:00' };
+
+/** The admit card of this student stays locked. */
+export const studentWithDues = '232-115-003';

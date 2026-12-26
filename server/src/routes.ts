@@ -1,7 +1,10 @@
 import { Router } from 'express';
 import { academicsRouter } from './modules/academics/academics.routes';
+import { admitCardsRouter } from './modules/admitCards/admitCards.routes';
 import { attendanceRouter } from './modules/attendance/attendance.routes';
 import { authRouter } from './modules/auth/auth.routes';
+import { duesRouter } from './modules/dues/dues.routes';
+import { examsRouter } from './modules/exams/exams.routes';
 import { plannerRouter } from './modules/planner/planner.routes';
 import { registrationRouter } from './modules/registration/registration.routes';
 import { resultsRouter } from './modules/results/results.routes';
@@ -27,3 +30,6 @@ apiRouter.use('/results', resultsRouter);
 apiRouter.use('/planner', plannerRouter);
 apiRouter.use('/transcripts', transcriptsRouter);
 apiRouter.use('/verify', verifyRouter);
+apiRouter.use('/exams', examsRouter);
+apiRouter.use('/dues', duesRouter);
+apiRouter.use('/admit-cards', admitCardsRouter);

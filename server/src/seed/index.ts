@@ -17,6 +17,7 @@ import { UserModel } from '../modules/users/user.model';
 import { hashPassword } from '../utils/password';
 import { seedAttendance } from './attendance';
 import * as data from './data';
+import { seedDues, seedExams } from './exams';
 import { seedMarks } from './marks';
 import { seedStudies } from './studies';
 import { seedTranscript } from './transcript';
@@ -197,6 +198,8 @@ try {
   const activeSections = await seedStudies({ ...academics, studentIds });
   await seedAttendance(activeSections);
   await seedMarks(activeSections);
+  await seedExams(activeSections);
+  await seedDues([...studentIds.values()].flat());
   await seedTranscript();
   const studentCount = [...studentIds.values()].flat().length;
   console.log(`Demo data is ready: ${data.teachers.length} teachers and ${studentCount} students.`);

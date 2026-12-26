@@ -8,6 +8,7 @@ export * from './routine';
 export * from './campusTime';
 export * from './attendance';
 export * from './audit';
+export * from './exams';
 export * from './results';
 export * from './transcript';
 export * from './registration';

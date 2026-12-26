@@ -61,6 +61,8 @@ export interface Semester extends Archivable {
   workingDays: number[];
   periods: Period[];
   isActive: boolean;
+  /** Grows with every change of the exam schedule, so parallel changes conflict. */
+  examRevision: number;
 }
 
 const isArchived = { type: Boolean, default: false, index: true };
@@ -159,6 +161,7 @@ const semesterSchema = new Schema<Semester>(
       required: true,
     },
     isActive: { type: Boolean, default: false },
+    examRevision: { type: Number, default: 0 },
     isArchived,
   },
   options,
