@@ -1,30 +1,23 @@
 import { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { CalendarCheck, CalendarX } from 'lucide-react';
-import type { RegistrationDto, RegistrationSection, RegistrationWindow } from '@ums/shared';
+import type { RegistrationDto, RegistrationSection } from '@ums/shared';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
-import { PageHeader } from '@/components/ui/Heading';
+import { CardTitle, PageHeader } from '@/components/ui/Heading';
 import { Modal } from '@/components/ui/Modal';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { EmptyState, ErrorState, LoadingRows } from '@/components/ui/States';
 import { useToast } from '@/components/ui/Toast';
 import { api, messageOf } from '@/lib/api';
 import { cx } from '@/lib/cx';
-import { formatMoment } from '@/lib/format';
+import { windowText } from '@/lib/registrationWindow';
 import { CourseItem } from './CourseItem';
 import { CreditMeter } from './CreditMeter';
 import { MiniWeek, type MiniBlock } from './MiniWeek';
 
 const registrationKey = ['registration'];
 type Filter = 'all' | 'cohort' | 'mine';
-
-function windowText({ state, opensAt, closesAt }: RegistrationWindow): string {
-  if (state === 'open') return `Registration is open until ${formatMoment(closesAt!)}`;
-  if (state === 'upcoming') return `Registration opens on ${formatMoment(opensAt!)}`;
-  if (state === 'closed') return `Registration closed on ${formatMoment(closesAt!)}`;
-  return 'Registration has no dates yet';
-}
 
 export function RegistrationPage() {
   const client = useQueryClient();
@@ -124,9 +117,14 @@ export function RegistrationPage() {
       </p>
 
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
-        <Card className="lg:sticky lg:top-20 lg:order-last">
+        {/* The week stays in view. On a phone it is smaller, and it scrolls away when the screen is very low. */}
+        <Card className="z-10 max-lg:p-4 max-lg:shadow-raised lg:sticky lg:top-28 lg:order-last max-lg:[@media(min-height:640px)]:sticky max-lg:[@media(min-height:640px)]:top-[72px]">
           <CreditMeter used={credits.used} max={credits.max} extra={extraCredits} />
-          <h2 className="mt-6 mb-3 font-bold text-navy">My week</h2>
+          <div className="mt-3 mb-3 lg:mt-7 lg:mb-4">
+            <div className="max-lg:sr-only">
+              <CardTitle>My week</CardTitle>
+            </div>
+          </div>
           <MiniWeek
             week={week}
             blocks={blocks}
@@ -136,7 +134,13 @@ export function RegistrationPage() {
                 : 'Empty week'
             }
           />
-          <p className="mt-3 text-[13px]" aria-live="polite">
+          <p
+            className={cx(
+              'mt-3 text-[13px]',
+              preview?.block?.code === 'TIME_CLASH' ? 'font-semibold text-crimson-dark' : 'max-lg:sr-only',
+            )}
+            aria-live="polite"
+          >
             {!hasTimes
               ? 'Class times appear when the routine is published.'
               : preview?.block?.code === 'TIME_CLASH'

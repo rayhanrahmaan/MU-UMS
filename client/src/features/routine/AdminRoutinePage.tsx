@@ -135,7 +135,7 @@ function SemesterRoutines({ semesterId }: { semesterId: string }) {
   const isDraft = routine.status === 'draft';
   return (
     <>
-      <div className="mb-5 flex flex-wrap items-center gap-2">
+      <Card className="mb-6 flex flex-wrap items-center gap-3">
         <Select
           aria-label="Routine"
           value={routine.id}
@@ -164,7 +164,7 @@ function SemesterRoutines({ semesterId }: { semesterId: string }) {
             </>
           )}
         </div>
-      </div>
+      </Card>
 
       {board.isPending && <LoadingRows />}
       {board.isError && <ErrorState error={board.error} onRetry={() => void board.refetch()} />}

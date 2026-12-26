@@ -47,7 +47,7 @@ function columnsFor(group: UserGroup): Column<UserDto>[] {
     {
       header: 'Status',
       cell: (user) => {
-        if (!user.isActive) return <Badge>Deactivated</Badge>;
+        if (!user.isActive) return <Badge tone="problem">Deactivated</Badge>;
         if (user.mustChangePassword) return <Badge tone="caution">Temporary password</Badge>;
         return <Badge tone="positive">Active</Badge>;
       },
@@ -135,8 +135,8 @@ function UserSection({ group }: { group: UserGroup }) {
     setPage(1);
   }, []);
 
-  const addButton = (
-    <Button onClick={() => setDialog({ kind: 'create' })}>
+  const addButton = (variant: 'main' | 'secondary') => (
+    <Button variant={variant} onClick={() => setDialog({ kind: 'create' })}>
       <Plus size={18} aria-hidden /> Add {group.singular}
     </Button>
   );
@@ -148,7 +148,7 @@ function UserSection({ group }: { group: UserGroup }) {
       return search || status !== 'active' ? (
         <EmptyState title="No accounts match these filters" />
       ) : (
-        <EmptyState title={`No ${group.title.toLowerCase()} yet`} action={addButton} />
+        <EmptyState title={`No ${group.title.toLowerCase()} yet`} action={addButton('secondary')} />
       );
     }
     return (
@@ -170,7 +170,7 @@ function UserSection({ group }: { group: UserGroup }) {
                     <span className="sr-only">password of {user.name}</span>
                   </Button>
                   <Button
-                    variant="soft"
+                    variant={user.isActive ? 'danger' : 'soft'}
                     size="sm"
                     disabled={setActive.isPending}
                     onClick={() =>
@@ -212,7 +212,7 @@ function UserSection({ group }: { group: UserGroup }) {
               <Upload size={18} aria-hidden /> Import CSV
             </Button>
           )}
-          {addButton}
+          {addButton('main')}
         </div>
       </div>
       {renderRows()}

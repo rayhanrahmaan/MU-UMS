@@ -46,23 +46,25 @@ export function WeekGrid({ label, week, items, renderSlot, highlightDay }: WeekG
   return (
     <div className="overflow-x-auto pb-2" role="region" aria-label={label} tabIndex={0}>
       <div
-        className="grid min-w-[880px] gap-1.5"
+        // The gaps show the line colour behind the white cells. `clip` keeps the times sticky, `hidden` would not.
+        className="grid min-w-[880px] gap-px overflow-clip rounded-[14px] border border-line bg-line"
         style={{
           gridTemplateColumns: `68px repeat(${workingDays.length}, minmax(150px, 1fr))`,
           gridTemplateRows: `auto ${rowSizes.join(' ')}`,
         }}
       >
+        <span aria-hidden style={{ gridColumn: 1, gridRow: 1 }} className="sticky left-0 z-20 bg-navy" />
         {workingDays.map((day) => (
           <h3
             key={day}
             style={{ gridColumn: columnOf(day), gridRow: 1 }}
             className={cx(
-              'rounded-control py-2.5 text-center font-bold',
-              day === highlightDay ? 'bg-crimson text-white' : 'bg-navy text-white',
+              'flex items-center justify-center gap-2 bg-navy py-3 font-bold text-white',
+              day === highlightDay && 'shadow-[inset_0_-4px_0_var(--color-crimson)]',
             )}
           >
             {WEEKDAYS[day]}
-            {day === highlightDay && <span className="sr-only"> (today)</span>}
+            {day === highlightDay && <span className="text-xs font-semibold text-white/80">today</span>}
           </h3>
         ))}
 
@@ -70,7 +72,7 @@ export function WeekGrid({ label, week, items, renderSlot, highlightDay }: WeekG
           <div
             key={period.start}
             style={{ gridColumn: 1, gridRow: rows[index] }}
-            className="sticky left-0 z-20 flex flex-col justify-center rounded-control bg-white pr-1 text-center text-[13px] leading-tight tabular-nums"
+            className="sticky left-0 z-20 flex flex-col justify-center bg-white px-1 text-center text-[13px] leading-tight tabular-nums"
           >
             <span className="font-bold text-navy">{period.start}</span>
             <span>{period.end}</span>
@@ -83,7 +85,7 @@ export function WeekGrid({ label, week, items, renderSlot, highlightDay }: WeekG
               <p
                 key={`break-${period.end}`}
                 style={{ gridColumn: `1 / span ${workingDays.length + 1}`, gridRow: rows[index]! + 1 }}
-                className="flex items-center justify-center rounded-lg bg-canvas text-[13px] font-semibold tabular-nums"
+                className="flex items-center justify-center bg-canvas text-[13px] font-semibold tabular-nums"
               >
                 Break, {period.end} to {periods[index + 1]!.start}
               </p>
@@ -92,8 +94,8 @@ export function WeekGrid({ label, week, items, renderSlot, highlightDay }: WeekG
 
         {workingDays.flatMap((day) =>
           periods.map((_, period) => (
-            <div key={`${day}-${period}`} className="min-w-0" style={{ gridColumn: columnOf(day), gridRow: rows[period] }}>
-              {renderSlot?.(day, period) ?? <div className="h-full rounded-control border border-line/70 bg-canvas/50" />}
+            <div key={`${day}-${period}`} className="min-w-0 bg-white p-1.5" style={{ gridColumn: columnOf(day), gridRow: rows[period] }}>
+              {renderSlot?.(day, period)}
             </div>
           )),
         )}
@@ -105,7 +107,7 @@ export function WeekGrid({ label, week, items, renderSlot, highlightDay }: WeekG
           return (
             <div
               key={item.key}
-              className="z-10 min-w-0"
+              className="z-10 min-w-0 p-1.5"
               style={{
                 gridColumn: columnOf(item.day),
                 gridRow: `${rows[item.startPeriod]} / ${rows[endOf(item) - 1]! + 1}`,

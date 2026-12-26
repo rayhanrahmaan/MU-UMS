@@ -10,11 +10,11 @@ import { DataTable, Pagination, type Column } from '@/components/ui/DataTable';
 import { Select } from '@/components/ui/Field';
 import { PageHeader } from '@/components/ui/Heading';
 import { Modal } from '@/components/ui/Modal';
+import { ProgressBar } from '@/components/ui/ProgressBar';
 import { SearchInput } from '@/components/ui/SearchInput';
 import { EmptyState, ErrorState, LoadingRows } from '@/components/ui/States';
 import { useToast } from '@/components/ui/Toast';
 import { api, messageOf } from '@/lib/api';
-import { cx } from '@/lib/cx';
 import { useActiveSemester, useSemesterOptions } from '@/lib/semester';
 import { RegistrationPanel } from './RegistrationPanel';
 
@@ -24,11 +24,8 @@ function Seats({ enrolledCount, capacity }: SectionDto) {
   const isFull = enrolledCount >= capacity;
   return (
     <span className="inline-flex items-center gap-2">
-      <span aria-hidden className="hidden h-2 w-16 overflow-hidden rounded-full bg-line xl:block">
-        <span
-          className={cx('block h-full rounded-full', isFull ? 'bg-crimson' : 'bg-royal')}
-          style={{ width: `${Math.min(100, (enrolledCount / capacity) * 100)}%` }}
-        />
+      <span className="hidden w-16 xl:block">
+        <ProgressBar value={enrolledCount} max={capacity} tone={isFull ? 'problem' : 'royal'} />
       </span>
       {enrolledCount} of {capacity}
       {isFull && <span className="font-bold text-crimson-dark">Full</span>}
@@ -169,8 +166,8 @@ function SectionList({ semesterId }: { semesterId: string }) {
     setPage(1);
   }, []);
 
-  const addButton = (
-    <Button onClick={() => setEditing('new')}>
+  const addButton = (variant: 'main' | 'secondary') => (
+    <Button variant={variant} onClick={() => setEditing('new')}>
       <Plus size={18} aria-hidden /> Add section
     </Button>
   );
@@ -181,7 +178,7 @@ function SectionList({ semesterId }: { semesterId: string }) {
     if (query.data.items.length === 0) {
       if (search) return <EmptyState title={`Nothing matches "${search}"`} />;
       if (isArchived) return <EmptyState title="Nothing is archived" />;
-      return <EmptyState title="This semester has no sections yet" action={addButton} />;
+      return <EmptyState title="This semester has no sections yet" action={addButton('secondary')} />;
     }
     return (
       <>
@@ -238,7 +235,7 @@ function SectionList({ semesterId }: { semesterId: string }) {
           <option value="false">In use</option>
           <option value="true">Archived</option>
         </Select>
-        <div className="sm:ml-auto">{addButton}</div>
+        <div className="sm:ml-auto">{addButton('main')}</div>
       </div>
       {renderRows()}
 

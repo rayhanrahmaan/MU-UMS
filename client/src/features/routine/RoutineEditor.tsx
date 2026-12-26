@@ -24,7 +24,7 @@ import {
 import { WeekGrid } from '@/components/routine/WeekGrid';
 import { Card } from '@/components/ui/Card';
 import { Select } from '@/components/ui/Field';
-import { SectionHeading } from '@/components/ui/Heading';
+import { CardTitle } from '@/components/ui/Heading';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { useToast } from '@/components/ui/Toast';
 import { api } from '@/lib/api';
@@ -335,8 +335,8 @@ export function RoutineEditor({ initial }: { initial: RoutineBoardDto }) {
           />
         </Card>
 
-        <Card className="2xl:sticky 2xl:top-20">
-          <SectionHeading>Without a place</SectionHeading>
+        <Card className="2xl:sticky 2xl:top-28">
+          <CardTitle>Without a place</CardTitle>
           {visibleUnplaced.length === 0 ? (
             <p className="mt-5 flex items-start gap-2 font-semibold text-positive">
               <CircleCheck size={20} className="mt-px shrink-0" aria-hidden />
@@ -389,7 +389,7 @@ export function RoutineEditor({ initial }: { initial: RoutineBoardDto }) {
 
       <DragOverlay dropAnimation={null}>
         {dragged && activeSection && (
-          <div className={cx(cardClass, 'cursor-grabbing border-royal shadow-raised')}>
+          <div className={cx(cardClass, 'cursor-grabbing border-royal bg-white shadow-raised')}>
             <CardFace
               section={activeSection}
               meeting={activeSection.meetings[dragged.moving.meetingIndex]!}

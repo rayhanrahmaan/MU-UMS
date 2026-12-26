@@ -51,7 +51,7 @@ export function CardFace({ section, meeting, roomName, isLocked, note }: CardFac
 }
 
 export const cardClass =
-  'relative block w-full overflow-hidden rounded-control border bg-white py-2.5 pr-2.5 pl-4 text-left shadow-card transition';
+  'relative block w-full overflow-hidden rounded-control border py-2.5 pr-2.5 pl-4 text-left transition';
 
 interface ClassCardProps extends CardFaceProps {
   id: string;
@@ -102,9 +102,13 @@ export function ClassCard({
         cardClass,
         isTall && 'h-full',
         !isReadOnly && !face.isLocked && 'active:cursor-grabbing',
-        !isReadOnly && 'hover:border-royal hover:shadow-raised',
-        isSelected ? 'border-royal ring-2 ring-royal' : 'border-line',
-        note && (note.isGood ? 'border-positive bg-positive/8' : 'border-crimson/50 bg-crimson/5'),
+        !isReadOnly && 'hover:border-royal hover:shadow-soft',
+        isSelected && 'ring-2 ring-royal',
+        note
+          ? note.isGood
+            ? 'border-positive bg-[#eaf5ee]'
+            : 'border-crimson/50 bg-[#fdeeef]'
+          : cx('bg-[#f3f6ff]', isSelected ? 'border-royal' : 'border-transparent'),
         isDragging && 'opacity-35',
         isPending && 'opacity-70',
         isReadOnly && 'disabled:cursor-default',

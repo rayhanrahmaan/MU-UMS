@@ -19,7 +19,7 @@ export function DayTimeline({ week, classes }: { week: WeekShape; classes: Weekl
               </p>
               <div
                 className={cx(
-                  'min-w-0 flex-1 rounded-control border border-line border-l-[6px] bg-white px-4 py-3',
+                  'min-w-0 flex-1 rounded-control border-l-[6px] bg-[#f3f6ff] px-4 py-3',
                   item.kind === 'lab' ? 'border-l-navy' : 'border-l-royal',
                 )}
               >

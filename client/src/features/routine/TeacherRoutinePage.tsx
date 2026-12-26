@@ -1,17 +1,18 @@
-import { WEEKDAYS, type WeeklyClass } from '@ums/shared';
+import type { WeeklyClass } from '@ums/shared';
 import { WeekGrid } from '@/components/routine/WeekGrid';
 import { Card } from '@/components/ui/Card';
-import { PageHeader, SectionHeading } from '@/components/ui/Heading';
+import { CardTitle, PageHeader } from '@/components/ui/Heading';
 import { EmptyState, ErrorState, LoadingRows } from '@/components/ui/States';
 import { useCurrentUser } from '@/features/auth/AuthProvider';
 import { campusNow } from '@/lib/campusTime';
 import { cx } from '@/lib/cx';
+import { WeekLoad } from '@/features/dashboard/RoutineCards';
 import { usePersonalRoutine } from './usePersonalRoutine';
 
 const TeacherClass = ({ item }: { item: WeeklyClass }) => (
   <div
     className={cx(
-      'h-full rounded-control border border-line border-l-[6px] bg-white px-3 py-2.5 shadow-card',
+      'h-full rounded-control border-l-[6px] bg-[#f3f6ff] px-3 py-2.5',
       item.kind === 'lab' ? 'border-l-navy' : 'border-l-royal',
     )}
   >
@@ -40,39 +41,13 @@ export function TeacherRoutinePage() {
     }
     if (classes.length === 0) return <EmptyState title="You have no classes this semester" />;
 
-    const loadOf = (day: number) =>
-      classes.filter((item) => item.day === day).reduce((sum, item) => sum + item.length, 0);
     return (
-      <>
-        <WeekGrid
-          label="My weekly routine"
-          week={week}
-          highlightDay={campusNow().day}
-          items={classes.map((item) => ({ ...item, key: item.id, content: <TeacherClass item={item} /> }))}
-        />
-        <SectionHeading className="mt-8">Teaching load</SectionHeading>
-        <dl className="mt-5 grid gap-x-10 gap-y-3 md:grid-cols-2">
-          {week.workingDays.map((day) => {
-            const load = loadOf(day);
-            return (
-              <div key={day} className="flex items-center gap-4">
-                <dt className="w-24 shrink-0 font-semibold text-navy">{WEEKDAYS[day]}</dt>
-                <dd className="flex flex-1 items-center gap-3 tabular-nums">
-                  <span aria-hidden className="h-2.5 flex-1 overflow-hidden rounded-full bg-line">
-                    <span
-                      className="block h-full rounded-full bg-royal"
-                      style={{ width: `${Math.min(100, (load / Math.max(1, limit)) * 100)}%` }}
-                    />
-                  </span>
-                  <span className="w-24 text-right text-sm">
-                    {load} of {limit} periods
-                  </span>
-                </dd>
-              </div>
-            );
-          })}
-        </dl>
-      </>
+      <WeekGrid
+        label="My weekly routine"
+        week={week}
+        highlightDay={campusNow().day}
+        items={classes.map((item) => ({ ...item, key: item.id, content: <TeacherClass item={item} /> }))}
+      />
     );
   }
 
@@ -80,6 +55,14 @@ export function TeacherRoutinePage() {
     <>
       <PageHeader title="My weekly routine" description={query.data?.semester?.name} />
       <Card>{renderContent()}</Card>
+      {query.data && query.data.classes.length > 0 && (
+        <Card labelledBy="week-load" className="mt-6 max-w-2xl">
+          <CardTitle id="week-load">Teaching load</CardTitle>
+          <div className="mt-5">
+            <WeekLoad week={query.data.week} classes={query.data.classes} limit={limit} />
+          </div>
+        </Card>
+      )}
     </>
   );
 }

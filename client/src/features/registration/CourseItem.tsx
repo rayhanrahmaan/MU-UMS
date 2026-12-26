@@ -31,7 +31,7 @@ export function CourseItem(props: CourseItemProps) {
   const isRegistered = course.sections.some((section) => section.isRegistered);
 
   return (
-    <li className={cx('rounded-card border bg-white shadow-card', isRegistered ? 'border-positive' : 'border-line')}>
+    <li className={cx('rounded-card shadow-soft', isRegistered ? 'bg-sky' : 'bg-white')}>
       <div className="flex flex-wrap items-start justify-between gap-3 px-5 pt-5 pb-3">
         <div className="min-w-0">
           <h2 className="text-base font-bold text-navy">
@@ -48,11 +48,11 @@ export function CourseItem(props: CourseItemProps) {
         <div className="flex flex-wrap items-center gap-2">
           {course.isRetake && <Badge>Passed before</Badge>}
           {isRegistered && <Badge tone="positive">Registered</Badge>}
-          <Badge tone="navy">{course.credits} credits</Badge>
+          <Badge tone="info">{course.credits} credits</Badge>
         </div>
       </div>
 
-      <ul className="divide-y divide-line border-t border-line">
+      <ul className="divide-y divide-navy/8 border-t border-navy/8">
         {course.sections.map((section) => {
           const { id, block } = section;
           return (
@@ -62,7 +62,7 @@ export function CourseItem(props: CourseItemProps) {
               onMouseLeave={() => onPreview(null)}
               onFocus={() => onPreview(section)}
               onBlur={() => onPreview(null)}
-              className="flex flex-col gap-3 px-5 py-4 transition last:rounded-b-card hover:bg-canvas sm:flex-row sm:items-center"
+              className="flex flex-col gap-3 px-5 py-4 transition last:rounded-b-card hover:bg-sky/50 sm:flex-row sm:items-center"
             >
               <div className="min-w-0 flex-1">
                 <p className="font-bold text-navy">
@@ -89,8 +89,8 @@ export function CourseItem(props: CourseItemProps) {
                 {block && block.code !== 'WINDOW_CLOSED' && (
                   <p
                     className={cx(
-                      'mt-2 flex items-start gap-1.5 text-sm font-semibold',
-                      block.code === 'ALREADY_REGISTERED' ? 'text-slate' : 'text-crimson-dark',
+                      'mt-2.5 flex w-fit items-start gap-2 rounded-control px-3 py-2 text-sm font-semibold',
+                      block.code === 'ALREADY_REGISTERED' ? 'bg-royal/8 text-royal-dark' : 'bg-crimson/8 text-crimson-dark',
                     )}
                   >
                     {block.code === 'ALREADY_REGISTERED' ? (
@@ -105,7 +105,7 @@ export function CourseItem(props: CourseItemProps) {
               {canChange && (
                 <div className="shrink-0 sm:w-32 sm:text-right">
                   {section.isRegistered ? (
-                    <Button variant="secondary" isLoading={busyId === id} disabled={busyId !== null} onClick={() => onDrop(section)}>
+                    <Button variant="danger" isLoading={busyId === id} disabled={busyId !== null} onClick={() => onDrop(section)}>
                       Drop
                       <span className="sr-only">
                         {course.label} {section.label}
@@ -113,7 +113,7 @@ export function CourseItem(props: CourseItemProps) {
                     </Button>
                   ) : (
                     !block && (
-                      <Button isLoading={busyId === id} disabled={busyId !== null} onClick={() => onAdd(section)}>
+                      <Button variant="soft" isLoading={busyId === id} disabled={busyId !== null} onClick={() => onAdd(section)}>
                         Add
                         <span className="sr-only">
                           {course.label} {section.label}

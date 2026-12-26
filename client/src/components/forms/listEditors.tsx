@@ -31,7 +31,7 @@ function RemoveButton({ label, onClick, disabled }: { label: string; onClick: ()
       aria-label={label}
       disabled={disabled}
       onClick={onClick}
-      className="grid size-11 shrink-0 place-items-center rounded-control text-slate transition hover:bg-canvas hover:text-crimson disabled:opacity-40"
+      className="grid size-11 shrink-0 place-items-center rounded-control text-slate transition hover:bg-crimson/10 hover:text-crimson-dark disabled:opacity-40"
     >
       <Trash2 size={18} aria-hidden />
     </button>
@@ -51,7 +51,7 @@ export function DaysEditor({ value, onChange }: EditorProps<number>) {
             onClick={() => onChange(isOn ? value.filter((item) => item !== index) : [...value, index])}
             className={cx(
               'h-10 rounded-[10px] border px-3 text-sm font-bold transition',
-              isOn ? 'border-navy bg-navy text-white' : 'border-field text-navy hover:border-navy',
+              isOn ? 'border-navy bg-navy text-white' : 'border-soft bg-fill text-navy hover:border-royal hover:bg-white',
             )}
           >
             {day.slice(0, 3)}
@@ -188,7 +188,7 @@ export function MultiSelect({ value, onChange, options, label }: EditorProps<str
   const text = search.trim().toLowerCase();
   const matches = options.filter((option) => option.label.toLowerCase().includes(text));
   return (
-    <div className="rounded-control border border-field">
+    <div className="rounded-control border border-soft bg-white">
       <Input
         type="search"
         aria-label={`Search ${label}`}
@@ -200,7 +200,7 @@ export function MultiSelect({ value, onChange, options, label }: EditorProps<str
       <ul className="max-h-40 overflow-y-auto p-1.5">
         {matches.map((option) => (
           <li key={option.id}>
-            <label className="flex cursor-pointer items-center gap-3 rounded-lg px-2 py-1.5 text-sm hover:bg-canvas">
+            <label className="flex cursor-pointer items-center gap-3 rounded-lg px-2 py-1.5 text-sm hover:bg-sky/60">
               <input
                 type="checkbox"
                 className="size-4 accent-royal"

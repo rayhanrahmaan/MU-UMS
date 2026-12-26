@@ -38,7 +38,7 @@ export function SelectionBar(props: SelectionBarProps) {
   return (
     <section
       aria-label="Selected class"
-      className="sticky bottom-4 z-30 mt-5 flex flex-col gap-4 rounded-card border border-line bg-white p-4 shadow-raised lg:flex-row lg:items-center"
+      className="sticky bottom-20 z-10 mt-5 flex flex-col gap-4 rounded-card bg-white p-4 shadow-raised lg:bottom-4 lg:flex-row lg:items-center"
     >
       <div className="min-w-0 lg:mr-auto" aria-live="polite">
         <p className="font-bold text-navy">

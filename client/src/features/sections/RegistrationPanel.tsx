@@ -1,26 +1,20 @@
 import { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { CalendarClock, DoorClosed, DoorOpen } from 'lucide-react';
-import { windowState, type SemesterDto, type WindowState } from '@ums/shared';
+import type { SemesterDto } from '@ums/shared';
 import { EntityForm } from '@/components/forms/EntityForm';
 import type { FieldDef } from '@/components/forms/fields';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
-import { SectionHeading } from '@/components/ui/Heading';
+import { CardTitle } from '@/components/ui/Heading';
 import { Modal } from '@/components/ui/Modal';
 import { useToast } from '@/components/ui/Toast';
 import { api, messageOf } from '@/lib/api';
 import { formatMoment, toLocalInput } from '@/lib/format';
+import { windowLabels, windowOf } from '@/lib/registrationWindow';
 
 const TWO_WEEKS_MS = 14 * 86_400_000;
-
-const states: Record<WindowState, { label: string; tone: 'positive' | 'caution' | 'neutral' }> = {
-  open: { label: 'Open', tone: 'positive' },
-  upcoming: { label: 'Not started', tone: 'caution' },
-  closed: { label: 'Closed', tone: 'neutral' },
-  unset: { label: 'No dates', tone: 'neutral' },
-};
 
 const fields: FieldDef[] = [
   { name: 'registrationOpensAt', label: 'Opens', kind: 'datetime', isWide: true },
@@ -39,7 +33,7 @@ export function RegistrationPanel({ semester }: { semester: SemesterDto }) {
   const client = useQueryClient();
   const showToast = useToast();
   const { registrationOpensAt: opensAt, registrationClosesAt: closesAt, maxCredits } = semester;
-  const state = windowState(opensAt ? new Date(opensAt) : null, closesAt ? new Date(closesAt) : null);
+  const state = windowOf(semester);
 
   const send = async (body: object) => {
     await api(`/academics/semesters/${semester.id}/registration`, { method: 'PATCH', body });
@@ -78,9 +72,9 @@ export function RegistrationPanel({ semester }: { semester: SemesterDto }) {
     <Card className="mb-6">
       <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
         <div>
-          <div className="flex items-start gap-3">
-            <SectionHeading>Registration, {semester.name}</SectionHeading>
-            <Badge tone={states[state].tone}>{states[state].label}</Badge>
+          <div className="flex flex-wrap items-center gap-3">
+            <CardTitle>Registration, {semester.name}</CardTitle>
+            <Badge tone={windowLabels[state].tone}>{windowLabels[state].label}</Badge>
           </div>
           <p className="mt-3 tabular-nums">
             {opensAt && closesAt ? `${formatMoment(opensAt)} to ${formatMoment(closesAt)}` : 'Set the dates to let students register'}

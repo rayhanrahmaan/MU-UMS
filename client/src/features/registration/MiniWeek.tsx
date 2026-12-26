@@ -25,12 +25,12 @@ export function MiniWeek({ week, blocks, summary }: { week: WeekShape; blocks: M
     nextRow += hasBreakAfter(periods, index) ? 2 : 1;
     return row;
   });
-  const sizes = periods.flatMap((_, index) => ['34px', ...(hasBreakAfter(periods, index) ? ['8px'] : [])]);
+  const sizes = periods.flatMap((_, index) => ['var(--slot)', ...(hasBreakAfter(periods, index) ? ['4px'] : [])]);
 
   return (
     <div role="img" aria-label={summary}>
       <div
-        className="grid gap-1 text-[11px] leading-none"
+        className="grid gap-1 text-[11px] leading-none [--slot:18px] lg:[--slot:34px]"
         style={{
           gridTemplateColumns: `34px repeat(${workingDays.length}, minmax(0, 1fr))`,
           gridTemplateRows: `18px ${sizes.join(' ')}`,

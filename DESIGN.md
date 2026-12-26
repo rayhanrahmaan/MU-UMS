@@ -11,10 +11,10 @@ All tokens live in `client/src/index.css`.
 | --- | --- | --- |
 | `navy` | #141B4D | Headings, sidebar, top bar, footer |
 | `navy-deep` | #0E1338 | Hover and borders on navy |
-| `crimson` | #E31E24 | Heading underline, selected tab, contact icons, danger |
+| `crimson` | #E31E24 | Slanted marks, selected tab, icon of the selected menu item, contact icons, danger |
 | `slate` | #525252 | Body text |
-| `royal` | #2563EB | Buttons, links, focus ring, stat icons |
-| `canvas` | #F4F6FA | Work area behind cards |
+| `royal` | #2563EB | Links, small actions, focus ring, icons, bars |
+| `canvas` | #EFF2F9 | Page background of the signed-in area. The login page uses #F4F6FA |
 | `line` | #DFE3EC | Card borders and dividers |
 | `field` | #6B7387 | Placeholder text and icons in compact inputs |
 | `fill` | #F4F6FB | Inside of form fields |
@@ -41,43 +41,85 @@ Montserrat variable, self-hosted. Body text is 15px with a line height of 1.55.
 | Body | 15px | 500 |
 | Label and meta | 13px | 600 |
 
-- Page and section headings are navy with a crimson underline, 44px wide and 4px thick.
+- Page titles have a slanted crimson line below them, with a short grey one. Card titles are 17px with a slanted
+  crimson mark on the left (`CardTitle`). Headings on the login page have a straight crimson underline.
 - IDs, CGPA, marks and times use tabular numbers (`tabular-nums`).
 - Sentence case for buttons and labels. No text in all capitals except codes.
 
 ## Space and shape
 
-- Spacing follows a 4px grid. Cards use 20px padding on mobile and 24px on desktop.
+- Spacing follows a 4px grid. Cards use 20px padding on mobile and 24px on desktop, with 24px between cards.
 - Page gutter: 16px on mobile, 32px on desktop. Content is at most 1200px wide.
   Only the routine editor is wider: 1576px, set with `data-wide`.
-- Cards: white, 20px radius, 1px `line` border, soft shadow. Do not nest cards.
-- Form fields and the main button: 12px radius, 58px high. Other buttons and compact inputs: 44px high. Badges are 8px radius.
-- Selected tab in the app: solid crimson block, white text, 10px radius. The login card has its own tabs.
+- Cards in the signed-in area: white, 18px radius, soft navy shadow (`shadow-soft`), no border.
+  On the login page: 20px radius and a thin border.
+- Inside a card use rows, dividers, progress bars, charts and status labels. Never a second box with its own
+  border or shadow.
+- Only a card that can be clicked lifts on hover.
+- Form fields and the large main button: 12px radius, 58px high. Other buttons and compact inputs: 44px high.
+  Buttons in a table row: 36px. Status labels are pills.
 
 ## Slanted shape
 
-- The angle is 18 degrees from vertical, made with `skewX(-18deg)`. Use the `Bands` components.
-- It appears only on the login page, the sidebar, the student banner and printed documents.
-  On the login page that includes the login card header, the Active Students card and the footer link mark.
-  The main button also has a slanted crimson part, in every form.
-- Text sits on one band only. It never crosses into a second colour.
-- The bands are solid colour. There is no campus photo.
+- The angle is 18 degrees from vertical, made with `skewX(-18deg)`.
+- Login page: the hero bands, the login card header, the Active Students card and the footer link mark.
+- Signed-in area: the stripes of the dashboard banner, the mark before a card title, the line below a page title,
+  the end of a main button and the mark in the bottom bar. Printed documents use it too.
+- Text never goes over a stripe. `Banner` keeps 112px free on the right on phones and 240px on desktop.
+
+## Scope
+
+- `.app-shell` wraps the signed-in area and the password page. It changes the tokens there.
+- The Tailwind variant `app:` styles a shared component only inside `.app-shell`. Use it when the login page
+  needs the old look of the same component.
+
+## Menu
+
+- Navy sidebar, 256px wide: white logo, small labelled groups, profile card with name, ID and sign out.
+- The selected item is a tab in the page colour. Two curved corners join it to the work area. Its text is navy and
+  bold, its icon crimson. It slides to the new item in 250ms.
+- Hover: white text and a 4px move to the right.
+- The round button on the edge switches to a 78px icon menu with tooltips. The device remembers the choice.
+- A crimson badge shows only a real count of waiting work. A hidden text explains the number.
+- Below 1024px the menu slides in, closes with Escape, and a bottom bar holds the first four pages of the role.
+- `components/layout/navigation.ts` lists only pages that work. Add a page when its step is built.
 
 ## Layout
 
 - Use the named breakpoints (`sm`, `md`, `lg`, `xl`). A breakpoint in px can lose to them, because
   they are in rem and Tailwind does not sort the two units together.
-- Each role has its own dashboard layout. Start from the question the role asks first:
-  student "where do I go next", teacher "start my class", admin "what needs me".
-- One main element per screen. Avoid rows of identical boxes. Use lists, a wide and a narrow
-  column, or one panel with dividers.
-- Tables become stacked rows below 768px. Actions stay reachable with a thumb.
+- White top bar, 64px high. The project notice stays above it on wide screens.
+- Something sticky inside a page uses `top-28` on wide screens. At the bottom it must clear the bottom bar on phones.
+- Tables: header row in the page colour, 16px above and below each row, light blue row hover, actions on the right.
+  Below 768px each row is a card with its actions at the bottom.
 - The project notice shows on every page.
+
+## Dashboards
+
+- Each starts with one navy `Banner` and has its own layout:
+  - Student, "where do I go next": the day as a timeline on the left, next class with countdown and courses on the right.
+  - Teacher, "which class is next": a large next class above the list of sections, and the teaching load on the right.
+  - Admin, "what needs me": semester progress in the banner, then alerts and seats on the left, routine and setup
+    on the right.
+  - Staff: one card with the semester.
+- Show real records only. Leave a section out until its step is built.
+
+## Status colours
+
+| Colour | Meaning |
+| --- | --- |
+| Green | Done, open, live |
+| Amber | Waiting, needs a look |
+| Red | Problem, blocked, full |
+| Blue | Information |
+
+Always add text. Use `Badge` for labels and `ProgressBar` for bars, with the numbers next to the bar.
 
 ## Routine and registration
 
-- The week grid has one column per working day and one row per period. The break is a thin row of its own.
-- A class card has a coloured left edge: royal for theory, navy for lab. The word "lab" is always written too.
+- The week grid is white with thin lines and a navy day header. A crimson line marks today.
+  It has one column per working day and one row per period. The break is a thin row of its own.
+- A class card is light blue with a coloured left edge: royal for theory, navy for lab. The word "lab" is always written too.
 - While a class looks for a place, free slots are green with a check mark and the room. Blocked slots are red
   with a reason of two or three words. The full reason shows as a message after a click or drop.
 - Every drag has a second way: select the class, then choose a slot. This works with touch and keyboard.
@@ -86,7 +128,8 @@ Montserrat variable, self-hosted. Body text is 15px with a line height of 1.55.
 - `SegmentedControl` is the app tab style for a choice inside a page.
 - Registration: in the small week, registered classes are navy, the preview is dashed royal and a clash is crimson.
   The credit meter shows the credits of the previewed course in a lighter colour.
-- A blocked section has no button. It shows the reason instead.
+- A course with a registered section is light blue. A blocked section has no button and shows the reason in red.
+- The week stays in view while the list scrolls. On phones it is a smaller version above the list.
 
 ## Charts
 
@@ -99,6 +142,7 @@ Montserrat variable, self-hosted. Body text is 15px with a line height of 1.55.
 
 - Motion only answers a user action: hover, press, open, save. 150 to 250ms, 200ms by default, ease-out.
 - One exception: the numbers in University at a Glance count up once, in 1.2 seconds, when they first appear.
+- The menu tab slides in 250ms. The sidebar width changes in 200ms.
 - No other motion on page load, no carousels, no confetti.
 - `prefers-reduced-motion` removes lifts, slides, ripples and the count-up. Colour changes stay.
 - Touch screens have no hover effects. They only show the press effect.
@@ -107,20 +151,21 @@ Montserrat variable, self-hosted. Body text is 15px with a line height of 1.55.
 
 All of these come from `components/ui` and `index.css`. Do not restyle them on one page.
 
-| Element | Hover | Press or state |
+| Element | Look | Hover |
 | --- | --- | --- |
-| Primary button | Darker blue, lifts 2px, soft blue shadow, arrow slides 4px right | 97% size and a ripple |
-| Danger button | The same in crimson | The same |
-| Secondary button | Navy fills in from the left, text turns white | 97% size and a ripple |
-| Quiet button | Light blue tint | 97% size and a ripple |
-| Tabs | Light crimson tint, the icon moves up 2px | The crimson block slides to the selected tab |
-| Header links | A 2px crimson underline grows from the left | The same line on keyboard focus |
-| Main button | Crimson sweeps across, lifts 2px, arrow moves right | 97% size and a ripple |
+| Main: `Button` `main` or `MainButton` | Navy, slanted crimson end with an arrow | Crimson sweeps across, lifts 2px, arrow moves right |
+| `secondary` | White, thin border | Navy fills in from the left, text turns white |
+| `soft`, a small action | Light blue, dark blue text | Blue, white text |
+| `danger` | Light red, dark red text | Crimson, white text |
+| `quiet`, login page only | Blue text | Light blue tint |
+| Tabs | The selected tab is a solid crimson block that slides | Light blue |
+| Header links on the login page | Plain text | A 2px crimson underline grows from the left |
 
-- Use an arrow (`hasArrow`) only when a button moves the user forward.
-- `MainButton` completes a form: navy, text on the left, a slanted crimson part with an arrow on the right.
-  Use one per form. It shows a centred spinner while it works and a check mark on success.
-- `Button` primary (blue) is for actions outside a form, such as "Add cohort".
+- Every button shrinks to 97% with a ripple when pressed, shows a spinner while it loads, is 60% visible when
+  disabled and has a 3px outline on keyboard focus.
+- One main button per section. An empty state that repeats the action uses `secondary`. Repeated actions in rows
+  use `soft`, or `danger` when they take something away.
+- `MainButton` is the 58px version that completes a form. It shows a check mark on success.
 
 ### Form fields
 

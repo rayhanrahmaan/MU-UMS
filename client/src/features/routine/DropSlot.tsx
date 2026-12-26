@@ -16,7 +16,7 @@ interface DropSlotProps {
 export function DropSlot({ id, time, check, roomName, onChoose }: DropSlotProps) {
   const { setNodeRef, isOver } = useDroppable({ id });
   if (!check) {
-    return <div ref={setNodeRef} className="h-full rounded-control border border-line/70 bg-canvas/50" />;
+    return <div ref={setNodeRef} className="h-full" />;
   }
   const { problem } = check;
   return (

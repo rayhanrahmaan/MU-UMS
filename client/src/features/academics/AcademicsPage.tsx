@@ -86,8 +86,8 @@ function ResourceSection({ view }: { view: ResourceView<AcademicRecord> }) {
     setPage(1);
   }, []);
 
-  const addButton = (
-    <Button onClick={() => setEditing('new')}>
+  const addButton = (variant: 'main' | 'secondary') => (
+    <Button variant={variant} onClick={() => setEditing('new')}>
       <Plus size={18} aria-hidden /> Add {view.singular}
     </Button>
   );
@@ -98,7 +98,7 @@ function ResourceSection({ view }: { view: ResourceView<AcademicRecord> }) {
     if (query.data.items.length === 0) {
       if (search) return <EmptyState title={`Nothing matches "${search}"`} />;
       if (isArchived) return <EmptyState title="Nothing is archived" />;
-      return <EmptyState title={`No ${view.title.toLowerCase()} yet`} action={addButton} />;
+      return <EmptyState title={`No ${view.title.toLowerCase()} yet`} action={addButton('secondary')} />;
     }
     return (
       <>
@@ -160,7 +160,7 @@ function ResourceSection({ view }: { view: ResourceView<AcademicRecord> }) {
           <option value="false">In use</option>
           <option value="true">Archived</option>
         </Select>
-        <div className="sm:ml-auto">{addButton}</div>
+        <div className="sm:ml-auto">{addButton('main')}</div>
       </div>
       {renderRows()}
 

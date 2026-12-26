@@ -25,7 +25,9 @@
 - CSV import checks the whole file first and creates all accounts or none. The limit is 300 rows.
 - `User` has no name field, so admin and staff accounts show their login ID.
 - Semester names come from the term and the year.
-- `MainButton` (navy and crimson) completes forms. `Button` primary (blue) is for actions outside forms.
+- `Button` has the variants `main`, `secondary`, `soft` and `danger`. `quiet` is only for the login page.
+- The signed-in area has its own look inside `.app-shell`. The rules in `DESIGN.md` apply to all later steps.
+- Dashboards show real records only. Attendance, results and documents join them when their steps are built.
 - The app and the seed always open the database `ums`, whatever the connection string says.
 - Clash rules live in `shared/src/routine.ts`. The grid shows them and the server enforces them.
 - Only drafts change. To change the live routine, copy it to a new draft and publish that.

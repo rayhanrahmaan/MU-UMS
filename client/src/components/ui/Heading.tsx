@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 
 const Underline = () => <span aria-hidden className="mt-2 block h-1 w-11 bg-crimson" />;
 
+/** The heading of the login page sections. Cards in the signed-in area use `CardTitle`. */
 export function SectionHeading({ id, children, className }: { id?: string; children: ReactNode; className?: string }) {
   return (
     <div className={className}>
