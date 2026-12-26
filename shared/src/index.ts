@@ -1,6 +1,7 @@
 export * from './university';
 export * from './constants';
 export * from './grading';
+export * from './planner';
 export * from './studentId';
 export * from './periods';
 export * from './routine';
