@@ -5,6 +5,7 @@ import {
   Calculator,
   CalendarClock,
   CalendarDays,
+  ChartColumn,
   ChartLine,
   ClipboardPen,
   FileText,
@@ -47,7 +48,10 @@ const news: NavGroup = {
 /** Only pages that work. Add a page here when its step is built. */
 export const navigation: Record<Role, NavGroup[]> = {
   admin: [
-    { title: 'Overview', items: [dashboard] },
+    {
+      title: 'Overview',
+      items: [dashboard, { to: '/app/analytics', label: 'Analytics', shortLabel: 'Analytics', icon: ChartColumn }],
+    },
     {
       title: 'Planning',
       items: [

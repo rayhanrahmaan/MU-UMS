@@ -16,6 +16,8 @@ export interface Section {
   resultStatus: ResultStatus;
   /** Grows with every change of marks or status and every issued transcript, so parallel changes conflict. */
   marksRevision: number;
+  /** Grows when an exam at the same time is set, so a registration at that moment conflicts with it. */
+  examRevision: number;
   isArchived: boolean;
 }
 
@@ -39,6 +41,7 @@ const sectionSchema = new Schema<Section>(
     },
     resultStatus: { type: String, enum: RESULT_STATUSES, default: 'draft' },
     marksRevision: { type: Number, default: 0 },
+    examRevision: { type: Number, default: 0 },
     isArchived: { type: Boolean, default: false },
   },
   { timestamps: true },

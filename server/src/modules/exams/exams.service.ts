@@ -8,6 +8,7 @@ import { findActiveSections, sectionNameRefs, toSectionName, type NamedSection }
 import { SectionModel } from '../sections/section.model';
 import { ExamModel, type Exam } from './exam.model';
 import type { ExamInput } from './exams.schema';
+import { countSharedStudents, countStudentClashes } from './studentClashes';
 
 const datesOf = ({ startDate, endDate }: Semester) => examDates(startDate.toISOString(), endDate.toISOString());
 
@@ -26,6 +27,7 @@ export async function getSchedule(user: CurrentUser): Promise<ExamScheduleDto> {
     RoomModel.find({ isArchived: false }).sort({ name: 1 }).lean(),
   ]);
   const exams = await findExams(sections.map((section) => section._id));
+  const clashCounts = await countStudentClashes([...exams.values()]);
   return {
     semester: semester && { name: semester.name, ...datesOf(semester) },
     rooms: rooms.map((room) => ({ id: room._id.toString(), label: room.name, capacity: room.capacity })),
@@ -34,6 +36,7 @@ export async function getSchedule(user: CurrentUser): Promise<ExamScheduleDto> {
       return {
         section: toSectionName(section),
         capacity: section.capacity,
+        clashCount: clashCounts.get(section._id.toString()) ?? 0,
         exam: exam
           ? {
               date: exam.date,
@@ -49,19 +52,38 @@ export async function getSchedule(user: CurrentUser): Promise<ExamScheduleDto> {
 
 const clash = (path: string, message: string) => new AppError(409, 'EXAM_CLASH', message, [{ path, message }]);
 
-/** Refuses a time at which the room or the cohort has another exam, and names that exam. */
-async function checkClashes(section: NamedSection, time: ExamTime, room: { _id: Types.ObjectId; name: string }, session: ClientSession) {
+const whenOf = (exam: ExamTime & { section: NamedSection }) =>
+  `${toSectionName(exam.section).name} from ${exam.start} to ${exam.end}`;
+
+/** Refuses a time at which the room, the cohort or a registered student has another exam, and names that exam. */
+async function checkClashes(
+  section: NamedSection,
+  time: ExamTime,
+  room: { _id: Types.ObjectId; name: string },
+  session: ClientSession,
+) {
   const others = await ExamModel.find({ semester: section.semester, date: time.date, section: { $ne: section._id } })
     .populate({ path: 'section', populate: sectionNameRefs })
     .session(session)
     .lean<(Omit<Exam, 'section'> & { section: NamedSection })[]>();
-  for (const other of others) {
-    if (other.section.isArchived || !examsOverlap(time, other)) continue;
-    const when = `${toSectionName(other.section).name} from ${other.start} to ${other.end}`;
-    if (other.room.equals(room._id)) throw clash('room', `${room.name} is taken by ${when}`);
-    if (section.cohort && other.section.cohort?._id.equals(section.cohort._id)) {
-      throw clash('start', `${section.cohort.label} already has the exam of ${when}`);
-    }
+  const parallel = others.filter((other) => !other.section.isArchived && examsOverlap(time, other));
+  const roomClash = parallel.find((other) => other.room.equals(room._id));
+  if (roomClash) throw clash('room', `${room.name} is taken by ${whenOf(roomClash)}`);
+
+  // A registration also writes to its section. If one runs at this moment, MongoDB starts one of the two again.
+  const ids = parallel.map((other) => other.section._id);
+  await SectionModel.updateMany({ _id: { $in: [section._id, ...ids] } }, { $inc: { examRevision: 1 } }, { session });
+
+  const affected = await countSharedStudents(section._id, ids, session);
+  const students = affected === 1 ? '1 registered student' : `${affected} registered students`;
+  const cohortClash = section.cohort && parallel.find((other) => other.section.cohort?._id.equals(section.cohort!._id));
+  if (cohortClash) {
+    const effect = affected > 0 ? `. ${students} would have two exams at once` : '';
+    throw clash('start', `${section.cohort!.label} already has the exam of ${whenOf(cohortClash)}${effect}`);
+  }
+  if (affected > 0) {
+    const names = parallel.map(whenOf).join(', ');
+    throw clash('start', `${students} would have two exams at once. At this time there is also ${names}`);
   }
 }
 

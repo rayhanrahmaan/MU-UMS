@@ -26,6 +26,8 @@ export const examDates = (startDate: string, endDate: string) => ({
 export interface ExamSectionDto {
   section: SectionName;
   capacity: number;
+  /** Registered students who have another exam at the same time. */
+  clashCount: number;
   exam: (ExamTime & { room: { id: string; label: string } }) | null;
 }
 

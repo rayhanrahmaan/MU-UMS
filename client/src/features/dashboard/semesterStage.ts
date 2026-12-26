@@ -8,8 +8,8 @@ export const STAGES = ['Setup', 'Routine', 'Registration', 'Classes', 'Exams', '
 export type Stage = (typeof STAGES)[number];
 
 /**
- * Reads the stage of the semester from its records. There are no exam dates in the system,
- * so the exam stage starts after the last day and ends with the first submitted results.
+ * Reads the stage of the semester from its records. The exam stage starts after the last day
+ * of the semester and ends with the first submitted results.
  */
 export function findStage(
   semester: SemesterDto,

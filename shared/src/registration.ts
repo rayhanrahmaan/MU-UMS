@@ -24,6 +24,7 @@ export type BlockCode =
   | 'PREREQUISITE_MISSING'
   | 'SECTION_FULL'
   | 'TIME_CLASH'
+  | 'EXAM_CLASH'
   | 'CREDIT_LIMIT';
 
 /** The reason why a student cannot take a section, in words the student understands. */

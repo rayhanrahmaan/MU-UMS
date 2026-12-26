@@ -36,7 +36,7 @@ interface CountedSession {
   counts: AttendanceCounts;
 }
 
-function addCounts(items: AttendanceCounts[]): AttendanceCounts {
+export function addCounts(items: AttendanceCounts[]): AttendanceCounts {
   const sum = emptyCounts();
   for (const item of items) {
     sum.present += item.present;
@@ -48,7 +48,7 @@ function addCounts(items: AttendanceCounts[]): AttendanceCounts {
 }
 
 /** Closed classes only. An open class would look like many absent students. */
-async function loadSessions(sections: Types.ObjectId[]): Promise<CountedSession[]> {
+export async function loadSessions(sections: Types.ObjectId[]): Promise<CountedSession[]> {
   const sessions = await AttendanceSessionModel.find(
     { section: { $in: sections }, status: 'closed' },
     'section date',
@@ -59,7 +59,7 @@ async function loadSessions(sections: Types.ObjectId[]): Promise<CountedSession[
   return sessions.map(({ _id, section, date }) => ({ _id, section, date, counts: counts.get(_id.toString())! }));
 }
 
-function toWeeks(sessions: CountedSession[]): AttendanceWeek[] {
+export function toWeeks(sessions: CountedSession[], limit = CHART_WEEKS): AttendanceWeek[] {
   const byWeek = new Map<string, AttendanceCounts[]>();
   for (const { date, counts } of sessions) {
     const start = weekStart(date);
@@ -71,7 +71,7 @@ function toWeeks(sessions: CountedSession[]): AttendanceWeek[] {
       const percent = attendancePercent(addCounts(items));
       return percent === null ? [] : [{ start, percent }];
     })
-    .slice(-CHART_WEEKS);
+    .slice(-limit);
 }
 
 function toSectionAttendance(section: NamedSection, sessions: CountedSession[]): SectionAttendance {

@@ -1,7 +1,9 @@
 import type { Types } from 'mongoose';
 import {
   describeTime,
+  examsOverlap,
   slotKeysFor,
+  type ExamTime,
   type RegistrationBlock,
   type WeeklyClass,
   type WeekShape,
@@ -31,6 +33,8 @@ export interface RuleContext {
   sectionById: Map<string, OfferedSection>;
   /** Weekly classes by section ID. Empty while no routine is live. */
   classesBySection: Map<string, WeeklyClass[]>;
+  /** Exam times by section ID, for the sections that have an exam. */
+  examsBySection: Map<string, ExamTime>;
   /** Section IDs that the student has in this semester. */
   registered: string[];
   /** Course IDs that the student passed, from published results only. */
@@ -69,6 +73,21 @@ function findClash(section: OfferedSection, context: RuleContext): string | null
   return null;
 }
 
+const examDay = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+
+function findExamClash(section: OfferedSection, { examsBySection, registered, sectionById }: RuleContext): string | null {
+  const exam = examsBySection.get(section._id.toString());
+  if (!exam) return null;
+  for (const otherId of registered) {
+    const other = examsBySection.get(otherId);
+    if (!other || !examsOverlap(exam, other)) continue;
+    const owner = sectionById.get(otherId);
+    const name = owner ? `${owner.course.code} ${owner.label}` : 'another course';
+    return `Exam at the same time as ${name}, on ${examDay.format(new Date(other.date))} from ${other.start} to ${other.end}`;
+  }
+  return null;
+}
+
 /**
  * The first reason that stops a registration, or null when the section is available.
  * The page and the registration itself both use this function, so they always agree.
@@ -100,6 +119,8 @@ export function findBlock(section: OfferedSection, context: RuleContext): Regist
   }
   const clash = findClash(section, context);
   if (clash) return { code: 'TIME_CLASH', message: clash };
+  const examClash = findExamClash(section, context);
+  if (examClash) return { code: 'EXAM_CLASH', message: examClash };
 
   const total = usedCredits(context) + course.credits;
   if (total > context.maxCredits) {

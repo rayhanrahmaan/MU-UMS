@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { academicsRouter } from './modules/academics/academics.routes';
 import { admitCardsRouter } from './modules/admitCards/admitCards.routes';
+import { analyticsRouter } from './modules/analytics/analytics.routes';
 import { attendanceRouter } from './modules/attendance/attendance.routes';
 import { authRouter } from './modules/auth/auth.routes';
 import { duesRouter } from './modules/dues/dues.routes';
@@ -36,6 +37,7 @@ apiRouter.use('/verify', verifyRouter);
 apiRouter.use('/exams', examsRouter);
 apiRouter.use('/dues', duesRouter);
 apiRouter.use('/admit-cards', admitCardsRouter);
+apiRouter.use('/analytics', analyticsRouter);
 apiRouter.use('/notices', noticesRouter);
 apiRouter.use('/events', eventsRouter);
 apiRouter.use('/news', newsRouter);

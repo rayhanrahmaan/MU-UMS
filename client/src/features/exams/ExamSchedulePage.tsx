@@ -23,9 +23,18 @@ const columns: Column<ExamSectionDto>[] = [
   { header: 'Cohort', cell: ({ section }) => section.cohort ?? 'All cohorts' },
   {
     header: 'Date',
-    cell: ({ exam }) =>
+    cell: ({ exam, clashCount }) =>
       exam ? (
-        <span className="tabular-nums">{formatWeekday(exam.date)}</span>
+        <span className="tabular-nums">
+          {formatWeekday(exam.date)}
+          {clashCount > 0 && (
+            <span className="mt-1.5 block">
+              <Badge tone="problem">
+                {clashCount === 1 ? '1 student has two exams' : `${clashCount} students have two exams`}
+              </Badge>
+            </span>
+          )}
+        </span>
       ) : (
         <Badge tone="caution">Not set yet</Badge>
       ),
@@ -158,7 +167,7 @@ export function ExamSchedulePage() {
     <>
       <PageHeader
         title="Exam schedule"
-        description="Date, time and room of each exam. A cohort or a room cannot have two exams at the same time."
+        description="Date, time and room of each exam. A room, a cohort or a student cannot have two exams at the same time."
       />
       <Card>{renderContent()}</Card>
       {editing && query.data?.semester && (

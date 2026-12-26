@@ -2,6 +2,7 @@ import type { ClientSession, Types } from 'mongoose';
 import { windowState, type RegistrationCourse, type RegistrationDto, type WeeklyClass } from '@ums/shared';
 import { notFound } from '../../utils/errors';
 import { SemesterModel, type Semester } from '../academics/academics.models';
+import { ExamModel } from '../exams/exam.model';
 import { findLiveClasses } from '../routine/personal.service';
 import { SectionModel } from '../sections/section.model';
 import { StudentModel } from '../users/student.model';
@@ -56,6 +57,8 @@ export async function loadRuleContext(
         section: { _id: Types.ObjectId; resultStatus: string };
       }[]
     >();
+  // Read inside the transaction, so an exam that was set a moment ago counts.
+  const exams = await ExamModel.find({ semester: semester._id }).session(session).lean();
   return {
     window: windowState(semester.registrationOpensAt, semester.registrationClosesAt),
     week: {
@@ -65,6 +68,7 @@ export async function loadRuleContext(
     maxCredits: semester.maxCredits,
     sectionById,
     classesBySection,
+    examsBySection: new Map(exams.map((exam) => [exam.section.toString(), exam])),
     registered: enrollments
       .filter((item) => item.semester.equals(semester._id))
       .map((item) => item.section._id.toString()),

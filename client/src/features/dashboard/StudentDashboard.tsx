@@ -11,6 +11,7 @@ import { CourseBars } from '@/features/attendance/CourseBars';
 import { useOwnAttendance } from '@/features/attendance/queries';
 import { useCurrentUser } from '@/features/auth/AuthProvider';
 import { useAdmitCard } from '@/features/documents/queries';
+import { NoticesCard } from '@/features/notices/NewsCards';
 import { api } from '@/lib/api';
 import { windowText } from '@/lib/registrationWindow';
 import { DocumentsCard } from './DocumentsCard';
@@ -154,6 +155,7 @@ export function StudentDashboard() {
         <div className="space-y-[22px]">
           <DayCard />
           <CgpaCard />
+          <NoticesCard />
         </div>
         <div className="space-y-[22px]">
           <AttendanceCard />

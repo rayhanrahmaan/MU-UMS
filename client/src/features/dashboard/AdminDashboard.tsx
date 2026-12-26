@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
-import type { UseQueryResult } from '@tanstack/react-query';
+import { useQuery, type UseQueryResult } from '@tanstack/react-query';
 import {
+  CalendarClock,
   CalendarDays,
   CalendarRange,
   CircleCheck,
@@ -11,7 +12,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { Link } from 'react-router';
-import type { SectionDto, SemesterDto, SetupSummaryDto } from '@ums/shared';
+import type { ExamScheduleDto, SectionDto, SemesterDto, SetupSummaryDto } from '@ums/shared';
 import { Banner } from '@/components/layout/Banner';
 import { Badge } from '@/components/ui/Badge';
 import { MainLink, SoftLink } from '@/components/ui/ButtonLink';
@@ -22,10 +23,13 @@ import { Row, RowList } from '@/components/ui/Row';
 import { EmptyState, ErrorState, LoadingRows } from '@/components/ui/States';
 import { useAttendanceOverview } from '@/features/attendance/queries';
 import { WeekTrend } from '@/features/attendance/WeekTrend';
+import { EventsCard, NoticesCard } from '@/features/notices/NewsCards';
+import { api } from '@/lib/api';
 import { formatMoment } from '@/lib/format';
 import { windowOf } from '@/lib/registrationWindow';
 import { useActiveSemester } from '@/lib/semester';
 import { CardLink, CardNote } from './RoutineCards';
+import { SemesterMeter } from './SemesterMeter';
 import { findStage, STAGES, type Stage } from './semesterStage';
 import { useRoutineOverview, useSemesterSections, useSetupSummary, type RoutineOverview } from './useAdminOverview';
 
@@ -70,6 +74,7 @@ function findAlerts(
   setup: SetupSummaryDto | undefined,
   sections: SectionDto[] | undefined,
   routine: RoutineOverview | undefined,
+  exams: ExamScheduleDto | undefined,
 ): Alert[] {
   const alerts: Alert[] = [];
   if (!semester) {
@@ -119,6 +124,27 @@ function findAlerts(
       to: '/app/routine',
       action: 'Place',
       icon: TriangleAlert,
+    });
+  }
+  const clashing = exams?.sections.filter((item) => item.clashCount > 0) ?? [];
+  if (clashing.length > 0) {
+    alerts.push({
+      text: 'Students have two exams at the same time',
+      detail: clashing.map((item) => item.section.name).join(', '),
+      to: '/app/exams',
+      action: 'Fix',
+      icon: CalendarClock,
+      isProblem: true,
+    });
+  }
+  const examsToSet = exams?.sections.filter((item) => !item.exam).length ?? 0;
+  if (examsToSet > 0) {
+    alerts.push({
+      text: `${examsToSet} ${examsToSet === 1 ? 'section has' : 'sections have'} no exam date`,
+      detail: 'Admit cards show "Not set yet" for them.',
+      to: '/app/exams',
+      action: 'Set dates',
+      icon: CalendarClock,
     });
   }
   const full = sections?.filter((item) => item.enrolledCount >= item.capacity) ?? [];
@@ -318,12 +344,17 @@ export function AdminDashboard() {
   const sections = useSemesterSections(semester?.id);
   const routine = useRoutineOverview(semester?.id);
   const attendance = useAttendanceOverview();
+  const exams = useQuery({
+    queryKey: ['exams'],
+    queryFn: () => api<ExamScheduleDto>('/exams'),
+    enabled: semester !== null,
+  });
 
-  const queries = [active, setup, ...(semester ? [sections, routine] : [])];
+  const queries = [active, setup, ...(semester ? [sections, routine, exams] : [])];
   const isLoading = queries.some((query) => query.isPending);
   const failed = queries.filter((query) => query.isError);
   const isReady = !isLoading && failed.length === 0;
-  const alerts = isReady ? findAlerts(semester, setup.data, sections.data, routine.data) : [];
+  const alerts = isReady ? findAlerts(semester, setup.data, sections.data, routine.data, exams.data) : [];
   const stage =
     semester && setup.data && sections.data && routine.data
       ? findStage(semester, setup.data, sections.data, routine.data)
@@ -376,11 +407,16 @@ export function AdminDashboard() {
                 <RoutineStatus {...data} />
               ))}
             </div>
+            <div className="mt-6 border-t border-line pt-5">
+              <SemesterMeter semester={semester} />
+            </div>
           </Card>
         )}
         {semester && (
           <Card labelledBy="attendance-title">
-            <CardTitle id="attendance-title">Attendance by week</CardTitle>
+            <CardTitle id="attendance-title" action={<CardLink to="/app/analytics">See analytics</CardLink>}>
+              Attendance by week
+            </CardTitle>
             <div className="mt-4">
               {renderQuery(attendance, (data) => (
                 <WeekTrend weeks={data.weeks} />
@@ -404,6 +440,8 @@ export function AdminDashboard() {
             </div>
           </Card>
         )}
+        <NoticesCard />
+        <EventsCard />
         <Card labelledBy="setup-title" className="lg:col-span-2">
           <CardTitle
             id="setup-title"

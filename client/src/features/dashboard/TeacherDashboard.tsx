@@ -18,6 +18,7 @@ import { EmptyState, ErrorState, LoadingRows } from '@/components/ui/States';
 import { useAttendanceOverview } from '@/features/attendance/queries';
 import { WeekTrend } from '@/features/attendance/WeekTrend';
 import { useCurrentUser } from '@/features/auth/AuthProvider';
+import { NoticesCard } from '@/features/notices/NewsCards';
 import { useSectionResults } from '@/features/results/queries';
 import { usePersonalRoutine } from '@/features/routine/usePersonalRoutine';
 import { useOwnSections } from '@/features/sections/useOwnSections';
@@ -233,6 +234,7 @@ export function TeacherDashboard() {
             <div className="mt-4">{renderTrend()}</div>
           </Card>
           <DayCard showCohort />
+          <NoticesCard />
         </div>
         <div className="space-y-[22px]">
           <Card labelledBy="marks-title">

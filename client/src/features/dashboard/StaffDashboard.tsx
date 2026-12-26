@@ -9,6 +9,7 @@ import { CardTitle } from '@/components/ui/Heading';
 import { Row, RowList } from '@/components/ui/Row';
 import { EmptyState, ErrorState, LoadingRows } from '@/components/ui/States';
 import { useCurrentUser } from '@/features/auth/AuthProvider';
+import { NoticesCard } from '@/features/notices/NewsCards';
 import { transcriptLabels } from '@/features/transcripts/transcriptView';
 import { api } from '@/lib/api';
 import { formatDay, formatMoment } from '@/lib/format';
@@ -88,12 +89,15 @@ export function StaffDashboard() {
         </div>
       </Banner>
       <div className="grid items-start gap-[22px] lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
-        <Card labelledBy="transcripts-title">
-          <CardTitle id="transcripts-title">Newest transcripts</CardTitle>
-          <div className="mt-3">
-            <NewestTranscripts />
-          </div>
-        </Card>
+        <div className="space-y-[22px]">
+          <Card labelledBy="transcripts-title">
+            <CardTitle id="transcripts-title">Newest transcripts</CardTitle>
+            <div className="mt-3">
+              <NewestTranscripts />
+            </div>
+          </Card>
+          <NoticesCard />
+        </div>
         <Card labelledBy="semester-title">
           <CardTitle id="semester-title">{semester.data?.name ?? 'Semester'}</CardTitle>
           <div className="mt-5">{renderSemester()}</div>
