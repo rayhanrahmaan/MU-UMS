@@ -2,11 +2,11 @@ import { useCallback, useState } from 'react';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { KeyRound, Pencil, Plus, Upload } from 'lucide-react';
 import { Navigate, useParams } from 'react-router';
-import type { IssuedCredential, Page, UserDto } from '@ums/shared';
+import { ACTIVATION_CODE_DAYS, type AccountStatus, type IssuedCode, type Page, type UserDto } from '@ums/shared';
 import { EntityForm } from '@/components/forms/EntityForm';
 import type { FormValues } from '@/components/forms/fields';
 import { roleLabels } from '@/components/layout/navigation';
-import { Badge } from '@/components/ui/Badge';
+import { Badge, type Tone } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { DataTable, Pagination, type Column } from '@/components/ui/DataTable';
@@ -19,7 +19,7 @@ import { TabLinks } from '@/components/ui/TabLinks';
 import { useToast } from '@/components/ui/Toast';
 import { useCurrentUser } from '@/features/auth/AuthProvider';
 import { api, messageOf } from '@/lib/api';
-import { CredentialsModal } from './CredentialsModal';
+import { CodesModal } from './CodesModal';
 import { userGroups, type GroupKey, type UserGroup } from './groups';
 import { ImportModal } from './ImportModal';
 
@@ -29,6 +29,12 @@ const groupColumns: Record<GroupKey, Column<UserDto>[]> = {
   students: [{ header: 'Cohort', cell: (user) => user.student?.cohort.label ?? 'None' }],
   teachers: [{ header: 'Department', cell: (user) => user.teacher?.department.label ?? 'None' }],
   office: [{ header: 'Role', cell: (user) => roleLabels[user.role] }],
+};
+
+const statuses: Record<AccountStatus, { label: string; tone: Tone }> = {
+  not_activated: { label: 'Not activated', tone: 'caution' },
+  active: { label: 'Active', tone: 'positive' },
+  deactivated: { label: 'Deactivated', tone: 'problem' },
 };
 
 function columnsFor(group: UserGroup): Column<UserDto>[] {
@@ -46,11 +52,7 @@ function columnsFor(group: UserGroup): Column<UserDto>[] {
     ...groupColumns[group.key],
     {
       header: 'Status',
-      cell: (user) => {
-        if (!user.isActive) return <Badge tone="problem">Deactivated</Badge>;
-        if (user.mustChangePassword) return <Badge tone="caution">Temporary password</Badge>;
-        return <Badge tone="positive">Active</Badge>;
-      },
+      cell: (user) => <Badge tone={statuses[user.status].tone}>{statuses[user.status].label}</Badge>,
     },
   ];
 }
@@ -71,13 +73,13 @@ export function UsersPage() {
 type Dialog =
   | { kind: 'create' }
   | { kind: 'import' }
-  | { kind: 'edit' | 'reset' | 'deactivate'; user: UserDto }
-  | { kind: 'credentials'; items: IssuedCredential[] };
+  | { kind: 'edit' | 'code' | 'deactivate'; user: UserDto }
+  | { kind: 'codes'; items: IssuedCode[] };
 
 function UserSection({ group }: { group: UserGroup }) {
   const me = useCurrentUser();
   const [search, setSearch] = useState('');
-  const [status, setStatus] = useState('active');
+  const [status, setStatus] = useState('all');
   const [page, setPage] = useState(1);
   const [dialog, setDialog] = useState<Dialog | null>(null);
   const client = useQueryClient();
@@ -96,7 +98,7 @@ function UserSection({ group }: { group: UserGroup }) {
       api<UserDto>(`/users/${user.id}/active`, { method: 'PATCH', body: { isActive } }),
     onSuccess: async (user) => {
       await refresh();
-      showToast(`${user.name} ${user.isActive ? 'activated' : 'deactivated'}`);
+      showToast(`${user.name} ${user.status === 'deactivated' ? 'deactivated' : 'reactivated'}`);
       close();
     },
     onError: (error) => {
@@ -105,10 +107,10 @@ function UserSection({ group }: { group: UserGroup }) {
     },
   });
 
-  const reset = useMutation({
-    mutationFn: (user: UserDto) => api<IssuedCredential>(`/users/${user.id}/reset-password`, { method: 'POST' }),
-    onSuccess: async (credential) => {
-      setDialog({ kind: 'credentials', items: [credential] });
+  const newCode = useMutation({
+    mutationFn: (user: UserDto) => api<IssuedCode>(`/users/${user.id}/activation-code`, { method: 'POST' }),
+    onSuccess: async (issued) => {
+      setDialog({ kind: 'codes', items: [issued] });
       await refresh();
     },
     onError: (error) => {
@@ -118,8 +120,8 @@ function UserSection({ group }: { group: UserGroup }) {
   });
 
   async function create(body: FormValues) {
-    const credential = await api<IssuedCredential>(`/users/${group.key}`, { method: 'POST', body });
-    setDialog({ kind: 'credentials', items: [credential] });
+    const issued = await api<IssuedCode>(`/users/${group.key}`, { method: 'POST', body });
+    setDialog({ kind: 'codes', items: [issued] });
     await refresh();
   }
 
@@ -135,6 +137,7 @@ function UserSection({ group }: { group: UserGroup }) {
     setPage(1);
   }, []);
 
+  const canCreate = group.createFields.length > 0;
   const addButton = (variant: 'main' | 'secondary') => (
     <Button variant={variant} onClick={() => setDialog({ kind: 'create' })}>
       <Plus size={18} aria-hidden /> Add {group.singular}
@@ -145,10 +148,10 @@ function UserSection({ group }: { group: UserGroup }) {
     if (query.isPending) return <LoadingRows />;
     if (query.isError) return <ErrorState error={query.error} onRetry={() => void query.refetch()} />;
     if (query.data.items.length === 0) {
-      return search || status !== 'active' ? (
+      return search || status !== 'all' ? (
         <EmptyState title="No accounts match these filters" />
       ) : (
-        <EmptyState title={`No ${group.title.toLowerCase()} yet`} action={addButton('secondary')} />
+        <EmptyState title={`No ${group.title.toLowerCase()} yet`} action={canCreate && addButton('secondary')} />
       );
     }
     return (
@@ -165,19 +168,23 @@ function UserSection({ group }: { group: UserGroup }) {
               </Button>
               {user.id !== me.id && (
                 <>
-                  <Button variant="soft" size="sm" onClick={() => setDialog({ kind: 'reset', user })}>
-                    <KeyRound size={16} aria-hidden /> Reset
-                    <span className="sr-only">password of {user.name}</span>
-                  </Button>
+                  {canCreate && user.status !== 'deactivated' && (
+                    <Button variant="soft" size="sm" onClick={() => setDialog({ kind: 'code', user })}>
+                      <KeyRound size={16} aria-hidden /> New code
+                      <span className="sr-only">for {user.name}</span>
+                    </Button>
+                  )}
                   <Button
-                    variant={user.isActive ? 'danger' : 'soft'}
+                    variant={user.status === 'deactivated' ? 'soft' : 'danger'}
                     size="sm"
                     disabled={setActive.isPending}
                     onClick={() =>
-                      user.isActive ? setDialog({ kind: 'deactivate', user }) : setActive.mutate({ user, isActive: true })
+                      user.status === 'deactivated'
+                        ? setActive.mutate({ user, isActive: true })
+                        : setDialog({ kind: 'deactivate', user })
                     }
                   >
-                    {user.isActive ? 'Deactivate' : 'Activate'}
+                    {user.status === 'deactivated' ? 'Reactivate' : 'Deactivate'}
                   </Button>
                 </>
               )}
@@ -202,9 +209,12 @@ function UserSection({ group }: { group: UserGroup }) {
           }}
           className="lg:w-44"
         >
-          <option value="active">Active</option>
-          <option value="inactive">Deactivated</option>
           <option value="all">All accounts</option>
+          {Object.entries(statuses).map(([value, { label }]) => (
+            <option key={value} value={value}>
+              {label}
+            </option>
+          ))}
         </Select>
         <div className="flex flex-wrap gap-2 lg:ml-auto">
           {group.importKind && (
@@ -212,9 +222,14 @@ function UserSection({ group }: { group: UserGroup }) {
               <Upload size={18} aria-hidden /> Import CSV
             </Button>
           )}
-          {addButton('main')}
+          {canCreate && addButton('main')}
         </div>
       </div>
+      {!canCreate && (
+        <p className="mb-6">
+          There is one administrator and one registrar. Both change their own password under "Change password".
+        </p>
+      )}
       {renderRows()}
 
       {dialog?.kind === 'create' && (
@@ -239,22 +254,26 @@ function UserSection({ group }: { group: UserGroup }) {
           />
         </Modal>
       )}
-      {dialog?.kind === 'reset' && (
-        <Modal title={`Reset the password of ${dialog.user.name}?`} onClose={close}>
-          <p>The current password stops working and every device is signed out. You get a new temporary password.</p>
+      {dialog?.kind === 'code' && (
+        <Modal title={`Create a new code for ${dialog.user.name}?`} onClose={close}>
+          <p>
+            {dialog.user.status === 'active'
+              ? 'The current password stops working and every device is signed out. The user chooses a new password with the code.'
+              : `An older code stops working. The new one is valid for ${ACTIVATION_CODE_DAYS} days.`}
+          </p>
           <div className="mt-6 flex justify-end gap-2">
             <Button variant="secondary" onClick={close}>
               Cancel
             </Button>
-            <Button variant="danger" isLoading={reset.isPending} onClick={() => reset.mutate(dialog.user)}>
-              Reset password
+            <Button variant="danger" isLoading={newCode.isPending} onClick={() => newCode.mutate(dialog.user)}>
+              Create new code
             </Button>
           </div>
         </Modal>
       )}
       {dialog?.kind === 'deactivate' && (
         <Modal title={`Deactivate ${dialog.user.name}?`} onClose={close}>
-          <p>This person is signed out at once and cannot sign in. All records stay, and you can activate it again.</p>
+          <p>This person is signed out at once and cannot sign in. All records stay, and you can reactivate the account later.</p>
           <div className="mt-6 flex justify-end gap-2">
             <Button variant="secondary" onClick={close}>
               Cancel
@@ -274,12 +293,12 @@ function UserSection({ group }: { group: UserGroup }) {
           kind={group.importKind}
           onClose={close}
           onCreated={(items) => {
-            setDialog({ kind: 'credentials', items });
+            setDialog({ kind: 'codes', items });
             void refresh();
           }}
         />
       )}
-      {dialog?.kind === 'credentials' && <CredentialsModal items={dialog.items} onClose={close} />}
+      {dialog?.kind === 'codes' && <CodesModal items={dialog.items} onClose={close} />}
     </Card>
   );
 }

@@ -11,6 +11,7 @@ export interface UserGroup {
   roles: string;
   /** Set when this group supports CSV import. */
   importKind?: 'student' | 'teacher';
+  /** Empty for the office group. Its two accounts always exist. */
   createFields: FieldDef[];
   /** Login IDs are fixed, so edit forms leave them out. */
   editFields: FieldDef[];
@@ -96,22 +97,9 @@ export const userGroups: Record<GroupKey, UserGroup> = {
     title: 'Admin and staff',
     singular: 'office account',
     roles: 'admin,staff',
-    createFields: [
-      { name: 'loginId', label: 'Login ID', kind: 'text' },
-      {
-        name: 'role',
-        label: 'Role',
-        kind: 'select',
-        options: [
-          { id: 'staff', label: 'Registrar staff' },
-          { id: 'admin', label: 'Administrator' },
-        ],
-      },
-      name,
-      email,
-    ],
+    createFields: [],
     editFields: [name, email],
-    empty: { loginId: '', role: 'staff', name: '', email: '' },
+    empty: {},
     toForm: (user) => ({ name: user.name, email: user.email }),
   },
 };

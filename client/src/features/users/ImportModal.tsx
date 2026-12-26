@@ -1,6 +1,6 @@
 import { useState, type ChangeEvent } from 'react';
 import { CircleCheck, Download, FileUp } from 'lucide-react';
-import { CSV_IMPORT_MAX_ROWS, university, type CsvImportResult, type IssuedCredential } from '@ums/shared';
+import { CSV_IMPORT_MAX_ROWS, university, type CsvImportResult, type IssuedCode } from '@ums/shared';
 import { Button } from '@/components/ui/Button';
 import { Field } from '@/components/ui/Field';
 import { MainButton } from '@/components/ui/MainButton';
@@ -23,7 +23,7 @@ const templates = {
 interface ImportModalProps {
   kind: 'student' | 'teacher';
   onClose: () => void;
-  onCreated: (items: IssuedCredential[]) => void;
+  onCreated: (items: IssuedCode[]) => void;
 }
 
 /** Checks the chosen file first. Nothing is saved until the user confirms. */

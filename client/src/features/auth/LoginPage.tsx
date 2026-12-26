@@ -5,7 +5,7 @@ import { PublicFooter } from '@/components/layout/PublicFooter';
 import { PublicHeader } from '@/components/layout/PublicHeader';
 import { useAuth } from './AuthProvider';
 import { GlanceSection } from './GlanceSection';
-import { focusLogin, LoginCard } from './LoginCard';
+import { focusLogin, LoginCard, type LoginStart } from './LoginCard';
 import { NewsSections } from './NewsSections';
 
 const links = [
@@ -29,7 +29,7 @@ const HeroText = () => (
 export function LoginPage() {
   const { user } = useAuth();
   const { state } = useLocation();
-  const { from, notice } = (state ?? {}) as { from?: string; notice?: string };
+  const { from, notice, start } = (state ?? {}) as { from?: string; notice?: string; start?: LoginStart };
   if (user) {
     return <Navigate to={user.mustChangePassword ? '/change-password' : (from ?? '/app')} replace />;
   }
@@ -42,7 +42,7 @@ export function LoginPage() {
           <HeroBands />
           <div className="relative mx-auto grid max-w-[1200px] items-center px-4 py-10 md:px-8 lg:min-h-[660px] lg:grid-cols-[440px_1fr]">
             <div className="flex justify-center">
-              <LoginCard notice={notice} />
+              <LoginCard notice={notice} start={start} />
             </div>
             <div className="hidden pl-[32%] text-white lg:block">
               <HeroText />

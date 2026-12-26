@@ -1,6 +1,5 @@
 import { useState, type FormEvent } from 'react';
 import { Navigate, useNavigate } from 'react-router';
-import { PASSWORD_MIN_LENGTH } from '@ums/shared';
 import { ProjectNotice } from '@/components/layout/ProjectNotice';
 import { PublicHeader } from '@/components/layout/PublicHeader';
 import { Button } from '@/components/ui/Button';
@@ -11,33 +10,27 @@ import { MainButton } from '@/components/ui/MainButton';
 import { FormError } from '@/components/ui/States';
 import { ApiError, messageOf } from '@/lib/api';
 import { useAuth } from './AuthProvider';
+import { isMismatch, NewPasswordFields } from './NewPasswordFields';
 
 export function ChangePasswordPage() {
   const { user, changePassword, logout } = useAuth();
   const navigate = useNavigate();
-  const [values, setValues] = useState({ currentPassword: '', newPassword: '', repeated: '' });
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [passwords, setPasswords] = useState({ password: '', repeated: '' });
   const [error, setError] = useState<unknown>(null);
   const [isBusy, setIsBusy] = useState(false);
   if (!user) return <Navigate to="/" replace />;
 
   const isFirstLogin = user.mustChangePassword;
   const fields = error instanceof ApiError ? error.fields : {};
-  const isMismatch = values.repeated !== '' && values.repeated !== values.newPassword;
-
-  const bind = (name: keyof typeof values, autoComplete: string) => ({
-    value: values[name],
-    onChange: (event: { target: { value: string } }) => setValues({ ...values, [name]: event.target.value }),
-    autoComplete,
-    required: true,
-  });
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
-    if (values.newPassword !== values.repeated) return;
+    if (passwords.password !== passwords.repeated) return;
     setIsBusy(true);
     setError(null);
     try {
-      await changePassword({ currentPassword: values.currentPassword, newPassword: values.newPassword });
+      await changePassword({ currentPassword, newPassword: passwords.password });
       await navigate('/app', { replace: true });
     } catch (problem) {
       setError(problem);
@@ -63,25 +56,23 @@ export function ChangePasswordPage() {
               <PasswordField
                 label={isFirstLogin ? 'Temporary password' : 'Current password'}
                 error={fields.currentPassword}
-                {...bind('currentPassword', 'current-password')}
+                value={currentPassword}
+                onChange={(event) => setCurrentPassword(event.target.value)}
+                autoComplete="current-password"
+                required
               />
-              <PasswordField
-                label="New password"
-                hint={`At least ${PASSWORD_MIN_LENGTH} characters, with a letter and a number.`}
+              <NewPasswordFields
+                value={passwords}
+                onChange={setPasswords}
+                loginId={user.loginId}
                 error={fields.newPassword}
-                {...bind('newPassword', 'new-password')}
-              />
-              <PasswordField
-                label="Repeat new password"
-                error={isMismatch ? 'The two passwords do not match' : undefined}
-                {...bind('repeated', 'new-password')}
               />
               {error !== null && Object.keys(fields).length === 0 && <FormError>{messageOf(error)}</FormError>}
               <div className="flex flex-col gap-3 pt-2 sm:flex-row">
                 <MainButton
                   status={isBusy ? 'loading' : 'idle'}
                   busyLabel="Saving"
-                  disabled={isMismatch}
+                  disabled={isMismatch(passwords)}
                   className="sm:w-64"
                 >
                   Save password

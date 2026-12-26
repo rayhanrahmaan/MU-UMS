@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { CircleCheck, IdCard } from 'lucide-react';
+import { Link } from 'react-router';
 import { STUDENT_ID_PATTERN, university, type Portal } from '@ums/shared';
 import { Field, PasswordField } from '@/components/ui/Field';
 import { MainButton } from '@/components/ui/MainButton';
@@ -52,11 +53,16 @@ function toLoginErrors(error: unknown): LoginErrors {
   };
 }
 
-/** `notice` tells why the user has to sign in, for example after scanning a QR code. */
-export function LoginCard({ notice }: { notice?: string }) {
+export interface LoginStart {
+  portal: Portal;
+  identifier: string;
+}
+
+/** `notice` tells why the user has to sign in. `start` fills in the ID of an account that was just activated. */
+export function LoginCard({ notice, start }: { notice?: string; start?: LoginStart }) {
   const { login } = useAuth();
-  const [portal, setPortal] = useState<Portal>('student');
-  const [identifier, setIdentifier] = useState('');
+  const [portal, setPortal] = useState<Portal>(start?.portal ?? 'student');
+  const [identifier, setIdentifier] = useState(start?.identifier ?? '');
   const [password, setPassword] = useState('');
   const [errors, setErrors] = useState<LoginErrors>({});
   const [status, setStatus] = useState<'idle' | 'loading' | 'success'>('idle');
@@ -198,7 +204,13 @@ export function LoginCard({ notice }: { notice?: string }) {
           {status === 'loading' && 'Signing in'}
           {status === 'success' && 'Signed in'}
         </p>
-        <p className="mt-5 text-[13px]">Forgot your password? Ask the administrator for a temporary one.</p>
+        <p className="mt-5 text-sm">
+          First time here?{' '}
+          <Link to="/activate" className="link-line font-bold text-royal-dark">
+            Activate your account
+          </Link>
+        </p>
+        <p className="mt-2 text-[13px]">Forgot your password? Ask the administrator for a new activation code.</p>
       </form>
     </section>
   );

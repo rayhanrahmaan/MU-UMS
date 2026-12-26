@@ -3,6 +3,7 @@ import { Navigate, Route, Routes } from 'react-router';
 import { AppLayout } from './components/layout/AppLayout';
 import { ErrorBoundary } from './components/ui/ErrorBoundary';
 import { FullPageLoading } from './components/ui/States';
+import { ActivatePage } from './features/auth/ActivatePage';
 import { ChangePasswordPage } from './features/auth/ChangePasswordPage';
 import { RequireUser } from './features/auth/guards';
 import { LoginPage } from './features/auth/LoginPage';
@@ -77,6 +78,7 @@ export function App() {
       <Suspense fallback={<FullPageLoading />}>
         <Routes>
           <Route path="/" element={<LoginPage />} />
+          <Route path="/activate" element={<ActivatePage />} />
           <Route path="/change-password" element={<ChangePasswordPage />} />
           {/* The address inside the QR code. The page itself sends guests to the login. */}
           <Route path="/attend" element={<AttendPage />} />
