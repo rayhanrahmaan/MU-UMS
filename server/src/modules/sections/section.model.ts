@@ -14,7 +14,7 @@ export interface Section {
   enrolledCount: number;
   markDistribution: MarkPart[];
   resultStatus: ResultStatus;
-  /** Grows with every change of marks or status, so parallel changes conflict. */
+  /** Grows with every change of marks or status and every issued transcript, so parallel changes conflict. */
   marksRevision: number;
   isArchived: boolean;
 }

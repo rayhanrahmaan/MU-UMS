@@ -1,4 +1,10 @@
-export const AUDIT_ACTIONS = ['marks.change', 'results.status'] as const;
+export const AUDIT_ACTIONS = [
+  'marks.change',
+  'results.status',
+  'transcript.issue',
+  'transcript.revoke',
+  'transcript.supersede',
+] as const;
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];
 
 /** A mark, a result status, or null for an empty mark. */
@@ -11,6 +17,8 @@ export interface AuditEntryDto {
   action: AuditAction;
   student: { studentId: string; name: string } | null;
   part: string | null;
+  /** Another name of the thing that changed, such as the serial of a transcript. */
+  subject: string | null;
   before: AuditValue;
   after: AuditValue;
   at: string;

@@ -7,6 +7,7 @@ import { registrationRouter } from './modules/registration/registration.routes';
 import { resultsRouter } from './modules/results/results.routes';
 import { routineRouter } from './modules/routine/routine.routes';
 import { sectionsRouter } from './modules/sections/sections.routes';
+import { transcriptsRouter } from './modules/transcripts/transcripts.routes';
 import { usersRouter } from './modules/users/users.routes';
 
 export const apiRouter = Router();
@@ -23,3 +24,4 @@ apiRouter.use('/registration', registrationRouter);
 apiRouter.use('/attendance', attendanceRouter);
 apiRouter.use('/results', resultsRouter);
 apiRouter.use('/planner', plannerRouter);
+apiRouter.use('/transcripts', transcriptsRouter);

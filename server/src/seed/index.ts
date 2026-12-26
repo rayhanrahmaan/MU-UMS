@@ -19,6 +19,7 @@ import { seedAttendance } from './attendance';
 import * as data from './data';
 import { seedMarks } from './marks';
 import { seedStudies } from './studies';
+import { seedTranscript } from './transcript';
 
 type Ids = Map<string, Types.ObjectId>;
 
@@ -196,6 +197,7 @@ try {
   const activeSections = await seedStudies({ ...academics, studentIds });
   await seedAttendance(activeSections);
   await seedMarks(activeSections);
+  await seedTranscript();
   const studentCount = [...studentIds.values()].flat().length;
   console.log(`Demo data is ready: ${data.teachers.length} teachers and ${studentCount} students.`);
   console.log(`Password for every demo account: ${data.DEMO_PASSWORD}`);

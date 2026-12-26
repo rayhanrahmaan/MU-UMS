@@ -15,10 +15,11 @@ import {
 import { inTransaction } from '../../config/db';
 import type { CurrentUser } from '../../middleware/auth';
 import { AppError, badRequest, conflict, forbidden } from '../../utils/errors';
-import { listSectionChanges, logChanges, type NewAuditEntry } from '../audit/audit.service';
+import { listAuditEntries, logChanges, type NewAuditEntry } from '../audit/audit.service';
 import { EnrollmentModel, type Enrollment } from '../registration/enrollment.model';
 import { findActiveSections, requireSection, toSectionName, type NamedSection } from '../sections/access';
 import { SectionModel, type Section } from '../sections/section.model';
+import { supersedeChanged } from '../transcripts/supersede.service';
 import { TeacherModel } from '../users/teacher.model';
 
 type Marks = Pick<Enrollment, 'marks'>;
@@ -181,6 +182,7 @@ export async function changeStatus(user: CurrentUser, id: string, action: Result
         action === 'submit' ? `${who} empty marks` : `${who} empty marks. Reopen the results for the teacher`,
       );
     }
+    if (action === 'publish') await supersedeChanged(_id, user.id, session);
   });
   return getMarksheet(user, id);
 }
@@ -190,5 +192,6 @@ export async function listChanges(
   id: string,
   query: { page: number; pageSize: number },
 ): Promise<Page<AuditEntryDto>> {
-  return listSectionChanges((await requireSection(user, id))._id, query);
+  const { _id: section } = await requireSection(user, id);
+  return listAuditEntries({ section, action: { $in: ['marks.change', 'results.status'] } }, query);
 }

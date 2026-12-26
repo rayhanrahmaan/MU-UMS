@@ -92,7 +92,7 @@ function drawSemester(pdf: LetterheadPdf, semester: TranscriptSemester) {
     pdf.tableRow(columns, row);
   });
   pdf.write(
-    `Credits ${semester.credits}     GPA ${semester.gpa.toFixed(2)}     CGPA ${semester.cgpa.toFixed(2)}`,
+    `Credits ${semester.credits},  GPA ${semester.gpa.toFixed(2)},  CGPA ${semester.cgpa.toFixed(2)}`,
     PAGE.margin,
     pdf.y + 5,
     CONTENT_WIDTH - 4,

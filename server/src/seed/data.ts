@@ -206,3 +206,6 @@ export const attendanceClasses = 10;
 export const startedMarks = { section: 'CSE-311 A', openPart: 'Final', openStudents: 6 };
 /** Positions in the student list of a section. These students stay below 75%. */
 export const oftenAbsent = [5, 11];
+
+/** This student has one issued transcript, so the public page has something to show. */
+export const transcriptStudent = '232-115-001';
