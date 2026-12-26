@@ -7,7 +7,9 @@ import { Card } from '@/components/ui/Card';
 import { PageHeader } from '@/components/ui/Heading';
 import { EmptyState, ErrorState, LoadingRows } from '@/components/ui/States';
 import { api } from '@/lib/api';
+import { FinalCard } from './FinalCard';
 import { GradePlan } from './GradePlan';
+import { TargetCard } from './TargetCard';
 
 function Planner({ data }: { data: PlannerDto }) {
   const [plan, setPlan] = useState<Plan>({});
@@ -24,7 +26,15 @@ function Planner({ data }: { data: PlannerDto }) {
       </Card>
     );
   }
-  return <GradePlan data={data} plan={plan} onPlan={setPlan} />;
+  return (
+    <div className="grid items-start gap-[22px] lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
+      <GradePlan data={data} plan={plan} onPlan={setPlan} />
+      <div className="space-y-[22px]">
+        <TargetCard data={data} />
+        <FinalCard courses={data.courses} />
+      </div>
+    </div>
+  );
 }
 
 export function PlannerPage() {
