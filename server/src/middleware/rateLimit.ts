@@ -51,3 +51,11 @@ export const passwordLimiter = createLimiter({
   countFailuresOnly: true,
   key: (req) => req.currentUser?.id.toString() ?? ipKey(req),
 });
+
+/** Counts per student, because a whole class can share one network address. */
+export const scanLimiter = createLimiter({
+  minutes: 1,
+  limit: 20,
+  message: 'Too many scans. Wait a minute and try again',
+  key: (req) => req.currentUser?.id.toString() ?? ipKey(req),
+});

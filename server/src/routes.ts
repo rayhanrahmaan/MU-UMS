@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { academicsRouter } from './modules/academics/academics.routes';
+import { attendanceRouter } from './modules/attendance/attendance.routes';
 import { authRouter } from './modules/auth/auth.routes';
 import { registrationRouter } from './modules/registration/registration.routes';
 import { resultsRouter } from './modules/results/results.routes';
@@ -18,4 +19,5 @@ apiRouter.use('/users', usersRouter);
 apiRouter.use('/sections', sectionsRouter);
 apiRouter.use('/routines', routineRouter);
 apiRouter.use('/registration', registrationRouter);
+apiRouter.use('/attendance', attendanceRouter);
 apiRouter.use('/results', resultsRouter);
