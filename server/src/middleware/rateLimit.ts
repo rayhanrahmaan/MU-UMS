@@ -1,5 +1,6 @@
 import type { Request } from 'express';
 import { ipKeyGenerator, rateLimit } from 'express-rate-limit';
+import { logger } from '../config/logger';
 import { AppError } from '../utils/errors';
 
 interface LimitOptions {
@@ -20,9 +21,37 @@ export function createLimiter({ minutes, limit, message, key = ipKey, countFailu
     legacyHeaders: false,
     skipSuccessfulRequests: countFailuresOnly,
     keyGenerator: key,
-    handler: (_req, _res, next) => next(new AppError(429, 'RATE_LIMITED', message)),
+    handler: (req, _res, next) => {
+      logger.warn({ path: req.baseUrl + req.path, ip: req.ip }, 'Rate limit reached');
+      next(new AppError(429, 'RATE_LIMITED', message));
+    },
   });
 }
+
+const userKey = (req: Request) => req.currentUser?.id.toString() ?? ipKey(req);
+
+/** For the whole API. High, because a full campus can share one network address. */
+export const apiLimiter = createLimiter({
+  minutes: 5,
+  limit: 6000,
+  message: 'Too many requests from this network. Wait a few minutes and try again',
+});
+
+/** For each signed-in account, on every route behind `requireAuth`. */
+export const userLimiter = createLimiter({
+  minutes: 5,
+  limit: 900,
+  message: 'Too many requests. Wait a few minutes and try again',
+  key: userKey,
+});
+
+/** Creating a PDF or many accounts needs much processor time. */
+export const heavyLimiter = createLimiter({
+  minutes: 5,
+  limit: 40,
+  message: 'You did this many times. Wait a few minutes and try again',
+  key: userKey,
+});
 
 const message = 'Too many sign-in attempts. Wait 15 minutes and try again';
 
@@ -49,7 +78,7 @@ export const passwordLimiter = createLimiter({
   limit: 10,
   message: 'Too many attempts. Wait 15 minutes and try again',
   countFailuresOnly: true,
-  key: (req) => req.currentUser?.id.toString() ?? ipKey(req),
+  key: userKey,
 });
 
 /** Counts per student, because a whole class can share one network address. */
@@ -57,7 +86,7 @@ export const scanLimiter = createLimiter({
   minutes: 1,
   limit: 20,
   message: 'Too many scans. Wait a minute and try again',
-  key: (req) => req.currentUser?.id.toString() ?? ipKey(req),
+  key: userKey,
 });
 
 /** For the public page. Counts per network address, because nobody is signed in there. */
@@ -79,5 +108,5 @@ export const noticeLimiter = createLimiter({
   minutes: 10,
   limit: 20,
   message: 'You published many notices. Wait a few minutes and try again',
-  key: (req) => req.currentUser?.id.toString() ?? ipKey(req),
+  key: userKey,
 });

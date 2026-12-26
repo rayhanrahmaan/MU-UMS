@@ -2,6 +2,7 @@ import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import jwt from 'jsonwebtoken';
 import type { Types } from 'mongoose';
 import { env } from '../../config/env';
+import { disconnectUser } from '../../sockets/io';
 import { unauthorized } from '../../utils/errors';
 import { RefreshTokenModel } from './refreshToken.model';
 
@@ -51,7 +52,8 @@ export async function rotateRefreshToken(token: string) {
     { usedAt: new Date() },
   );
   if (!current) {
-    await endFamilyOf(tokenHash);
+    const owner = await endFamilyOf(tokenHash);
+    if (owner) disconnectUser(owner.toString());
     throw unauthorized('Your session has ended. Please sign in again', 'SESSION_ENDED');
   }
 
@@ -65,12 +67,19 @@ export async function rotateRefreshToken(token: string) {
   return { userId: current.user, token: next };
 }
 
-async function endFamilyOf(tokenHash: string) {
+/** Returns the user whose login ended. */
+async function endFamilyOf(tokenHash: string): Promise<Types.ObjectId | null> {
   const known = await RefreshTokenModel.findOne({ tokenHash });
-  if (known) await RefreshTokenModel.deleteMany({ familyId: known.familyId });
+  if (!known) return null;
+  await RefreshTokenModel.deleteMany({ familyId: known.familyId });
+  return known.user;
 }
 
-export const endSession = (token: string) => endFamilyOf(hashToken(token));
+/** Also ends the live connections. Other logins of the same user connect again by themselves. */
+export async function endSession(token: string): Promise<void> {
+  const owner = await endFamilyOf(hashToken(token));
+  if (owner) disconnectUser(owner.toString());
+}
 
 export async function endAllSessions(user: Types.ObjectId): Promise<void> {
   await RefreshTokenModel.deleteMany({ user });

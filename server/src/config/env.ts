@@ -32,10 +32,30 @@ const envSchema = z.object({
   // Number of proxies in front of the app. Keep 0 when the app is reached directly.
   TRUST_PROXY: z.coerce.number().int().min(0).default(0),
   CLIENT_DIST: z.string().default('../client/dist'),
+  // The password of every demo account. Only the seed needs it.
+  DEMO_PASSWORD: z
+    .string()
+    .optional()
+    .transform((value) => value || undefined),
+  // Demo accounts and the seed stay off in production until this is true.
+  ALLOW_DEMO_ACCOUNTS: z
+    .enum(['true', 'false', ''], 'must be true or false')
+    .default('false')
+    .transform((value) => value === 'true'),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace']).default('info'),
 });
 
-const parsed = envSchema.safeParse(process.env);
+const envRules = envSchema
+  .refine((value) => value.JWT_ACCESS_SECRET !== value.TRANSCRIPT_SECRET, {
+    path: ['TRANSCRIPT_SECRET'],
+    message: 'must differ from JWT_ACCESS_SECRET',
+  })
+  .refine((value) => value.NODE_ENV !== 'production' || value.PUBLIC_APP_URL.startsWith('https://'), {
+    path: ['PUBLIC_APP_URL'],
+    message: 'must be the https address of the app in production. The QR codes and the camera need it',
+  });
+
+const parsed = envRules.safeParse(process.env);
 if (!parsed.success) {
   console.error('The server cannot start. Fix these settings in server/.env:');
   for (const issue of parsed.error.issues) console.error(`  ${issue.path.join('.')} ${issue.message}`);

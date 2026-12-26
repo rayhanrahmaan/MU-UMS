@@ -4,6 +4,7 @@ import type { Role } from '@ums/shared';
 import { verifyAccessToken } from '../modules/auth/token.service';
 import { UserModel } from '../modules/users/user.model';
 import { forbidden, unauthorized } from '../utils/errors';
+import { userLimiter } from './rateLimit';
 
 export interface CurrentUser {
   id: Types.ObjectId;
@@ -23,7 +24,7 @@ declare global {
  * takes effect at once instead of after the token expires.
  */
 function authenticate(allowTemporaryPassword: boolean): RequestHandler {
-  return async (req, _res, next) => {
+  return async (req, res, next) => {
     const [scheme, token] = (req.get('authorization') ?? '').split(' ');
     if (scheme !== 'Bearer' || !token) throw unauthorized();
 
@@ -33,7 +34,7 @@ function authenticate(allowTemporaryPassword: boolean): RequestHandler {
       throw forbidden('Change your temporary password first', 'PASSWORD_CHANGE_REQUIRED');
     }
     req.currentUser = { id: user._id, role: user.role };
-    next();
+    await userLimiter(req, res, next);
   };
 }
 

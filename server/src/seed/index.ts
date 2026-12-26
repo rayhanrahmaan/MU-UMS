@@ -1,7 +1,8 @@
 import mongoose, { type Model, type Types } from 'mongoose';
-import { portalForRole, university, windowState, type Role } from '@ums/shared';
+import { PASSWORD_MIN_LENGTH, portalForRole, university, windowState, type Role } from '@ums/shared';
 import { connectDatabase, DATABASE_NAME, disconnectDatabase } from '../config/db';
-import { isProduction } from '../config/env';
+import { areDemoAccountsAllowed } from '../config/demoAccounts';
+import { env } from '../config/env';
 import {
   CohortModel,
   CourseModel,
@@ -111,8 +112,11 @@ async function seedAcademics() {
   return { departmentIds, programIds, courseIds, semesterIds };
 }
 
-async function seedPeople({ departmentIds, programIds }: { departmentIds: Ids; programIds: Ids }) {
-  const passwordHash = await hashPassword(data.DEMO_PASSWORD);
+async function seedPeople(
+  { departmentIds, programIds }: { departmentIds: Ids; programIds: Ids },
+  demoPassword: string,
+) {
+  const passwordHash = await hashPassword(demoPassword);
   const saveUser = (loginId: string, email: string, role: Role, mustChangePassword = false) =>
     upsert(UserModel, { loginId }, { email, role, passwordHash, mustChangePassword, isActive: true });
 
@@ -186,8 +190,13 @@ async function seedPeople({ departmentIds, programIds }: { departmentIds: Ids; p
   return studentIds;
 }
 
-if (isProduction && process.env.ALLOW_DEMO_SEED !== 'true') {
-  console.error('Demo accounts share a public password. Set ALLOW_DEMO_SEED=true to seed in production anyway.');
+if (!areDemoAccountsAllowed) {
+  console.error('This is production, so demo data is off. Set ALLOW_DEMO_ACCOUNTS=true only for a public demo.');
+  process.exit(1);
+}
+const { DEMO_PASSWORD } = env;
+if (!DEMO_PASSWORD || DEMO_PASSWORD.length < PASSWORD_MIN_LENGTH) {
+  console.error(`Set DEMO_PASSWORD in server/.env first. Use ${PASSWORD_MIN_LENGTH} or more characters.`);
   process.exit(1);
 }
 
@@ -196,7 +205,7 @@ try {
   // A second guard: the seed never writes to any other database of the cluster.
   if (mongoose.connection.name !== DATABASE_NAME) throw new Error(`The seed only runs on "${DATABASE_NAME}"`);
   const academics = await seedAcademics();
-  const studentIds = await seedPeople(academics);
+  const studentIds = await seedPeople(academics, DEMO_PASSWORD);
   const activeSections = await seedStudies({ ...academics, studentIds });
   await seedAttendance(activeSections);
   await seedMarks(activeSections);
@@ -207,7 +216,7 @@ try {
   await seedNotices(activeSections);
   const studentCount = [...studentIds.values()].flat().length;
   console.log(`Demo data is ready: ${data.teachers.length} teachers and ${studentCount} students.`);
-  console.log(`Password for every demo account: ${data.DEMO_PASSWORD}`);
+  console.log('Password for every demo account: the DEMO_PASSWORD in server/.env');
   const examples: [Role, string][] = [
     ['admin', 'admin'],
     ['staff', 'registrar'],

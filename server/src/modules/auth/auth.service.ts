@@ -1,5 +1,8 @@
 import type { Types } from 'mongoose';
 import { portalForRole, type SessionDto } from '@ums/shared';
+import { areDemoAccountsAllowed, isDemoAccount } from '../../config/demoAccounts';
+import { logger } from '../../config/logger';
+import { disconnectUser } from '../../sockets/io';
 import { AppError, invalidField, unauthorized } from '../../utils/errors';
 import { hashPassword, verifyPassword } from '../../utils/password';
 import { toUserDto } from '../users/user.dto';
@@ -22,17 +25,28 @@ async function createSession(user: User, refreshToken: string): Promise<NewSessi
   };
 }
 
-export async function login({ portal, identifier, password }: LoginInput): Promise<NewSession> {
+function checkDemoAccess(user: User) {
+  if (areDemoAccountsAllowed || !isDemoAccount(user)) return;
+  throw new AppError(403, 'DEMO_DISABLED', 'Demo accounts are turned off here. Use your own account');
+}
+
+export async function login({ portal, identifier, password }: LoginInput, ip?: string): Promise<NewSession> {
   const key = identifier.toLowerCase();
   const user = await UserModel.findOne(key.includes('@') ? { email: key } : { loginId: key })
     .select('+passwordHash')
     .lean<User>();
 
   const isCorrect = await verifyPassword(password, user?.passwordHash ?? (await placeholderHash));
-  if (!user || !isCorrect) throw unauthorized('The ID or password is not correct', 'BAD_CREDENTIALS');
+  if (!user || !isCorrect) {
+    // The address also shows whether TRUST_PROXY is right. The password and the ID are never logged.
+    logger.info({ ip }, 'Sign-in failed');
+    throw unauthorized('The ID or password is not correct', 'BAD_CREDENTIALS');
+  }
   if (!user.isActive) {
     throw new AppError(403, 'ACCOUNT_INACTIVE', 'This account is deactivated. Contact the administrator');
   }
+
+  checkDemoAccess(user);
 
   const correctPortal = portalForRole(user.role);
   if (correctPortal !== portal) {
@@ -48,6 +62,7 @@ export async function refresh(oldToken: string): Promise<NewSession> {
     await endAllSessions(userId);
     throw unauthorized('Your session has ended. Please sign in again', 'SESSION_ENDED');
   }
+  checkDemoAccess(user);
   return createSession(user, token);
 }
 
@@ -62,5 +77,6 @@ export async function changePassword(userId: Types.ObjectId, input: ChangePasswo
   user.mustChangePassword = false;
   await user.save();
   await endAllSessions(user._id);
+  disconnectUser(userId.toString());
   return createSession(user.toObject(), await issueRefreshToken(user._id));
 }

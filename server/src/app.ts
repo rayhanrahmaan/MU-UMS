@@ -5,6 +5,8 @@ import express from 'express';
 import { API_BASE } from '@ums/shared';
 import { env } from './config/env';
 import { apiNotFound, errorHandler } from './middleware/errorHandler';
+import { apiLimiter } from './middleware/rateLimit';
+import { securityHeaders } from './middleware/securityHeaders';
 import { apiRouter } from './routes';
 
 export function createApp() {
@@ -12,6 +14,9 @@ export function createApp() {
   app.disable('x-powered-by');
   app.set('trust proxy', env.TRUST_PROXY);
 
+  app.use(securityHeaders);
+  // Before the body is read, so a refused request costs almost nothing.
+  app.use(API_BASE, apiLimiter);
   app.use(express.json({ limit: '1mb' }));
   app.use(cookieParser());
 

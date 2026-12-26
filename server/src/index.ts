@@ -14,7 +14,7 @@ try {
   process.exit(1);
 }
 const io = startRealtime(server);
-server.listen(env.PORT, () => logger.info(`Server ready on http://localhost:${env.PORT}`));
+server.listen(env.PORT, () => logger.info(`Server ready on port ${env.PORT}, ${env.NODE_ENV} mode`));
 
 function shutdown(signal: string) {
   logger.info(`${signal} received, closing`);

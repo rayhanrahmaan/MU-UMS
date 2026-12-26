@@ -25,7 +25,7 @@ function sendSession(res: Response, result: { session: SessionDto; refreshToken:
 }
 
 export const login: RequestHandler = async (req, res) => {
-  sendSession(res, await authService.login(loginSchema.parse(req.body)));
+  sendSession(res, await authService.login(loginSchema.parse(req.body), req.ip));
 };
 
 /** Answers with null when there is no cookie, which is normal for a first visit. */

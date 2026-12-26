@@ -1,7 +1,7 @@
 import type { CourseMeeting, NoticeAudience, NoticeCategory, Role, Term } from '@ums/shared';
 
 // All people here are invented. Emails use example.com, which never delivers mail.
-export const DEMO_PASSWORD = 'Demo@2027';
+// The sign-in also recognises demo accounts by this domain.
 
 export const programs = [
   { name: 'B.Sc. (Engg.) in Computer Science and Engineering', department: 'CSE', totalCredits: 160 },
