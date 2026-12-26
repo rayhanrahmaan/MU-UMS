@@ -64,22 +64,37 @@ The rate limits need the real address of each visitor.
 3. When they differ, raise `TRUST_PROXY` by one and try again. Stop at the first number that shows your address. A higher
    number lets visitors invent their address.
 
-## 5. Create the first account
+## 5. Create the administrator and the registrar
 
-There is no public sign-up, and demo accounts are off in production.
+There is no public sign-up. The app has exactly one administrator and one registrar, and only the seed creates them. Demo
+accounts are off in production.
 
-**For a public demo** set these on your computer in `server/.env`, only for this one run: the `MONGODB_URI` of the
-deployed cluster and a new `DEMO_PASSWORD` that you use nowhere else. Run `npm run seed`, then restore your own values.
-In Render set `ALLOW_DEMO_ACCOUNTS=true`. Everybody who knows the password is then an administrator of the demo, so never
-store data of real people in it.
+First add the data to the deployed database. Set these on your computer in `server/.env`, only for this one run: the
+`MONGODB_URI` of the deployed cluster, and four new values for `DEMO_ADMIN_PASSWORD`, `DEMO_REGISTRAR_PASSWORD`,
+`DEMO_TEACHER_PASSWORD` and `DEMO_STUDENT_PASSWORD` that you use nowhere else. Run `npm run seed`, then restore your own
+values. In Render set `ALLOW_DEMO_ACCOUNTS=true`.
 
-**For your own accounts** do the same, sign in as `admin` and create an administrator with your real email address under
-**Users**. Sign in with that account and change its password. Then set `ALLOW_DEMO_ACCOUNTS` back to `false`. Every demo
-account is locked out again.
+**For a public demo** this is all. Everybody who knows the admin password is an administrator of the demo, so never store
+data of real people in it. To set the demo passwords again, do the same run with `npm run seed:passwords`.
+
+**For your own accounts** go on:
+
+1. Sign in as `admin`. Open **Users**, then **Admin and staff**, and give both accounts a real name and a real email
+   address. An account with an example.com address counts as a demo account.
+2. Change the password of `admin`. Sign in as `registrar` and change that password too.
+3. Set `ALLOW_DEMO_ACCOUNTS` back to `false`. Every account that still has an example.com address is locked out. Both office
+   accounts keep working.
+4. Add your teachers and students under **Users**, one by one or with a CSV file, and give each of them the activation
+   code. Codes are shown only once. The CSV import offers them as a file. Delete this file after you have handed them out.
+
+When a student or teacher forgets the password, create a new code under **Users**. The administrator and the registrar do
+not use codes. When one of them forgets the password, do the run from above with `npm run seed:passwords`. It sets the
+passwords of both accounts, whatever email address they have.
 
 ## 6. Check by hand
 
 - The address starts with https and the login works. Reload the page. You stay signed in.
+- Activate one account with its code on the login page. The code does not work a second time.
 - Start live attendance as a teacher. A new code appears every 10 seconds.
 - Open the scan page on a phone and allow the camera. The code is read.
 - Download an admit card, issue a transcript and open its QR code.
@@ -95,6 +110,7 @@ account is locked out again.
 | The camera does not start | No https, or the camera is blocked for this site in the browser |
 | The QR code opens a wrong address | `PUBLIC_APP_URL` |
 | Many people are blocked at the same time | `TRUST_PROXY` is too low, so all of them count as one visitor |
+| A new student cannot activate the account | The code is older than 14 days, was replaced or is used already. Create a new one |
 | The first page needs a minute | The free service was asleep |
 
 ## Later

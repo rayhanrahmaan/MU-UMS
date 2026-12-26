@@ -16,7 +16,8 @@
     "dev": "concurrently -k -n server,client -c blue,red \"npm run dev -w server\" \"npm run dev -w client\"",
     "build": "concurrently -g --kill-others-on-fail -n shared,server,client \"npm run typecheck -w shared\" \"npm run build -w server\" \"npm run build -w client\"",
     "start": "npm run start -w server",
-    "seed": "npm run seed -w server"
+    "seed": "npm run seed -w server",
+    "seed:passwords": "npm run seed:passwords -w server"
   },
   "devDependencies": {
     "concurrently": "^10.1.0",

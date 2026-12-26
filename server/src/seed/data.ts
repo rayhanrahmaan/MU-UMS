@@ -303,7 +303,7 @@ export const notices: DemoNotice[] = [
     audience: 'public',
     category: 'Account',
     title: 'Keep your account safe',
-    body: 'New accounts start with a temporary password. The system asks you to choose your own password the first time you sign in.\n\nUse a password that you do not use anywhere else. Do not share it, not even with classmates or staff.\n\nIf you forget it, ask the administrator for a new temporary password. Bring your ID card with you.',
+    body: 'New students and teachers get an activation code from the administrator. Choose "Activate your account" on this page and set your own password. The code works once and for 14 days.\n\nUse a password that you do not use anywhere else. Do not share it, not even with classmates or staff.\n\nIf you forget it, ask the administrator for a new activation code. Bring your ID card with you.',
     daysAgo: 9,
     daysLeft: 180,
   },

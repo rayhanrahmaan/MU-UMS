@@ -7,6 +7,7 @@
 | 3 | Live QR attendance and results | Done, features untested |
 | 4 | CGPA planner, transcript and admit card | Done, features untested |
 | 5 | Auto routine, dashboards and release | Done, features untested |
+| After 5 | Account activation with one-time codes | Done, features untested |
 
 ## Decisions
 
@@ -17,7 +18,18 @@
 - The login page shows the public notices and events from the database.
 - Department short names other than CSE are working names. Only the CSE student ID code (115) is set.
 - MongoDB must be a replica set because the app uses transactions. The server checks this at start.
-- Passwords use scrypt from Node.js. Temporary passwords are shown once and never stored as text.
+- Passwords use scrypt from Node.js. Activation codes use the same hash, are shown once and
+  never stored as text.
+- Accounts: one administrator and one registrar. A unique index in the database refuses a second one, and the API has no
+  route that creates one. They come from the seed and never use activation codes.
+- `User.needsActivation` marks an account that is not activated. Older accounts have no such field and stay active.
+- An activation code has 8 characters without 0, O, 1, I and L. The API checks it once before the page asks for a password.
+- Activation gives the same error for every reason. Limits per 15 minutes: 5 failed attempts per ID from all addresses
+  together, and 20 per address. Somebody can block one ID for 15 minutes this way, but cannot guess its code.
+- `User.sessionVersion` is part of each access token. A new code, a new password and a deactivation raise it, so all
+  logins of the account end at once.
+- New passwords need 10 characters, a letter and a number, and must not contain the ID. Older shorter passwords still work.
+- `AuditLog` stores created accounts, new codes, activations, deactivations and reactivations with the login ID only.
 - Each request loads the account, so deactivation and role changes work at once.
 - Refresh tokens work once. The client uses a browser lock so that two tabs do not reuse one token.
 - Registrar staff sign in through the Admin tab.
@@ -43,7 +55,8 @@
 - Students can take a section of another cohort. Class times come from the live routine only.
 - Before registration a student sees the plan of the cohort, and after it the registered courses.
 - A section with classes in a routine cannot change its teacher or cohort, or raise its capacity.
-- The seed creates missing records and keeps existing ones. Demo accounts get their demo values and password again.
+- The seed creates missing records and keeps existing ones, also accounts. `npm run seed:passwords` sets the passwords of
+  the five demo logins and makes the other demo teachers and students "Not activated".
 - `PUBLIC_APP_URL` in `server/.env` is the address in the QR code. Vite reads the same setting and lets this host name
   in, so one HTTPS tunnel to port 5173 carries the page, the API, the cookies and Socket.io. Set `TRUST_PROXY=1` then.
 - The QR token holds the session ID and 128 bits of the HMAC-SHA256, which keeps the code easy to scan.
@@ -91,7 +104,7 @@
 - Demo notices and events have fixed IDs. The seed finds them again and leaves your changes alone.
 - Analytics use published results only. The department filter is the department of the course.
 - Demo accounts are the ones with an example.com address. In production they cannot sign in and the seed does not run,
-  unless `ALLOW_DEMO_ACCOUNTS=true`. The password comes from `DEMO_PASSWORD`.
+  unless `ALLOW_DEMO_ACCOUNTS=true`. The passwords come from four `DEMO_..._PASSWORD` settings.
 - In production the server does not start without an https `PUBLIC_APP_URL`.
 - The content security policy allows workers from blobs and inline styles, because the QR scanner needs both. The
   permissions policy allows the camera for the own site only.

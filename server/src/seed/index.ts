@@ -1,8 +1,6 @@
-import mongoose, { type Model, type Types } from 'mongoose';
-import { PASSWORD_MIN_LENGTH, portalForRole, university, windowState, type Role } from '@ums/shared';
-import { connectDatabase, DATABASE_NAME, disconnectDatabase } from '../config/db';
-import { areDemoAccountsAllowed } from '../config/demoAccounts';
-import { env } from '../config/env';
+import type { Model, Types } from 'mongoose';
+import { university, windowState, type Role } from '@ums/shared';
+import { connectDatabase, disconnectDatabase } from '../config/db';
 import {
   CohortModel,
   CourseModel,
@@ -19,6 +17,7 @@ import { hashPassword } from '../utils/password';
 import { seedAttendance } from './attendance';
 import * as data from './data';
 import { seedBigDraft } from './bigDraft';
+import { printDemoLogins, readDemoPasswords, requireOwnDatabase } from './demoLogins';
 import { seedDues, seedExams } from './exams';
 import { seedMarks } from './marks';
 import { seedNotices } from './notices';
@@ -32,16 +31,6 @@ async function ensure(model: Model<any>, key: Record<string, unknown>, values: o
   const doc = await model.findOneAndUpdate(
     key,
     { $setOnInsert: values },
-    { upsert: true, returnDocument: 'after', runValidators: true, setDefaultsOnInsert: true },
-  );
-  return doc._id;
-}
-
-/** Creates a demo account, or resets it to the demo values, so the demo password always works. */
-async function upsert(model: Model<any>, key: Record<string, unknown>, values: object): Promise<Types.ObjectId> {
-  const doc = await model.findOneAndUpdate(
-    key,
-    { $set: values },
     { upsert: true, returnDocument: 'after', runValidators: true, setDefaultsOnInsert: true },
   );
   return doc._id;
@@ -114,22 +103,28 @@ async function seedAcademics() {
 
 async function seedPeople(
   { departmentIds, programIds }: { departmentIds: Ids; programIds: Ids },
-  demoPassword: string,
+  passwords: Map<string, string>,
 ) {
-  const passwordHash = await hashPassword(demoPassword);
-  const saveUser = (loginId: string, email: string, role: Role, mustChangePassword = false) =>
-    upsert(UserModel, { loginId }, { email, role, passwordHash, mustChangePassword, isActive: true });
+  const hashes = new Map<string, string>();
+  for (const [loginId, password] of passwords) hashes.set(loginId, await hashPassword(password));
+  /** An account that exists keeps its password and its activation. A new one without a password is not activated. */
+  const saveUser = (loginId: string, email: string, role: Role, name: string | null = null) => {
+    const passwordHash = hashes.get(loginId) ?? null;
+    return ensure(UserModel, { loginId }, { email, role, name, passwordHash, needsActivation: passwordHash === null });
+  };
 
   for (const { loginId, name, email, role } of data.officeUsers) {
-    const user = await saveUser(loginId, email, role);
-    // A name that you changed stays.
+    // There can be only one of each. If you gave the account another login ID, it stays as it is.
+    if (await UserModel.exists({ role, loginId: { $ne: loginId } })) continue;
+    const user = await saveUser(loginId, email, role, name);
+    // Older accounts have no name. A name that you changed stays.
     await UserModel.updateOne({ _id: user, name: null }, { name });
   }
 
   for (const { employeeId, name, department } of data.teachers) {
     const loginId = employeeId.toLowerCase();
     const user = await saveUser(loginId, `${loginId}@example.com`, 'teacher');
-    await upsert(TeacherModel, { employeeId }, { user, name, department: idFrom(departmentIds, department) });
+    await ensure(TeacherModel, { employeeId }, { user, name, department: idFrom(departmentIds, department) });
   }
 
   // An empty list is filled once more on the next run. Your own choices stay.
@@ -147,9 +142,8 @@ async function seedPeople(
     studentIds.set(label, []);
     for (let offset = 0; offset < students; offset += 1) {
       const studentId = idFor(intake, firstSerial + offset);
-      // The second student shows the forced password change at first login.
-      const user = await saveUser(studentId, `${studentId}@example.com`, 'student', nameIndex === 1);
-      await upsert(StudentModel, { studentId }, {
+      const user = await saveUser(studentId, `${studentId}@example.com`, 'student');
+      await ensure(StudentModel, { studentId }, {
         user,
         name: data.studentName(nameIndex),
         program: programId,
@@ -176,7 +170,7 @@ async function seedPeople(
       });
       if (isTaken) continue;
       const user = await saveUser(studentId, email, 'student');
-      await upsert(StudentModel, { studentId }, {
+      await ensure(StudentModel, { studentId }, {
         user,
         name: data.studentName(nameIndex),
         program: cohort.program,
@@ -190,22 +184,13 @@ async function seedPeople(
   return studentIds;
 }
 
-if (!areDemoAccountsAllowed) {
-  console.error('This is production, so demo data is off. Set ALLOW_DEMO_ACCOUNTS=true only for a public demo.');
-  process.exit(1);
-}
-const { DEMO_PASSWORD } = env;
-if (!DEMO_PASSWORD || DEMO_PASSWORD.length < PASSWORD_MIN_LENGTH) {
-  console.error(`Set DEMO_PASSWORD in server/.env first. Use ${PASSWORD_MIN_LENGTH} or more characters.`);
-  process.exit(1);
-}
+const passwords = readDemoPasswords();
 
 try {
   await connectDatabase();
-  // A second guard: the seed never writes to any other database of the cluster.
-  if (mongoose.connection.name !== DATABASE_NAME) throw new Error(`The seed only runs on "${DATABASE_NAME}"`);
+  requireOwnDatabase();
   const academics = await seedAcademics();
-  const studentIds = await seedPeople(academics, DEMO_PASSWORD);
+  const studentIds = await seedPeople(academics, passwords);
   const activeSections = await seedStudies({ ...academics, studentIds });
   await seedAttendance(activeSections);
   await seedMarks(activeSections);
@@ -216,14 +201,8 @@ try {
   await seedNotices(activeSections);
   const studentCount = [...studentIds.values()].flat().length;
   console.log(`Demo data is ready: ${data.teachers.length} teachers and ${studentCount} students.`);
-  console.log('Password for every demo account: the DEMO_PASSWORD in server/.env');
-  const examples: [Role, string][] = [
-    ['admin', 'admin'],
-    ['staff', 'registrar'],
-    ['teacher', 't-1001'],
-    ['student', '232-115-001'],
-  ];
-  for (const [role, loginId] of examples) console.log(`  ${portalForRole(role)} tab: ${loginId} (${role})`);
+  printDemoLogins();
+  console.log('Accounts that existed before kept their password. "npm run seed:passwords" applies the demo passwords to them.');
 } catch (error) {
   console.error('Seeding failed:', error instanceof Error ? error.message : error);
   process.exitCode = 1;

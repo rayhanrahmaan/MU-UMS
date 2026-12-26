@@ -10,6 +10,11 @@ for (const file of [resolve('.env'), resolve('server/.env')]) {
   }
 }
 
+const optionalText = z
+  .string()
+  .optional()
+  .transform((value) => value || undefined);
+
 const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'production']).default('development'),
   PORT: z.coerce.number().int().positive().default(5000),
@@ -32,11 +37,11 @@ const envSchema = z.object({
   // Number of proxies in front of the app. Keep 0 when the app is reached directly.
   TRUST_PROXY: z.coerce.number().int().min(0).default(0),
   CLIENT_DIST: z.string().default('../client/dist'),
-  // The password of every demo account. Only the seed needs it.
-  DEMO_PASSWORD: z
-    .string()
-    .optional()
-    .transform((value) => value || undefined),
+  // The passwords of the five demo logins. Only the seed scripts need them, and they check them.
+  DEMO_ADMIN_PASSWORD: optionalText,
+  DEMO_REGISTRAR_PASSWORD: optionalText,
+  DEMO_TEACHER_PASSWORD: optionalText,
+  DEMO_STUDENT_PASSWORD: optionalText,
   // Demo accounts and the seed stay off in production until this is true.
   ALLOW_DEMO_ACCOUNTS: z
     .enum(['true', 'false', ''], 'must be true or false')

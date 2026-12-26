@@ -14,10 +14,12 @@ A University Management System for course registration, class routine, live QR a
 | Teacher | Run live QR attendance, correct it by hand, see reports, enter and submit marks, write notices to own sections |
 | Admin | Manage accounts, academic setup, sections, routine, exams, dues, results, transcripts, notices, events and analytics |
 | Registrar staff | Issue and revoke transcripts |
-| Everybody | Check a transcript with its QR code, without a login |
+| Everybody | Check a transcript with its QR code, without a login. New students and teachers activate their account |
 
 Some details:
 
+- **Accounts.** The administrator adds students and teachers without a password. Each one gets an activation code that works
+  once and for 14 days, and chooses an own password on the login page. There is exactly one administrator and one registrar.
 - **Routine generator.** One click plans a whole semester in at most 20 seconds, in a worker thread. It never moves locked
   classes, never touches the live routine and explains every class without a place.
 - **QR attendance.** The code changes every 10 seconds and is signed with HMAC-SHA256. One phone marks one student.
@@ -48,8 +50,8 @@ You need Node.js 22.18 or newer and a MongoDB replica set. A free MongoDB Atlas 
    ```
 
 2. Copy `server/.env.example` to `server/.env` and fill in the values below.
-3. Add the demo data. You can run this again at any time. It keeps the records that you added or changed, but it resets
-   the demo accounts:
+3. Add the demo data. You can run this again at any time. It keeps the records that you added or changed, and it never
+   changes the password or the activation of an account that exists:
 
    ```bash
    npm run seed
@@ -70,7 +72,8 @@ The app always uses the database `ums`, whatever name the connection string has.
 | `npm run dev` | Starts the API and the client for development |
 | `npm run build` | Checks the types and builds the server and the client |
 | `npm start` | Runs the build. Express serves the client and the API from one address |
-| `npm run seed` | Adds the demo data |
+| `npm run seed` | Adds the demo data that is missing |
+| `npm run seed:passwords` | Sets the demo passwords again, makes all other demo teachers and students "Not activated" and signs them all out |
 
 ## Environment variables
 
@@ -87,7 +90,7 @@ node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"
 | `TRANSCRIPT_SECRET` | Yes | Seals the transcripts. 32 or more random characters, different from the one above. Never change it later |
 | `PUBLIC_APP_URL` | In production | The https address of the app. QR codes use it |
 | `NODE_ENV` | In production | `production` turns on secure cookies and turns off demo accounts |
-| `DEMO_PASSWORD` | For the seed | Password of every demo account, 8 or more characters |
+| `DEMO_ADMIN_PASSWORD`, `DEMO_REGISTRAR_PASSWORD`, `DEMO_TEACHER_PASSWORD`, `DEMO_STUDENT_PASSWORD` | For the seed | Four different passwords of the demo logins, each with 10 or more characters, a letter and a number |
 | `ALLOW_DEMO_ACCOUNTS` | No | `true` allows the seed and demo accounts in production. The default is `false` |
 | `TRUST_PROXY` | No | Number of proxies in front of the app. The default is 0 |
 | `PORT` | No | Port of the server. The default is 5000 |
@@ -96,14 +99,21 @@ node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"
 
 ## Demo accounts
 
-They exist after `npm run seed`. The password is your own `DEMO_PASSWORD`.
+They exist after `npm run seed`. Only these five have a password. It is in your own `server/.env`:
 
-| Tab | Login | Role |
+| Tab | Login | Password |
 | --- | --- | --- |
-| Admin | `admin` | Administrator |
-| Admin | `registrar` | Registrar staff |
-| Teacher | `t-1001` | Teacher |
-| Student | `232-115-001` | Student |
+| Admin | `admin` | `DEMO_ADMIN_PASSWORD` |
+| Admin | `registrar` | `DEMO_REGISTRAR_PASSWORD` |
+| Teacher | `t-1001` | `DEMO_TEACHER_PASSWORD` |
+| Student | `232-115-001`, `232-115-003` | `DEMO_STUDENT_PASSWORD` |
+
+All other demo teachers and students are "Not activated". To use one, sign in as `admin`, open **Users**, choose
+**New code** and open **Activate your account** on the login page.
+
+After a change of these settings, or when the database is older than them, run `npm run seed:passwords`. It also takes the
+password away from every other demo teacher and student, even if you activated one. People with another email address than
+the demo one stay as they are.
 
 ## Scanning with a phone
 

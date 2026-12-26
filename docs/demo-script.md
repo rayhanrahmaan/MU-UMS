@@ -2,7 +2,8 @@
 
 ## Before you start
 
-1. Run `npm run seed`. Open the app through its https address, so the phone can scan.
+1. Run `npm run seed`, then `npm run seed:passwords`. The second one makes sure that the logins below have the passwords
+   from `server/.env`. Restart the app after it. Open the app through its https address, so the phone can scan.
 2. Open three browser windows and sign in: `t-1001` (teacher), `admin`, and `232-115-003` (student). Use a different
    browser or profile for each one, because windows of one profile share a login.
 3. On the phone, sign in as `232-115-001`.

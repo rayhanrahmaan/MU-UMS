@@ -69,7 +69,7 @@ Montserrat variable, self-hosted. Body text is 15px with a line height of 1.55.
 
 ## Scope
 
-- `.app-shell` wraps the signed-in area and the password page. It changes the tokens there.
+- `.app-shell` wraps the signed-in area, the password page and the activation page. It changes the tokens there.
 - The Tailwind variant `app:` styles a shared component only inside `.app-shell`. Use it when the login page
   needs the old look of the same component.
 
@@ -248,6 +248,8 @@ search, filters and rows inside a form.
 - Error: light red fill, crimson border and a short message. One line below each field is always kept free
   for the hint, warning or error, so the form does not move. The login password keeps two lines.
 - Passwords have a show button and a Caps Lock warning.
+- A new password has a strength meter below it: four steps in crimson, amber, blue or green, and always the word next to
+  them. It is typed twice.
 - Keyboard focus on buttons and links is a 3px blue outline, or white on navy.
 
 ## Login card
@@ -255,6 +257,7 @@ search, filters and rows inside a form.
 - Looks like an ID card: 18px radius, deep navy shadow, no border, navy header with crimson and grey stripes.
 - Role tabs have no box: icon above label, a thin line below the row and a 4px crimson line that slides.
   Left, Right, Home and End switch tabs.
+- Below the button: "First time here?" with a blue link to the activation page, then the line about a forgotten password.
 - A valid student ID shows a green check. An error shakes the card 4px.
 
 ## Footer
@@ -299,5 +302,6 @@ search, filters and rows inside a form.
 
 ## Words
 
-- Name the thing and the action: "Add cohort", "Reset password". Avoid "Submit" and "OK".
-- Keep one word per thing: sign in, archive, deactivate, temporary password.
+- Name the thing and the action: "Add cohort", "Create new code". Avoid "Submit" and "OK".
+- Keep one word per thing: sign in, archive, deactivate, reactivate, activation code. "Activate" is only for
+  the first use of an account with a code.
