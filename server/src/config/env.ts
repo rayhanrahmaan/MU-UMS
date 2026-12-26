@@ -19,6 +19,9 @@ const envSchema = z.object({
   JWT_ACCESS_SECRET: z
     .string({ error: 'is missing. Use a random value of 32 or more characters' })
     .min(32, 'must have at least 32 characters'),
+  TRANSCRIPT_SECRET: z
+    .string({ error: 'is missing. Use a random value of 32 or more characters' })
+    .min(32, 'must have at least 32 characters'),
   ACCESS_TOKEN_MINUTES: z.coerce.number().int().positive().default(15),
   REFRESH_TOKEN_DAYS: z.coerce.number().int().positive().default(7),
   // The address that phones open from the attendance QR code. Only the origin is used.

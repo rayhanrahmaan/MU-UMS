@@ -9,6 +9,7 @@ export * from './campusTime';
 export * from './attendance';
 export * from './audit';
 export * from './results';
+export * from './transcript';
 export * from './registration';
 export * from './socketEvents';
 export * from './types';
