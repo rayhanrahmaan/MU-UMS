@@ -16,6 +16,9 @@ const AttendancePage = lazy(() =>
 const AttendPage = lazy(() =>
   import('./features/attendance/AttendPage').then((module) => ({ default: module.AttendPage })),
 );
+const DocumentsPage = lazy(() =>
+  import('./features/documents/DocumentsPage').then((module) => ({ default: module.DocumentsPage })),
+);
 const MarksheetPage = lazy(() =>
   import('./features/results/MarksheetPage').then((module) => ({ default: module.MarksheetPage })),
 );
@@ -46,6 +49,15 @@ const SectionsPage = lazy(() =>
 const SessionPage = lazy(() =>
   import('./features/attendance/SessionPage').then((module) => ({ default: module.SessionPage })),
 );
+const StudentTranscriptPage = lazy(() =>
+  import('./features/transcripts/StudentTranscriptPage').then((module) => ({ default: module.StudentTranscriptPage })),
+);
+const TranscriptsPage = lazy(() =>
+  import('./features/transcripts/TranscriptsPage').then((module) => ({ default: module.TranscriptsPage })),
+);
+const VerifyPage = lazy(() =>
+  import('./features/transcripts/VerifyPage').then((module) => ({ default: module.VerifyPage })),
+);
 const UsersPage = lazy(() => import('./features/users/UsersPage').then((module) => ({ default: module.UsersPage })));
 
 export function App() {
@@ -56,6 +68,8 @@ export function App() {
         <Route path="/change-password" element={<ChangePasswordPage />} />
         {/* The address inside the QR code. The page itself sends guests to the login. */}
         <Route path="/attend" element={<AttendPage />} />
+        {/* The address inside the QR code of a transcript. Everybody can open it. */}
+        <Route path="/verify/:token?" element={<VerifyPage />} />
         {/* Outside the app layout, because it fills the whole screen. */}
         <Route
           path="/attendance/:id/live"
@@ -84,6 +98,7 @@ export function App() {
             <Route path="results" element={<ResultsPage />} />
           </Route>
           <Route element={<RequireUser roles={['student']} />}>
+            <Route path="documents" element={<DocumentsPage />} />
             <Route path="planner" element={<PlannerPage />} />
             <Route path="registration" element={<RegistrationPage />} />
           </Route>
@@ -92,6 +107,10 @@ export function App() {
             <Route path="reports/:section?" element={<ReportsPage />} />
             <Route path="marks" element={<MarksListPage />} />
             <Route path="marks/:id" element={<MarksheetPage />} />
+          </Route>
+          <Route element={<RequireUser roles={['admin', 'staff']} />}>
+            <Route path="transcripts" element={<TranscriptsPage />} />
+            <Route path="transcripts/:student" element={<StudentTranscriptPage />} />
           </Route>
           <Route element={<RequireUser roles={['admin']} />}>
             <Route path="results/:id" element={<MarksheetPage />} />

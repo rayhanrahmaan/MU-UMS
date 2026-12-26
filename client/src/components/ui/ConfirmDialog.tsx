@@ -9,6 +9,8 @@ interface ConfirmDialogProps {
   title: string;
   confirmLabel: string;
   busyLabel: string;
+  /** True while something is missing that the action needs. */
+  isBlocked?: boolean;
   /** The dialog stays open and shows the error when this fails. */
   onConfirm: () => Promise<unknown>;
   onClose: () => void;
@@ -16,7 +18,15 @@ interface ConfirmDialogProps {
 }
 
 /** Asks before an action that changes something for other people. */
-export function ConfirmDialog({ title, confirmLabel, busyLabel, onConfirm, onClose, children }: ConfirmDialogProps) {
+export function ConfirmDialog({
+  title,
+  confirmLabel,
+  busyLabel,
+  isBlocked = false,
+  onConfirm,
+  onClose,
+  children,
+}: ConfirmDialogProps) {
   const [error, setError] = useState<unknown>(null);
   const [isBusy, setIsBusy] = useState(false);
 
@@ -48,6 +58,7 @@ export function ConfirmDialog({ title, confirmLabel, busyLabel, onConfirm, onClo
           type="button"
           status={isBusy ? 'loading' : 'idle'}
           busyLabel={busyLabel}
+          disabled={isBlocked}
           onClick={() => void confirm()}
           className="sm:w-64"
         >

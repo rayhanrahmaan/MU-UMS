@@ -1,14 +1,46 @@
+import { useQuery } from '@tanstack/react-query';
+import type { Page, TranscriptDto } from '@ums/shared';
 import { Banner, BannerFacts } from '@/components/layout/Banner';
 import { roleLabels } from '@/components/layout/navigation';
 import { Badge } from '@/components/ui/Badge';
+import { MainLink } from '@/components/ui/ButtonLink';
 import { Card } from '@/components/ui/Card';
 import { CardTitle } from '@/components/ui/Heading';
+import { Row, RowList } from '@/components/ui/Row';
 import { EmptyState, ErrorState, LoadingRows } from '@/components/ui/States';
 import { useCurrentUser } from '@/features/auth/AuthProvider';
-import { formatDay } from '@/lib/format';
+import { transcriptLabels } from '@/features/transcripts/transcriptView';
+import { api } from '@/lib/api';
+import { formatDay, formatMoment } from '@/lib/format';
 import { windowLabels, windowOf } from '@/lib/registrationWindow';
 import { useActiveSemester } from '@/lib/semester';
 import { SemesterMeter } from './SemesterMeter';
+
+function NewestTranscripts() {
+  const query = useQuery({
+    queryKey: ['transcripts', 'list', 'newest'],
+    queryFn: () => api<Page<TranscriptDto>>('/transcripts', { query: { pageSize: 5 } }),
+  });
+  if (query.isPending) return <LoadingRows rows={3} />;
+  if (query.isError) return <ErrorState error={query.error} onRetry={() => void query.refetch()} />;
+  if (query.data.items.length === 0) return <EmptyState title="No transcript is issued yet" />;
+  return (
+    <RowList>
+      {query.data.items.map((item) => (
+        <Row
+          key={item.id}
+          title={item.student.name}
+          detail={
+            <span className="tabular-nums">
+              {item.serial}, {formatMoment(item.issuedAt)}
+            </span>
+          }
+          end={<Badge tone={transcriptLabels[item.status].tone}>{transcriptLabels[item.status].label}</Badge>}
+        />
+      ))}
+    </RowList>
+  );
+}
 
 export function StaffDashboard() {
   const { name, email, role } = useCurrentUser();
@@ -49,11 +81,24 @@ export function StaffDashboard() {
     <>
       <Banner title={name} intro={roleLabels[role]}>
         <BannerFacts facts={[['Email', email]]} />
+        <div className="mt-5">
+          <MainLink to="/app/transcripts" isOnNavy>
+            Find a student
+          </MainLink>
+        </div>
       </Banner>
-      <Card labelledBy="semester-title" className="max-w-2xl">
-        <CardTitle id="semester-title">{semester.data?.name ?? 'Semester'}</CardTitle>
-        <div className="mt-5">{renderSemester()}</div>
-      </Card>
+      <div className="grid items-start gap-[22px] lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
+        <Card labelledBy="transcripts-title">
+          <CardTitle id="transcripts-title">Newest transcripts</CardTitle>
+          <div className="mt-3">
+            <NewestTranscripts />
+          </div>
+        </Card>
+        <Card labelledBy="semester-title">
+          <CardTitle id="semester-title">{semester.data?.name ?? 'Semester'}</CardTitle>
+          <div className="mt-5">{renderSemester()}</div>
+        </Card>
+      </div>
     </>
   );
 }

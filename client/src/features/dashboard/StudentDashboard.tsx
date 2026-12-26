@@ -12,6 +12,7 @@ import { useOwnAttendance } from '@/features/attendance/queries';
 import { useCurrentUser } from '@/features/auth/AuthProvider';
 import { api } from '@/lib/api';
 import { windowText } from '@/lib/registrationWindow';
+import { DocumentsCard } from './DocumentsCard';
 import { CardLink, DayCard, WeekCard } from './RoutineCards';
 import { TrendChart } from './TrendChart';
 
@@ -153,6 +154,7 @@ export function StudentDashboard() {
         </div>
         <div className="space-y-[22px]">
           <AttendanceCard />
+          <DocumentsCard />
           <SemesterCard />
           <WeekCard />
         </div>

@@ -5,10 +5,12 @@ import {
   CalendarDays,
   ChartLine,
   ClipboardPen,
+  FileText,
   GraduationCap,
   Layers,
   LayoutDashboard,
   QrCode,
+  ScrollText,
   UserCheck,
   Users,
   type LucideIcon,
@@ -33,6 +35,8 @@ export interface NavGroup {
 const dashboard: NavItem = { to: '/app', label: 'Dashboard', shortLabel: 'Home', icon: LayoutDashboard, isExact: true };
 const ownRoutine: NavItem = { to: '/app/routine', label: 'My routine', shortLabel: 'Routine', icon: CalendarDays };
 
+const transcripts: NavItem = { to: '/app/transcripts', label: 'Transcripts', shortLabel: 'Transcripts', icon: ScrollText };
+
 /** Only pages that work. Add a page here when its step is built. */
 export const navigation: Record<Role, NavGroup[]> = {
   admin: [
@@ -48,6 +52,7 @@ export const navigation: Record<Role, NavGroup[]> = {
       title: 'Records',
       items: [
         { to: '/app/results', label: 'Results', shortLabel: 'Results', icon: GraduationCap },
+        transcripts,
         { to: '/app/users', label: 'Users', shortLabel: 'Users', icon: Users },
         { to: '/app/academics', label: 'Academic setup', shortLabel: 'Setup', icon: Building2 },
       ],
@@ -75,10 +80,14 @@ export const navigation: Record<Role, NavGroup[]> = {
         { to: '/app/attendance', label: 'Attendance', shortLabel: 'Attendance', icon: UserCheck },
         { to: '/app/results', label: 'Results', shortLabel: 'Results', icon: GraduationCap },
         { to: '/app/planner', label: 'CGPA planner', shortLabel: 'Planner', icon: Calculator },
+        { to: '/app/documents', label: 'Documents', shortLabel: 'Documents', icon: FileText },
       ],
     },
   ],
-  staff: [{ title: 'Overview', items: [dashboard] }],
+  staff: [
+    { title: 'Overview', items: [dashboard] },
+    { title: 'Records', items: [transcripts] },
+  ],
 };
 
 /** The first four pages of a role. The menu holds the rest. */

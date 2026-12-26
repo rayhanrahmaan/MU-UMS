@@ -40,7 +40,8 @@ export const setSessionEndedHandler = (handler: () => void) => {
   onSessionEnded = handler;
 };
 
-async function send<T>(path: string, { method = 'GET', body, query }: RequestOptions): Promise<T> {
+/** Sends one request. Every answer that is not a success becomes an `ApiError`. */
+async function request(path: string, { method = 'GET', body, query }: RequestOptions): Promise<Response> {
   const search = query ? `?${new URLSearchParams(Object.entries(query).map(([key, value]) => [key, String(value)]))}` : '';
   const headers = new Headers();
   if (accessToken) headers.set('Authorization', `Bearer ${accessToken}`);
@@ -58,15 +59,23 @@ async function send<T>(path: string, { method = 'GET', body, query }: RequestOpt
     throw new ApiError(0, 'NETWORK', 'The server cannot be reached. Check your connection and try again');
   }
 
-  const payload = (await response.json().catch(() => null)) as { data: T } | ApiErrorBody | null;
-  if (response.ok && payload && 'data' in payload) return payload.data;
-  const error = payload && 'error' in payload ? payload.error : null;
+  if (response.ok) return response;
+  const payload = (await response.json().catch(() => null)) as ApiErrorBody | null;
   throw new ApiError(
     response.status,
-    error?.code ?? 'UNKNOWN',
-    error?.message ?? 'The server did not answer correctly. Please try again',
-    error?.details,
+    payload?.error?.code ?? 'UNKNOWN',
+    payload?.error?.message ?? UNCLEAR_ANSWER,
+    payload?.error?.details,
   );
+}
+
+const UNCLEAR_ANSWER = 'The server did not answer correctly. Please try again';
+
+async function send<T>(path: string, options: RequestOptions): Promise<T> {
+  const response = await request(path, options);
+  const payload = (await response.json().catch(() => null)) as { data: T } | null;
+  if (payload && 'data' in payload) return payload.data;
+  throw new ApiError(response.status, 'UNKNOWN', UNCLEAR_ANSWER);
 }
 
 let pendingRefresh: Promise<SessionDto | null> | null = null;
@@ -87,9 +96,15 @@ export function refreshSession(): Promise<SessionDto | null> {
   return pendingRefresh;
 }
 
-export async function api<T>(path: string, options: RequestOptions = {}): Promise<T> {
+export const api = <T>(path: string, options: RequestOptions = {}) => withSession(() => send<T>(path, options));
+
+/** Loads a file, such as a PDF. */
+export const apiFile = (path: string) => withSession(async () => (await request(path, {})).blob());
+
+/** Runs a request, and once more with a new access token when the old one has expired. */
+async function withSession<T>(run: () => Promise<T>): Promise<T> {
   try {
-    return await send<T>(path, options);
+    return await run();
   } catch (error) {
     if (!(error instanceof ApiError) || error.status !== 401) throw error;
     if (error.code === 'TOKEN_INVALID') {
@@ -97,7 +112,7 @@ export async function api<T>(path: string, options: RequestOptions = {}): Promis
         if (refreshError instanceof ApiError && refreshError.status === 401) return null;
         throw refreshError;
       });
-      if (session) return send<T>(path, options);
+      if (session) return run();
     } else if (error.code !== 'SESSION_ENDED' && error.code !== 'UNAUTHORIZED') {
       throw error;
     }
