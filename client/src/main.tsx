@@ -3,7 +3,6 @@ import { createRoot } from 'react-dom/client';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { BrowserRouter } from 'react-router';
 import { App } from './App';
-import { ProjectNotice } from './components/layout/ProjectNotice';
 import { university } from './config/university.js';
 import { ToastProvider } from './components/ui/Toast';
 import { AuthProvider } from './features/auth/AuthProvider';
@@ -14,7 +13,6 @@ document.title = `${university.shortName} ${university.systemShortName} - ${univ
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <ProjectNotice />
     <QueryClientProvider client={queryClient}>
       <BrowserRouter>
         <AuthProvider>

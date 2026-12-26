@@ -3,6 +3,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { CircleCheck, Clock, LoaderCircle, ScanLine, TriangleAlert, type LucideIcon } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router';
 import type { ScanResultDto } from '@ums/shared';
+import { ProjectNotice } from '@/components/layout/ProjectNotice';
 import { PublicHeader } from '@/components/layout/PublicHeader';
 import { MainLink } from '@/components/ui/ButtonLink';
 import { Card } from '@/components/ui/Card';
@@ -175,6 +176,7 @@ export function AttendPage() {
         <div className="mx-auto max-w-[480px] px-4 py-8">
           <PageHeader title="Attendance" />
           <Card>{renderContent()}</Card>
+          <ProjectNotice />
         </div>
       </main>
     </>

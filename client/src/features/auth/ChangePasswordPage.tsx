@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Navigate, useNavigate } from 'react-router';
 import { PASSWORD_MIN_LENGTH } from '@ums/shared';
+import { ProjectNotice } from '@/components/layout/ProjectNotice';
 import { PublicHeader } from '@/components/layout/PublicHeader';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
@@ -97,6 +98,7 @@ export function ChangePasswordPage() {
               </div>
             </form>
           </Card>
+          <ProjectNotice />
         </div>
       </main>
     </>

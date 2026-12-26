@@ -7,6 +7,7 @@ import { useCurrentUser } from '@/features/auth/AuthProvider';
 import { useActiveSemester } from '@/lib/semester';
 import { BottomBar } from './BottomBar';
 import { roleLabels } from './navigation';
+import { ProjectNotice } from './ProjectNotice';
 import { Sidebar } from './Sidebar';
 
 const COLLAPSED_KEY = 'ums-menu-collapsed';
@@ -38,7 +39,7 @@ function TopBar({ menuButton, onOpenMenu }: { menuButton: RefObject<HTMLButtonEl
   const semesterText = semester.isPending ? 'Loading' : (semester.data?.name ?? 'No active semester');
 
   return (
-    <div className="sticky top-0 z-20 bg-white shadow-[0_6px_20px_-14px_rgb(20_27_77/0.35)] lg:top-7">
+    <div className="sticky top-0 z-20 bg-white shadow-[0_6px_20px_-14px_rgb(20_27_77/0.35)]">
       <div className="flex h-16 items-center gap-3 px-4 md:px-8">
         <button
           ref={menuButton}
@@ -101,6 +102,7 @@ export function AppLayout() {
           <Suspense key={pathname.split('/')[2] ?? ''} fallback={<LoadingRows />}>
             <Outlet />
           </Suspense>
+          <ProjectNotice />
         </main>
         <BottomBar />
       </div>

@@ -119,6 +119,6 @@ export const university = {
     mark: 'SPECIMEN',
   },
 
-  projectNotice:
-    'Student project, not an official Metropolitan University service. Never enter your real MU password.',
+  // The website shows it once per page, at the bottom.
+  projectNotice: 'Student project, not an official Metropolitan University service.',
 };

@@ -100,7 +100,7 @@ export function GradePlan({ data, plan, onPlan }: GradePlanProps) {
       >
         Plan your grades
       </CardTitle>
-      <div className="sticky top-16 z-10 -mx-1 bg-white px-1 py-4 lg:top-[92px]">
+      <div className="sticky top-16 z-10 -mx-1 bg-white px-1 py-4">
         <Projection data={data} plan={plan} />
       </div>
       <ul className="mt-2 divide-y divide-[#edf0f7]">

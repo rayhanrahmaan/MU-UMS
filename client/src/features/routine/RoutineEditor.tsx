@@ -335,7 +335,7 @@ export function RoutineEditor({ initial }: { initial: RoutineBoardDto }) {
           />
         </Card>
 
-        <Card className="2xl:sticky 2xl:top-28">
+        <Card className="2xl:sticky 2xl:top-21">
           <CardTitle>Without a place</CardTitle>
           {visibleUnplaced.length === 0 ? (
             <p className="mt-5 flex items-start gap-2 font-semibold text-positive">

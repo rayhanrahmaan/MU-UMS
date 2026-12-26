@@ -88,11 +88,12 @@ Montserrat variable, self-hosted. Body text is 15px with a line height of 1.55.
 
 - Use the named breakpoints (`sm`, `md`, `lg`, `xl`). A breakpoint in px can lose to them, because
   they are in rem and Tailwind does not sort the two units together.
-- White top bar, 64px high. The project notice stays above it on wide screens.
-- Something sticky inside a page uses `top-28` on wide screens. At the bottom it must clear the bottom bar on phones.
+- White top bar, 64px high, at the very top of the window. The sidebar has the full window height.
+- Something sticky inside a page uses `top-21` on wide screens, or `top-16` when it touches the top bar. At the bottom it must clear the bottom bar on phones.
 - Tables: header row in the page colour, 16px above and below each row, light blue row hover, actions on the right.
   Below 768px each row is a card with its actions at the bottom.
-- The project notice shows on every page.
+- The project notice shows once per page, as one small line at the bottom: in the bottom bar of the footer on public
+  pages, and after the content in grey (`ProjectNotice`) on signed-in pages. Never on top and never in a document.
 
 ## Dashboards
 
@@ -170,8 +171,8 @@ Always add text. Use `Badge` for labels and `ProgressBar` for bars, with the num
 
 - All papers come from `LetterheadPdf` in `server/src/documents`: A4, 42pt margins, Montserrat, logo on the left and
   slanted stripes in the top right corner. Text never goes over the stripes.
-- Behind the text: the logo at 7% and the word SPECIMEN at 11%. A solid SPECIMEN label stands next to the title too.
-- Later pages have a small header with the title, student and serial. Every page has the project notice and its number.
+- Behind the text: the logo at 7% and one diagonal SPECIMEN per page, thin and light grey (#CDD2DC). No other mark.
+- Later pages have a small header with the title, student and serial. Every page has its number.
 - A table title never stands alone at the end of a page. The last row stays with its totals, and the signature with
   the block above it. After a page break the table title comes again with "continued".
 - Public check page: valid is solid green, superseded amber with a border, revoked solid crimson, not found white with

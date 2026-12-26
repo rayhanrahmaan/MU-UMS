@@ -135,7 +135,7 @@ export function Sidebar({ isOpen, onClose, isCollapsed, onToggleCollapsed }: Sid
       <aside
         className={cx(
           'on-navy fixed inset-y-0 left-0 z-40 flex w-64 shrink-0 flex-col bg-navy text-white transition-[translate,visibility,width]',
-          'lg:visible lg:sticky lg:top-7 lg:h-[calc(100dvh-1.75rem)] lg:translate-x-0',
+          'lg:visible lg:sticky lg:h-dvh lg:translate-x-0',
           isCollapsed && 'lg:w-[78px]',
           isOpen ? 'visible translate-x-0' : 'invisible -translate-x-full',
         )}

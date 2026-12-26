@@ -11,13 +11,15 @@ const fontFile = (folder: string) =>
   require.resolve(`@expo-google-fonts/montserrat/${folder}/Montserrat_${folder}.ttf`);
 
 /** Montserrat with Latin, Vietnamese and Cyrillic letters. */
-const fonts = { medium: '500Medium', semibold: '600SemiBold', bold: '700Bold', extrabold: '800ExtraBold' };
+const fonts = { light: '300Light', medium: '500Medium', semibold: '600SemiBold', bold: '700Bold', extrabold: '800ExtraBold' };
 export type FontName = keyof typeof fonts;
 
 export const colors = {
   navy: '#141B4D',
   crimson: '#E31E24',
   grey: '#A9AEB9',
+  /** Light enough to read text on it, dark enough to show in print. */
+  mark: '#CDD2DC',
   slate: '#525252',
   line: '#D5DAE6',
   fill: '#F1F3F9',
@@ -82,7 +84,7 @@ export class LetterheadPdf {
       margins: { top: 0, right: 0, bottom: 0, left: 0 },
       autoFirstPage: false,
       bufferPages: true,
-      info: { Title: options.runningTitle, Author: university.name, Subject: university.projectNotice },
+      info: { Title: options.runningTitle, Author: university.name },
     });
     this.finished = new Promise((done, fail) => {
       this.doc.on('data', (chunk: Buffer) => this.chunks.push(chunk));
@@ -172,9 +174,8 @@ export class LetterheadPdf {
     doc.restore();
 
     doc.save();
-    doc.opacity(0.11);
     doc.rotate(-52, { origin: [PAGE.width / 2, PAGE.height / 2] });
-    this.use({ size: 104, font: 'extrabold', color: colors.crimson });
+    this.use({ size: 104, font: 'light', color: colors.mark });
     const { mark } = university.documents;
     doc.text(mark, (PAGE.width - doc.widthOfString(mark)) / 2, PAGE.height / 2 - 62, { lineBreak: false });
     doc.restore();
@@ -197,17 +198,7 @@ export class LetterheadPdf {
     this.line(94, colors.navy, 1.2);
     this.band(PAGE.margin, 6, 112, 18, colors.crimson);
     this.use({ size: 18, font: 'extrabold', color: colors.navy });
-    const titleX = PAGE.margin + 20;
-    const titleWidth = this.widthOf(options.title);
-    doc.text(options.title, titleX, 110, { lineBreak: false, features: ['tnum'] });
-
-    // The mark is also a solid label, because a faint watermark can disappear on a copy.
-    const { mark } = university.documents;
-    this.use({ size: 8, font: 'extrabold', color: colors.crimson });
-    const markWidth = this.widthOf(mark) + 14;
-    const markX = titleX + titleWidth + 12;
-    doc.roundedRect(markX, 114, markWidth, 15, 3).lineWidth(1).strokeColor(colors.crimson).stroke();
-    doc.text(mark, markX + 7, 117, { lineBreak: false, features: ['tnum'] });
+    doc.text(options.title, PAGE.margin + 20, 110, { lineBreak: false, features: ['tnum'] });
     this.y = 146;
   }
 
@@ -315,8 +306,7 @@ export class LetterheadPdf {
     for (let index = 0; index < count; index += 1) {
       this.doc.switchToPage(start + index);
       this.line(top);
-      this.write(university.projectNotice, PAGE.margin, top + 6, CONTENT_WIDTH - 70, { size: 6.5, font: 'semibold' });
-      this.write(this.options.footerNote, PAGE.margin, top + 16, CONTENT_WIDTH - 70, { size: 6.5 });
+      this.write(this.options.footerNote, PAGE.margin, top + 6, CONTENT_WIDTH - 70, { size: 7 });
       this.write(`Page ${index + 1} of ${count}`, PAGE.width - PAGE.margin - 66, top + 6, 66, {
         size: 7.5,
         font: 'bold',

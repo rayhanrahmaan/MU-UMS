@@ -118,7 +118,7 @@ export function RegistrationPage() {
 
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
         {/* The week stays in view. On a phone it is smaller, and it scrolls away when the screen is very low. */}
-        <Card className="z-10 max-lg:p-4 max-lg:shadow-raised lg:sticky lg:top-28 lg:order-last max-lg:[@media(min-height:640px)]:sticky max-lg:[@media(min-height:640px)]:top-[72px]">
+        <Card className="z-10 max-lg:p-4 max-lg:shadow-raised lg:sticky lg:top-21 lg:order-last max-lg:[@media(min-height:640px)]:sticky max-lg:[@media(min-height:640px)]:top-[72px]">
           <CreditMeter used={credits.used} max={credits.max} extra={extraCredits} />
           <div className="mt-3 mb-3 lg:mt-7 lg:mb-4">
             <div className="max-lg:sr-only">

@@ -1,10 +1,7 @@
 import { university } from '@/config/university.js';
+import { cx } from '@/lib/cx';
 
-/** Always visible, on every page. */
-export function ProjectNotice() {
-  return (
-    <p role="note" className="project-notice bg-slate px-4 py-1.5 text-center text-xs font-semibold text-white">
-      {university.projectNotice}
-    </p>
-  );
+/** The last line of every signed-in page. Public pages show the same text in the footer. */
+export function ProjectNotice({ className = 'mt-10 text-[13px] text-slate' }: { className?: string }) {
+  return <p className={cx('text-center', className)}>{university.projectNotice}</p>;
 }

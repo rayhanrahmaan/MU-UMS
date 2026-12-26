@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { Maximize, Minimize, Moon, Sun, UserPen, Wifi, WifiOff, type LucideIcon } from 'lucide-react';
 import { Link, useParams } from 'react-router';
 import { LATE_AFTER_MINUTES, QR_WINDOW_SECONDS, type AttendanceSessionDetailDto } from '@ums/shared';
+import { ProjectNotice } from '@/components/layout/ProjectNotice';
 import { Button } from '@/components/ui/Button';
 import { MainLink } from '@/components/ui/ButtonLink';
 import { QrCode } from '@/components/ui/QrCode';
@@ -206,11 +207,12 @@ export function ProjectorPage() {
   const shell = (children: ReactNode) => (
     <main
       className={cx(
-        'app-shell flex min-h-[calc(100dvh-1.75rem)] flex-col px-4 py-5 md:px-8 lg:h-[calc(100dvh-1.75rem)]',
+        'app-shell flex min-h-dvh flex-col px-4 py-5 md:px-8 lg:h-dvh',
         isDark ? 'on-navy bg-navy-deep! text-white' : 'text-navy',
       )}
     >
       {children}
+      <ProjectNotice className={cx('mt-2 text-xs', isDark ? 'text-white/75' : 'text-slate')} />
     </main>
   );
 
@@ -222,6 +224,7 @@ export function ProjectorPage() {
         <div className="flex justify-center">
           <MainLink to="/app/attendance">Back to live attendance</MainLink>
         </div>
+        <ProjectNotice />
       </main>
     );
   }

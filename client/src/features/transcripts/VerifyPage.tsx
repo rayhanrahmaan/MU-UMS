@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Ban, Link2, RefreshCw, SearchX, ShieldAlert, ShieldCheck, type LucideIcon } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router';
 import type { VerificationDto } from '@ums/shared';
+import { PublicFooter } from '@/components/layout/PublicFooter';
 import { PublicHeader } from '@/components/layout/PublicHeader';
 import { Card } from '@/components/ui/Card';
 import { Field } from '@/components/ui/Field';
@@ -177,18 +178,24 @@ function Verification({ token }: { token: string }) {
   );
 }
 
+const footerLinks = [
+  { href: '/', label: 'Sign in' },
+  { href: '/verify', label: 'Check a transcript' },
+];
+
 /** Public page behind the QR code of a transcript. It works without a login. */
 export function VerifyPage() {
   const { token } = useParams();
   return (
     <>
       <PublicHeader />
-      <main className="app-shell min-h-dvh">
+      <main className="app-shell min-h-[60vh]">
         <div className="mx-auto max-w-[860px] px-4 py-8 md:px-8">
           <PageHeader title="Transcript check" description={university.name} />
           <div className="space-y-[22px]">{token ? <Verification key={token} token={token} /> : <CodeForm />}</div>
         </div>
       </main>
+      <PublicFooter links={footerLinks} />
     </>
   );
 }

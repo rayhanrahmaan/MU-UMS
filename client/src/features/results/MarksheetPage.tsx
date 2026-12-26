@@ -112,7 +112,7 @@ function EditableSheet({ sheet, onAction }: SheetProps) {
   const isSettled = saveState.step === 'idle' || saveState.step === 'saved';
   return (
     <>
-      <div className="sticky top-16 z-10 -mx-2 mt-5 flex flex-col gap-3 bg-white px-2 py-3 sm:flex-row sm:items-center sm:justify-between lg:top-[92px]">
+      <div className="sticky top-16 z-10 -mx-2 mt-5 flex flex-col gap-3 bg-white px-2 py-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0 text-sm">
           <SaveSign state={saveState} onRetry={() => void flush()} />
           <p aria-live="polite" className={cx('mt-1 text-[13px]', invalid && 'font-semibold text-crimson-dark')}>
