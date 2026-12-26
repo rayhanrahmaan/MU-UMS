@@ -18,6 +18,9 @@ export const cohorts = [
   { label: 'CSE-59-B', batch: 59, program: CSE, size: 40, intake: '232', firstSerial: 41, students: 12 },
   { label: 'CSE-60-A', batch: 60, program: CSE, size: 40, intake: '241', firstSerial: 1, students: 12 },
   { label: 'CSE-61-A', batch: 61, program: CSE, size: 35, intake: '251', firstSerial: 1, students: 10 },
+  // Without students. They only fill the large draft of the routine generator.
+  { label: 'CSE-58-A', batch: 58, program: CSE, size: 40, intake: '223', firstSerial: 1, students: 0 },
+  { label: 'CSE-62-A', batch: 62, program: CSE, size: 40, intake: '253', firstSerial: 1, students: 0 },
 ];
 
 /** Students added after the first version of the demo. They come last, so nobody else gets a new name. */
@@ -60,6 +63,15 @@ export const courses: SeedCourse[] = [
   { code: 'CSE-331', title: 'Operating Systems', credits: 3, department: 'CSE', prerequisites: ['CSE-211'], meetings: [theory()] },
   { code: 'CSE-341', title: 'Computer Networks', credits: 3, department: 'CSE', meetings: [theory()] },
   { code: 'CSE-411', title: 'Artificial Intelligence', credits: 3, department: 'CSE', prerequisites: ['CSE-311'], meetings: [theory()] },
+  { code: 'CSE-122', title: 'Computer Fundamentals Lab', credits: 1.5, department: 'CSE', meetings: [lab()] },
+  { code: 'CSE-412', title: 'Artificial Intelligence Lab', credits: 1.5, department: 'CSE', meetings: [lab()] },
+  { code: 'CSE-421', title: 'Software Engineering', credits: 3, department: 'CSE', meetings: [theory()] },
+  { code: 'CSE-431', title: 'Computer Graphics', credits: 3, department: 'CSE', meetings: [theory()] },
+  { code: 'CSE-432', title: 'Computer Graphics Lab', credits: 1.5, department: 'CSE', meetings: [lab()] },
+  { code: 'CSE-441', title: 'Compiler Design', credits: 3, department: 'CSE', meetings: [theory()] },
+  { code: 'CSE-451', title: 'Machine Learning', credits: 3, department: 'CSE', meetings: [theory()] },
+  { code: 'CSE-452', title: 'Machine Learning Lab', credits: 1.5, department: 'CSE', meetings: [lab()] },
+  { code: 'CSE-461', title: 'Information Security', credits: 3, department: 'CSE', meetings: [theory()] },
   { code: 'ENG-101', title: 'English for Academic Purposes', credits: 3, department: 'ENG', meetings: [theory()] },
   { code: 'ECO-201', title: 'Engineering Economics', credits: 2, department: 'ECO', meetings: [theory(1)] },
 ];
@@ -87,6 +99,7 @@ interface SeedSemester {
 export const semesters: SeedSemester[] = [
   { term: 'summer', year: 2026, startDate: '2026-05-17', endDate: '2026-09-10', opensAt: '2026-05-03', closesAt: '2026-05-24' },
   { term: 'autumn', year: 2026, startDate: '2026-09-20', endDate: '2026-12-24', opensAt: '2026-09-06', closesAt: '2026-09-27' },
+  { term: 'summer', year: 2027, startDate: '2027-05-30', endDate: '2027-09-16', opensAt: '2027-05-16', closesAt: '2027-06-06' },
   { term: 'spring', year: 2027, startDate: '2027-01-10', endDate: '2027-05-06', opensAt: '2026-12-20', closesAt: '2027-01-24' },
 ];
 
@@ -230,3 +243,19 @@ export const examTime = { start: '10:00', end: '12:00' };
 
 /** The admit card of this student stays locked. */
 export const studentWithDues = '232-115-003';
+
+/** Six cohorts with 10 weekly classes each: 8 theory classes and 2 labs of two periods. */
+export const bigDraft: {
+  semester: string;
+  sections: [cohort: string, label: string, courses: [code: string, teacher: string][]][];
+} = {
+  semester: 'Summer 2027',
+  sections: [
+    ['CSE-58-A', 'A', [['CSE-441', 'T-1005'], ['CSE-451', 'T-1005'], ['CSE-461', 'T-1005'], ['CSE-421', 'T-1002'], ['CSE-452', 'T-1005'], ['CSE-432', 'T-1001']]],
+    ['CSE-59-A', 'B', [['CSE-411', 'T-1001'], ['CSE-421', 'T-1002'], ['CSE-431', 'T-1004'], ['ENG-101', 'T-1007'], ['CSE-412', 'T-1001'], ['CSE-432', 'T-1002']]],
+    ['CSE-59-B', 'C', [['CSE-411', 'T-1001'], ['CSE-421', 'T-1002'], ['CSE-431', 'T-1004'], ['ENG-101', 'T-1007'], ['CSE-412', 'T-1001'], ['CSE-432', 'T-1003']]],
+    ['CSE-60-A', 'A', [['CSE-311', 'T-1005'], ['CSE-321', 'T-1002'], ['CSE-331', 'T-1003'], ['CSE-341', 'T-1004'], ['CSE-322', 'T-1002'], ['CSE-232', 'T-1006']]],
+    ['CSE-61-A', 'D', [['CSE-211', 'T-1001'], ['CSE-221', 'T-1004'], ['CSE-231', 'T-1006'], ['ENG-101', 'T-1007'], ['CSE-212', 'T-1004'], ['CSE-232', 'T-1006']]],
+    ['CSE-62-A', 'E', [['CSE-111', 'T-1003'], ['CSE-121', 'T-1003'], ['EEE-111', 'T-1006'], ['ENG-101', 'T-1007'], ['CSE-112', 'T-1003'], ['CSE-122', 'T-1003']]],
+  ],
+};

@@ -17,6 +17,7 @@ import { UserModel } from '../modules/users/user.model';
 import { hashPassword } from '../utils/password';
 import { seedAttendance } from './attendance';
 import * as data from './data';
+import { seedBigDraft } from './bigDraft';
 import { seedDues, seedExams } from './exams';
 import { seedMarks } from './marks';
 import { seedStudies } from './studies';
@@ -198,6 +199,7 @@ try {
   const activeSections = await seedStudies({ ...academics, studentIds });
   await seedAttendance(activeSections);
   await seedMarks(activeSections);
+  await seedBigDraft();
   await seedExams(activeSections);
   await seedDues([...studentIds.values()].flat());
   await seedTranscript();

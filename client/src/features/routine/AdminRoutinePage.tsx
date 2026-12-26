@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Archive, Copy, Plus, Send } from 'lucide-react';
+import { Archive, Copy, Plus, Send, Sparkles } from 'lucide-react';
 import { Link } from 'react-router';
 import type { RoutineBoardDto, RoutineDto } from '@ums/shared';
 import { Badge } from '@/components/ui/Badge';
@@ -13,9 +13,12 @@ import { useToast } from '@/components/ui/Toast';
 import { api, messageOf } from '@/lib/api';
 import { formatMoment } from '@/lib/format';
 import { useActiveSemester, useSemesterOptions } from '@/lib/semester';
+import { GenerateDialog } from './GenerateDialog';
+import { GeneratorRun } from './GeneratorRun';
 import { PublishDialog } from './PublishDialog';
 import { RoutineEditor } from './RoutineEditor';
 import { boardKey } from './useBoardEditor';
+import { generatorKey, useGeneratorJob } from './useGenerator';
 
 const statusTone = { draft: 'caution', published: 'positive', archived: 'neutral' } as const;
 const statusLabel = { draft: 'Draft', published: 'Live', archived: 'Archived' };
@@ -69,6 +72,7 @@ function SemesterRoutines({ semesterId }: { semesterId: string }) {
   const showToast = useToast();
   const [chosenId, setChosenId] = useState<string | null>(null);
   const [isPublishing, setIsPublishing] = useState(false);
+  const [isGenerating, setIsGenerating] = useState(false);
 
   const list = useQuery({
     queryKey: ['routine', 'list', semesterId],
@@ -89,6 +93,7 @@ function SemesterRoutines({ semesterId }: { semesterId: string }) {
     gcTime: 0,
     staleTime: Infinity,
   });
+  const job = useGeneratorJob(routine?.status === 'draft' ? routine.id : null);
   const refreshList = () => client.invalidateQueries({ queryKey: ['routine', 'list'] });
 
   const create = useMutation({
@@ -150,15 +155,28 @@ function SemesterRoutines({ semesterId }: { semesterId: string }) {
         </Select>
         <Badge tone={statusTone[routine.status]}>{statusLabel[routine.status]}</Badge>
         <div className="flex flex-wrap gap-2 lg:ml-auto">
-          <Button variant="secondary" isLoading={create.isPending} onClick={() => create.mutate(routine.id)}>
+          <Button
+            variant="secondary"
+            disabled={job !== null}
+            isLoading={create.isPending}
+            onClick={() => create.mutate(routine.id)}
+          >
             <Copy size={16} aria-hidden /> Copy to new draft
           </Button>
           {isDraft && (
             <>
-              <Button variant="secondary" isLoading={archive.isPending} onClick={() => archive.mutate(routine.id)}>
+              <Button
+                variant="secondary"
+                disabled={job !== null}
+                isLoading={archive.isPending}
+                onClick={() => archive.mutate(routine.id)}
+              >
                 <Archive size={16} aria-hidden /> Archive draft
               </Button>
-              <Button onClick={() => setIsPublishing(true)}>
+              <Button variant="soft" disabled={job !== null} onClick={() => setIsGenerating(true)}>
+                <Sparkles size={16} aria-hidden /> Generate routine
+              </Button>
+              <Button disabled={job !== null} onClick={() => setIsPublishing(true)}>
                 <Send size={16} aria-hidden /> Publish
               </Button>
             </>
@@ -182,10 +200,35 @@ function SemesterRoutines({ semesterId }: { semesterId: string }) {
               Add sections before you plan the routine.
             </EmptyState>
           </Card>
+        ) : job ? (
+          <GeneratorRun
+            key={job.id}
+            board={board.data}
+            job={job}
+            onAccepted={(accepted) => {
+              client.setQueryData(boardKey(routine.id), accepted);
+              client.setQueryData(generatorKey(routine.id), null);
+              showToast('The draft has the new plan');
+            }}
+            onDropped={() => {
+              client.setQueryData(generatorKey(routine.id), null);
+              showToast('The draft is as it was before');
+            }}
+          />
         ) : (
           <RoutineEditor key={`${routine.id}-${routine.status}`} initial={board.data} />
         ))}
 
+      {isGenerating && (
+        <GenerateDialog
+          routineId={routine.id}
+          onClose={() => setIsGenerating(false)}
+          onStarted={(started) => {
+            client.setQueryData(generatorKey(routine.id), started);
+            setIsGenerating(false);
+          }}
+        />
+      )}
       {isPublishing && (
         <PublishDialog
           routineId={routine.id}
