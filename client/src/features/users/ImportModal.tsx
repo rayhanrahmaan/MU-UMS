@@ -66,7 +66,7 @@ export function ImportModal({ kind, onClose, onCreated }: ImportModalProps) {
         file can hold {CSV_IMPORT_MAX_ROWS} rows.
       </p>
       <Button
-        variant="quiet"
+        variant="soft"
         size="sm"
         className="mt-2 -ml-3"
         onClick={() => downloadCsv(`${kind}-template.csv`, templates[kind])}

@@ -17,7 +17,7 @@ export function SegmentedControl<T extends string>({ label, value, options, onCh
         ref={listRef}
         role="group"
         aria-label={label}
-        className="relative flex w-max gap-1 rounded-[14px] border border-line bg-white p-1"
+        className="relative flex w-max gap-1 rounded-[14px] bg-canvas p-1"
       >
         <SlidingBlock block={block} />
         {options.map((option) => (
@@ -28,7 +28,7 @@ export function SegmentedControl<T extends string>({ label, value, options, onCh
             onClick={() => onChange(option.value)}
             className={cx(
               'relative h-9 rounded-[10px] px-4 text-sm font-bold whitespace-nowrap transition focus-visible:-outline-offset-2 motion-safe:active:scale-97',
-              option.value === value ? 'text-white' : 'text-navy hover:bg-crimson/8',
+              option.value === value ? 'text-white' : 'text-navy hover:bg-white',
             )}
           >
             {option.label}

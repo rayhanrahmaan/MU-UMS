@@ -160,17 +160,17 @@ function UserSection({ group }: { group: UserGroup }) {
           rowKey={(user) => user.id}
           actions={(user) => (
             <>
-              <Button variant="quiet" size="sm" onClick={() => setDialog({ kind: 'edit', user })}>
+              <Button variant="soft" size="sm" onClick={() => setDialog({ kind: 'edit', user })}>
                 <Pencil size={16} aria-hidden /> Edit
               </Button>
               {user.id !== me.id && (
                 <>
-                  <Button variant="quiet" size="sm" onClick={() => setDialog({ kind: 'reset', user })}>
+                  <Button variant="soft" size="sm" onClick={() => setDialog({ kind: 'reset', user })}>
                     <KeyRound size={16} aria-hidden /> Reset
                     <span className="sr-only">password of {user.name}</span>
                   </Button>
                   <Button
-                    variant="quiet"
+                    variant="soft"
                     size="sm"
                     disabled={setActive.isPending}
                     onClick={() =>

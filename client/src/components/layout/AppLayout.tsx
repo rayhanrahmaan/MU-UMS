@@ -1,110 +1,69 @@
-import { useEffect, useState } from 'react';
-import { CalendarDays, KeyRound, LogOut, Menu, X } from 'lucide-react';
-import { Link, NavLink, Outlet, useLocation } from 'react-router';
-import { useToast } from '@/components/ui/Toast';
-import { university } from '@/config/university.js';
-import { useAuth, useCurrentUser } from '@/features/auth/AuthProvider';
-import { messageOf } from '@/lib/api';
-import { cx } from '@/lib/cx';
+import { Suspense, useCallback, useEffect, useRef, useState, type RefObject } from 'react';
+import { CalendarDays, KeyRound, Menu } from 'lucide-react';
+import { Link, Outlet, useLocation } from 'react-router';
+import { Badge } from '@/components/ui/Badge';
+import { LoadingRows } from '@/components/ui/States';
+import { useCurrentUser } from '@/features/auth/AuthProvider';
 import { useActiveSemester } from '@/lib/semester';
-import { MiniBands } from './Bands';
-import { navigation, roleLabels } from './navigation';
+import { BottomBar } from './BottomBar';
+import { roleLabels } from './navigation';
+import { Sidebar } from './Sidebar';
 
-function Sidebar({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
-  const { role } = useCurrentUser();
-  return (
-    <>
-      {isOpen && <div aria-hidden onClick={onClose} className="fixed inset-0 z-30 bg-navy/55 lg:hidden" />}
-      <aside
-        className={cx(
-          'on-navy fixed inset-y-0 left-0 z-40 flex w-64 flex-col bg-navy text-white transition-[translate,visibility] lg:visible lg:sticky lg:top-0 lg:h-dvh lg:translate-x-0',
-          isOpen ? 'visible translate-x-0' : 'invisible -translate-x-full',
-        )}
-      >
-        <div className="flex items-start justify-between px-5 pt-6">
-          <Link to="/app" aria-label="Dashboard">
-            <img src={university.images.logoWhite} alt={university.name} width={1632} height={392} className="h-11 w-auto" />
-          </Link>
-          <button type="button" onClick={onClose} aria-label="Close menu" className="-mr-2 p-2 lg:hidden">
-            <X size={20} aria-hidden />
-          </button>
-        </div>
-        <div className="mt-6 px-5">
-          <MiniBands />
-        </div>
-        <nav aria-label="Main" className="mt-6 flex-1 overflow-y-auto px-3">
-          <ul className="space-y-1">
-            {navigation
-              .filter((item) => item.roles.includes(role))
-              .map(({ to, label, icon: Icon, isExact }) => (
-                <li key={to}>
-                  <NavLink
-                    to={to}
-                    end={isExact}
-                    className={({ isActive }) =>
-                      cx(
-                        'flex h-11 items-center gap-3 rounded-control px-3.5 font-semibold transition',
-                        isActive ? 'bg-crimson text-white' : 'text-white/85 hover:bg-white/10 hover:text-white',
-                      )
-                    }
-                  >
-                    <Icon size={19} aria-hidden /> {label}
-                  </NavLink>
-                </li>
-              ))}
-          </ul>
-        </nav>
-        <p className="px-5 py-5 text-xs text-white/70">{university.systemName}</p>
-      </aside>
-    </>
-  );
+const COLLAPSED_KEY = 'ums-menu-collapsed';
+
+/** Remembers the choice on this device. It still works for one visit when storage is blocked. */
+function useCollapsed() {
+  const [isCollapsed, setIsCollapsed] = useState(() => {
+    try {
+      return localStorage.getItem(COLLAPSED_KEY) === 'yes';
+    } catch {
+      return false;
+    }
+  });
+  const toggle = () => {
+    const next = !isCollapsed;
+    setIsCollapsed(next);
+    try {
+      localStorage.setItem(COLLAPSED_KEY, next ? 'yes' : 'no');
+    } catch {
+      // The browser blocks storage.
+    }
+  };
+  return { isCollapsed, toggle };
 }
 
-function TopBar({ onOpenMenu }: { onOpenMenu: () => void }) {
+function TopBar({ menuButton, onOpenMenu }: { menuButton: RefObject<HTMLButtonElement | null>; onOpenMenu: () => void }) {
   const user = useCurrentUser();
-  const { logout } = useAuth();
-  const showToast = useToast();
   const semester = useActiveSemester();
   const semesterText = semester.isPending ? 'Loading' : (semester.data?.name ?? 'No active semester');
 
   return (
-    <div className="sticky top-0 z-20 border-b border-line bg-white">
+    <div className="sticky top-0 z-20 bg-white shadow-[0_6px_20px_-14px_rgb(20_27_77/0.35)] lg:top-7">
       <div className="flex h-16 items-center gap-3 px-4 md:px-8">
         <button
+          ref={menuButton}
           type="button"
           onClick={onOpenMenu}
           aria-label="Open menu"
-          className="grid size-11 place-items-center rounded-control text-navy hover:bg-canvas lg:hidden"
+          className="-ml-2 grid size-11 place-items-center rounded-control text-navy transition hover:bg-sky lg:hidden"
         >
           <Menu size={22} aria-hidden />
         </button>
-        <p className="flex items-center gap-2 font-bold text-navy">
+        <p className="flex items-center gap-2.5 font-bold text-navy">
           <CalendarDays size={18} className="hidden text-royal sm:block" aria-hidden />
           <span className="sr-only">Semester: </span>
           {semesterText}
         </p>
-        <div className="ml-auto flex items-center gap-1">
-          <div className="mr-2 hidden text-right leading-tight sm:block">
-            <p className="max-w-56 truncate font-bold text-navy">{user.name}</p>
-            <p className="text-xs font-semibold">{roleLabels[user.role]}</p>
-          </div>
+        <div className="ml-auto flex items-center gap-2">
+          <Badge tone="info">{roleLabels[user.role]}</Badge>
           <Link
             to="/change-password"
             aria-label="Change password"
             title="Change password"
-            className="grid size-11 place-items-center rounded-control text-slate transition hover:bg-canvas hover:text-navy"
+            className="grid size-11 place-items-center rounded-control text-slate transition hover:bg-sky hover:text-royal-dark"
           >
             <KeyRound size={19} aria-hidden />
           </Link>
-          <button
-            type="button"
-            onClick={() => logout().catch((error: unknown) => showToast(messageOf(error), 'error'))}
-            aria-label="Sign out"
-            title="Sign out"
-            className="grid size-11 place-items-center rounded-control text-slate transition hover:bg-canvas hover:text-navy"
-          >
-            <LogOut size={19} aria-hidden />
-          </button>
         </div>
       </div>
     </div>
@@ -113,17 +72,37 @@ function TopBar({ onOpenMenu }: { onOpenMenu: () => void }) {
 
 export function AppLayout() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const { isCollapsed, toggle } = useCollapsed();
+  const menuButton = useRef<HTMLButtonElement>(null);
   const { pathname } = useLocation();
   useEffect(() => setIsMenuOpen(false), [pathname]);
 
+  // The slide-in menu does not exist on wide screens.
+  useEffect(() => {
+    const wide = window.matchMedia('(min-width: 64rem)');
+    const close = () => setIsMenuOpen(false);
+    wide.addEventListener('change', close);
+    return () => wide.removeEventListener('change', close);
+  }, []);
+
+  const closeMenu = useCallback(() => {
+    setIsMenuOpen(false);
+    // The page is inert until the menu has closed.
+    requestAnimationFrame(() => menuButton.current?.focus());
+  }, []);
+
   return (
-    <div className="lg:grid lg:grid-cols-[256px_minmax(0,1fr)]">
-      <Sidebar isOpen={isMenuOpen} onClose={() => setIsMenuOpen(false)} />
-      <div className="min-w-0">
-        <TopBar onOpenMenu={() => setIsMenuOpen(true)} />
-        <main className="mx-auto max-w-[1264px] has-data-wide:max-w-[1640px] px-4 py-7 md:px-8">
-          <Outlet />
+    <div className="app-shell min-h-dvh lg:flex">
+      <Sidebar isOpen={isMenuOpen} onClose={closeMenu} isCollapsed={isCollapsed} onToggleCollapsed={toggle} />
+      <div className="min-w-0 flex-1" inert={isMenuOpen}>
+        <TopBar menuButton={menuButton} onOpenMenu={() => setIsMenuOpen(true)} />
+        <main className="mx-auto max-w-[1264px] px-4 pt-6 pb-28 has-data-wide:max-w-[1640px] md:px-8 lg:pt-8 lg:pb-12">
+          {/* A new page shows its loading state at once, so the menu answers without a delay. */}
+          <Suspense key={pathname.split('/')[2] ?? ''} fallback={<LoadingRows />}>
+            <Outlet />
+          </Suspense>
         </main>
+        <BottomBar />
       </div>
     </div>
   );

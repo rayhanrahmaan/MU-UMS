@@ -97,7 +97,7 @@ export function PeriodsEditor({ value, onChange }: EditorProps<Period>) {
         </div>
       ))}
       <Button
-        variant="quiet"
+        variant="soft"
         size="sm"
         onClick={() => onChange([...value, { start: value.at(-1)?.end ?? '09:00', end: '' }])}
       >
@@ -172,7 +172,7 @@ export function MeetingsEditor({ value, onChange }: EditorProps<FormValues>) {
       })}
       {value.length < 4 && (
         <Button
-          variant="quiet"
+          variant="soft"
           size="sm"
           onClick={() => onChange([...value, { kind: 'lab', perWeek: 1, length: 2, roomType: 'computer_lab' }])}
         >
@@ -251,7 +251,7 @@ export function MarksEditor({ value, onChange }: EditorProps<FormValues>) {
       ))}
       <div className="flex items-center justify-between">
         <Button
-          variant="quiet"
+          variant="soft"
           size="sm"
           disabled={value.length >= 8}
           onClick={() => onChange([...value, { name: '', max: '' }])}

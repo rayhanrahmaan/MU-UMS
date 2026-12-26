@@ -82,13 +82,13 @@ export function SelectionBar(props: SelectionBarProps) {
               <LockIcon isLocked={entry.isLocked} /> {entry.isLocked ? 'Unlock' : 'Lock'}
             </Button>
             {!entry.isLocked && (
-              <Button variant="quiet" onClick={onRemove}>
+              <Button variant="soft" onClick={onRemove}>
                 <CircleMinus size={16} aria-hidden /> Take out
               </Button>
             )}
           </>
         )}
-        <Button variant="quiet" onClick={onClose}>
+        <Button variant="soft" onClick={onClose}>
           <X size={16} aria-hidden /> {isSwapping ? 'Stop swapping' : 'Clear selection'}
         </Button>
       </div>

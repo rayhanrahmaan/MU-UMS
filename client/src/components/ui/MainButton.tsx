@@ -9,7 +9,7 @@ interface MainButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   doneLabel?: string;
 }
 
-/** The one button that completes a form. Navy, with a slanted crimson part that sweeps across on hover. */
+/** The large main button that completes a form. Navy, with a slanted crimson part that sweeps across on hover. */
 export function MainButton({
   status = 'idle',
   busyLabel = 'Working',

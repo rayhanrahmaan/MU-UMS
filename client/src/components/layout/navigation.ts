@@ -4,20 +4,59 @@ import type { Role } from '@ums/shared';
 export interface NavItem {
   to: string;
   label: string;
+  /** Fits under an icon in the bottom bar of the phone layout. */
+  shortLabel: string;
   icon: LucideIcon;
-  roles: Role[];
   /** Only an exact path match counts as the current page. */
   isExact?: boolean;
 }
 
-export const navigation: NavItem[] = [
-  { to: '/app', label: 'Dashboard', icon: LayoutDashboard, roles: ['student', 'teacher', 'admin', 'staff'], isExact: true },
-  { to: '/app/routine', label: 'Class routine', icon: CalendarDays, roles: ['admin', 'teacher', 'student'] },
-  { to: '/app/sections', label: 'Sections', icon: Layers, roles: ['admin'] },
-  { to: '/app/registration', label: 'Registration', icon: BookOpenCheck, roles: ['student'] },
-  { to: '/app/academics', label: 'Academic setup', icon: Building2, roles: ['admin'] },
-  { to: '/app/users', label: 'Users', icon: Users, roles: ['admin'] },
-];
+export interface NavGroup {
+  title: string;
+  items: NavItem[];
+}
+
+const dashboard: NavItem = { to: '/app', label: 'Dashboard', shortLabel: 'Home', icon: LayoutDashboard, isExact: true };
+const ownRoutine: NavItem = { to: '/app/routine', label: 'My routine', shortLabel: 'Routine', icon: CalendarDays };
+
+/** Only pages that work. Add a page here when its step is built. */
+export const navigation: Record<Role, NavGroup[]> = {
+  admin: [
+    { title: 'Overview', items: [dashboard] },
+    {
+      title: 'Planning',
+      items: [
+        { to: '/app/routine', label: 'Class routine', shortLabel: 'Routine', icon: CalendarDays },
+        { to: '/app/sections', label: 'Sections', shortLabel: 'Sections', icon: Layers },
+      ],
+    },
+    {
+      title: 'Records',
+      items: [
+        { to: '/app/users', label: 'Users', shortLabel: 'Users', icon: Users },
+        { to: '/app/academics', label: 'Academic setup', shortLabel: 'Setup', icon: Building2 },
+      ],
+    },
+  ],
+  teacher: [
+    { title: 'Overview', items: [dashboard] },
+    { title: 'Teaching', items: [ownRoutine] },
+  ],
+  student: [
+    { title: 'Overview', items: [dashboard] },
+    {
+      title: 'Studies',
+      items: [
+        { to: '/app/registration', label: 'Registration', shortLabel: 'Register', icon: BookOpenCheck },
+        ownRoutine,
+      ],
+    },
+  ],
+  staff: [{ title: 'Overview', items: [dashboard] }],
+};
+
+/** The first four pages of a role. The menu holds the rest. */
+export const mainPages = (role: Role) => navigation[role].flatMap((group) => group.items).slice(0, 4);
 
 export const roleLabels: Record<Role, string> = {
   student: 'Student',

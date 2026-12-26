@@ -18,36 +18,36 @@ interface DataTableProps<T> {
   actions?: (row: T) => ReactNode;
 }
 
-/** A table on wide screens and stacked rows on phones. The first column is the row title. */
+/** A table on wide screens and one card per row on phones. The first column is the row title. */
 export function DataTable<T>({ caption, columns, rows, rowKey, actions }: DataTableProps<T>) {
   const [title, ...others] = columns;
   return (
     <>
       <div className="hidden overflow-x-auto md:block">
-        <table className="w-full text-left text-sm">
+        <table className="w-full border-separate border-spacing-0 text-left text-sm">
           <caption className="sr-only">{caption}</caption>
           <thead>
-            <tr className="border-b border-line text-[13px] text-navy">
+            <tr className="text-[13px] text-navy *:bg-canvas *:first:rounded-l-control *:last:rounded-r-control">
               {columns.map((column) => (
-                <th key={column.header} scope="col" className={cx('px-3 pb-3 font-bold', column.isNumeric && 'text-right')}>
+                <th key={column.header} scope="col" className={cx('px-4 py-3 font-bold whitespace-nowrap', column.isNumeric && 'text-right')}>
                   {column.header}
                 </th>
               ))}
               {actions && (
-                <th scope="col" className="px-3 pb-3 text-right font-bold">
+                <th scope="col" className="px-4 py-3 text-right font-bold">
                   Actions
                 </th>
               )}
             </tr>
           </thead>
-          <tbody className="divide-y divide-line">
+          <tbody>
             {rows.map((row) => (
-              <tr key={rowKey(row)} className="transition hover:bg-canvas/70">
+              <tr key={rowKey(row)} className="group/row transition hover:bg-sky/45">
                 {columns.map((column, index) => (
                   <td
                     key={column.header}
                     className={cx(
-                      'px-3 py-3 align-middle',
+                      'border-b border-line px-4 py-4 align-middle group-last/row:border-0',
                       index === 0 && 'font-bold text-navy',
                       column.isNumeric && 'text-right tabular-nums',
                     )}
@@ -56,8 +56,8 @@ export function DataTable<T>({ caption, columns, rows, rowKey, actions }: DataTa
                   </td>
                 ))}
                 {actions && (
-                  <td className="px-3 py-2">
-                    <div className="flex justify-end gap-1">{actions(row)}</div>
+                  <td className="border-b border-line px-4 py-2.5 group-last/row:border-0">
+                    <div className="flex justify-end gap-2">{actions(row)}</div>
                   </td>
                 )}
               </tr>
@@ -66,9 +66,9 @@ export function DataTable<T>({ caption, columns, rows, rowKey, actions }: DataTa
         </table>
       </div>
 
-      <ul className="divide-y divide-line md:hidden">
+      <ul className="space-y-3 md:hidden">
         {rows.map((row) => (
-          <li key={rowKey(row)} className="py-4 first:pt-0 last:pb-0">
+          <li key={rowKey(row)} className="rounded-[14px] bg-fill p-4">
             <p className="font-bold text-navy">{title!.cell(row)}</p>
             <dl className="mt-2 space-y-1.5 text-sm">
               {others.map((column) => (
@@ -78,7 +78,7 @@ export function DataTable<T>({ caption, columns, rows, rowKey, actions }: DataTa
                 </div>
               ))}
             </dl>
-            {actions && <div className="mt-3 flex flex-wrap gap-1">{actions(row)}</div>}
+            {actions && <div className="mt-4 flex flex-wrap gap-2">{actions(row)}</div>}
           </li>
         ))}
       </ul>
@@ -90,7 +90,7 @@ export function Pagination({ data, onChange }: { data: Page<unknown>; onChange: 
   const lastPage = Math.max(1, Math.ceil(data.total / data.pageSize));
   if (lastPage === 1) return null;
   return (
-    <nav aria-label="Pages" className="mt-5 flex items-center justify-between gap-4 border-t border-line pt-4 text-sm">
+    <nav aria-label="Pages" className="mt-4 flex flex-wrap items-center justify-between gap-4 text-sm">
       <span className="tabular-nums">
         Page {data.page} of {lastPage}, {data.total} in total
       </span>

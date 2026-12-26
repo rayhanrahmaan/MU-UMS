@@ -193,7 +193,7 @@ function SectionList({ semesterId }: { semesterId: string }) {
           actions={(row) =>
             row.isArchived ? (
               <Button
-                variant="quiet"
+                variant="soft"
                 size="sm"
                 disabled={archive.isPending}
                 onClick={() => archive.mutate({ section: row, value: false })}
@@ -202,11 +202,11 @@ function SectionList({ semesterId }: { semesterId: string }) {
               </Button>
             ) : (
               <>
-                <Button variant="quiet" size="sm" onClick={() => setEditing(row)}>
+                <Button variant="soft" size="sm" onClick={() => setEditing(row)}>
                   <Pencil size={16} aria-hidden /> Edit
                 </Button>
                 <Button
-                  variant="quiet"
+                  variant="soft"
                   size="sm"
                   disabled={archive.isPending}
                   onClick={() => archive.mutate({ section: row, value: true })}

@@ -3,6 +3,8 @@ import { useLayoutEffect, useRef, useState } from 'react';
 interface Block {
   left: number;
   width: number;
+  top: number;
+  height: number;
 }
 
 /** Finds the selected tab inside a list, so that one block can slide behind it. */
@@ -15,7 +17,9 @@ export function useSlidingBlock<T extends HTMLElement>(activeKey: string) {
     if (!list) return;
     const measure = () => {
       const tab = list.querySelector<HTMLElement>('[aria-current="page"], [aria-pressed="true"]');
-      setBlock(tab ? { left: tab.offsetLeft, width: tab.offsetWidth } : null);
+      setBlock(
+        tab ? { left: tab.offsetLeft, width: tab.offsetWidth, top: tab.offsetTop, height: tab.offsetHeight } : null,
+      );
     };
     measure();
     // Covers window resizing and the moment the web font replaces the fallback font.

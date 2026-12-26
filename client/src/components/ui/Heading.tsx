@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react';
-import { cx } from '@/lib/cx';
 
 const Underline = () => <span aria-hidden className="mt-2 block h-1 w-11 bg-crimson" />;
 
@@ -14,6 +13,19 @@ export function SectionHeading({ id, children, className }: { id?: string; child
   );
 }
 
+/** The title of a card in the signed-in area, with a slanted crimson mark. */
+export function CardTitle({ id, children, action }: { id?: string; children: ReactNode; action?: ReactNode }) {
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+      <h2 id={id} className="flex items-center gap-3 text-[17px] leading-tight font-bold text-navy">
+        <span aria-hidden className="h-[18px] w-1.5 shrink-0 -skew-x-[18deg] rounded-[1px] bg-crimson" />
+        {children}
+      </h2>
+      {action}
+    </div>
+  );
+}
+
 interface PageHeaderProps {
   title: string;
   description?: string;
@@ -22,10 +34,13 @@ interface PageHeaderProps {
 
 export function PageHeader({ title, description, actions }: PageHeaderProps) {
   return (
-    <header className={cx('mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between')}>
+    <header className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div>
         <h1 className="text-2xl leading-tight font-extrabold text-navy md:text-[28px]">{title}</h1>
-        <Underline />
+        <span aria-hidden className="mt-2.5 ml-0.5 flex gap-1.5">
+          <span className="h-1 w-11 -skew-x-[18deg] bg-crimson" />
+          <span className="h-1 w-3 -skew-x-[18deg] bg-navy/25" />
+        </span>
         {description && <p className="mt-3 max-w-2xl">{description}</p>}
       </div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}

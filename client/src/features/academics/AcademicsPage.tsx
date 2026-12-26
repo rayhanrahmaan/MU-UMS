@@ -111,7 +111,7 @@ function ResourceSection({ view }: { view: ResourceView<AcademicRecord> }) {
             <>
               {view.path === 'semesters' && !row.isArchived && !(row as SemesterDto).isActive && (
                 <Button
-                  variant="quiet"
+                  variant="soft"
                   size="sm"
                   disabled={action.isPending}
                   onClick={() =>
@@ -122,15 +122,15 @@ function ResourceSection({ view }: { view: ResourceView<AcademicRecord> }) {
                 </Button>
               )}
               {row.isArchived ? (
-                <Button variant="quiet" size="sm" disabled={action.isPending} onClick={() => setArchived(row, false)}>
+                <Button variant="soft" size="sm" disabled={action.isPending} onClick={() => setArchived(row, false)}>
                   <ArchiveRestore size={16} aria-hidden /> Restore
                 </Button>
               ) : (
                 <>
-                  <Button variant="quiet" size="sm" onClick={() => setEditing(row)}>
+                  <Button variant="soft" size="sm" onClick={() => setEditing(row)}>
                     <Pencil size={16} aria-hidden /> Edit
                   </Button>
-                  <Button variant="quiet" size="sm" onClick={() => setArchiving(row)}>
+                  <Button variant="soft" size="sm" onClick={() => setArchiving(row)}>
                     <Archive size={16} aria-hidden /> Archive
                   </Button>
                 </>

@@ -24,7 +24,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <ToastContext value={show}>
       {children}
-      <div aria-live="polite" className="pointer-events-none fixed inset-x-4 bottom-6 z-50 flex justify-center">
+      <div aria-live="polite" className="toast-area pointer-events-none fixed inset-x-4 bottom-6 z-50 flex justify-center">
         {toast && (
           <p className="on-navy flex items-center gap-2.5 rounded-control bg-navy px-5 py-3 font-semibold text-white shadow-raised">
             <Icon size={18} className="shrink-0" aria-hidden /> {toast.text}
