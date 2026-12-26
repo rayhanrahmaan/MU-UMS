@@ -30,10 +30,10 @@ function idFrom(ids: Ids, key: string): Types.ObjectId {
 }
 
 /** A steady result between 55 and 89 for each student and course, so every run gives the same one. */
-const demoTotal = (studentIndex: number, courseIndex: number) => 55 + ((studentIndex * 7 + courseIndex * 11) % 35);
+export const demoTotal = (studentIndex: number, courseIndex: number) => 55 + ((studentIndex * 7 + courseIndex * 11) % 35);
 
 /** Splits a total over the parts. The last part takes what rounding leaves. */
-function splitMarks(total: number) {
+export function splitMarks(total: number) {
   let left = total;
   return DEFAULT_MARK_DISTRIBUTION.map(({ name, max }, index) => {
     const isLast = index === DEFAULT_MARK_DISTRIBUTION.length - 1;

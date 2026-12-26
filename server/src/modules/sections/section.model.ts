@@ -14,6 +14,8 @@ export interface Section {
   enrolledCount: number;
   markDistribution: MarkPart[];
   resultStatus: ResultStatus;
+  /** Grows with every change of marks or status, so parallel changes conflict. */
+  marksRevision: number;
   isArchived: boolean;
 }
 
@@ -36,6 +38,7 @@ const sectionSchema = new Schema<Section>(
       required: true,
     },
     resultStatus: { type: String, enum: RESULT_STATUSES, default: 'draft' },
+    marksRevision: { type: Number, default: 0 },
     isArchived: { type: Boolean, default: false },
   },
   { timestamps: true },

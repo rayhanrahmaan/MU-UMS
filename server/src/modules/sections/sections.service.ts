@@ -4,6 +4,7 @@ import { AppError, conflict, invalidField, notFound } from '../../utils/errors';
 import { escapeRegex } from '../../utils/validation';
 import { CohortModel, CourseModel, SemesterModel } from '../academics/academics.models';
 import { requireActive } from '../academics/resource';
+import { EnrollmentModel } from '../registration/enrollment.model';
 import { isSectionPlaced } from '../routine/routine.usage';
 import { TeacherModel } from '../users/teacher.model';
 import type { User } from '../users/user.model';
@@ -140,6 +141,10 @@ export async function updateSection(id: string, input: UpdateSectionInput): Prom
     JSON.stringify(current.markDistribution.map(({ name, max }) => ({ name, max })));
   if (isNewDistribution && current.resultStatus !== 'draft') {
     throw invalidField('markDistribution', 'The marks are submitted, so the parts cannot change');
+  }
+
+  if (isNewDistribution && (await EnrollmentModel.exists({ section: current._id, 'marks.0': { $exists: true } }))) {
+    throw invalidField('markDistribution', 'Marks are entered already, so the parts cannot change');
   }
 
   // The filter compares with the live count, so a registration at the same moment cannot slip through.

@@ -17,6 +17,7 @@ import { UserModel } from '../modules/users/user.model';
 import { hashPassword } from '../utils/password';
 import { seedAttendance } from './attendance';
 import * as data from './data';
+import { seedMarks } from './marks';
 import { seedStudies } from './studies';
 
 type Ids = Map<string, Types.ObjectId>;
@@ -194,6 +195,7 @@ try {
   const studentIds = await seedPeople(academics);
   const activeSections = await seedStudies({ ...academics, studentIds });
   await seedAttendance(activeSections);
+  await seedMarks(activeSections);
   const studentCount = [...studentIds.values()].flat().length;
   console.log(`Demo data is ready: ${data.teachers.length} teachers and ${studentCount} students.`);
   console.log(`Password for every demo account: ${data.DEMO_PASSWORD}`);

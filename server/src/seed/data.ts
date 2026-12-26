@@ -202,5 +202,7 @@ export const fixedRegistration = { studentId: '232-115-001', section: 'CSE-311 A
 export const attendanceSections = ['CSE-311 A', 'CSE-311 B'];
 /** Two classes a week for five weeks. */
 export const attendanceClasses = 10;
+/** This section has all marks except one part of the last students, so it is quick to finish and submit. */
+export const startedMarks = { section: 'CSE-311 A', openPart: 'Final', openStudents: 6 };
 /** Positions in the student list of a section. These students stay below 75%. */
 export const oftenAbsent = [5, 11];
