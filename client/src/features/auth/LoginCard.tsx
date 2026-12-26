@@ -52,7 +52,8 @@ function toLoginErrors(error: unknown): LoginErrors {
   };
 }
 
-export function LoginCard() {
+/** `notice` tells why the user has to sign in, for example after scanning a QR code. */
+export function LoginCard({ notice }: { notice?: string }) {
   const { login } = useAuth();
   const [portal, setPortal] = useState<Portal>('student');
   const [identifier, setIdentifier] = useState('');
@@ -138,6 +139,11 @@ export function LoginCard() {
         onSubmit={handleSubmit}
         className="px-5 pt-7 pb-7 sm:px-[34px]"
       >
+        {notice && (
+          <p role="status" className="mb-5 rounded-control bg-sky px-4 py-3 text-sm font-semibold text-royal-dark">
+            {notice}
+          </p>
+        )}
         <Field
           id={LOGIN_FIELD_ID}
           label={idLabel}

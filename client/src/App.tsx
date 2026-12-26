@@ -10,6 +10,9 @@ import { DashboardPage } from './features/dashboard/DashboardPage';
 const AcademicsPage = lazy(() =>
   import('./features/academics/AcademicsPage').then((module) => ({ default: module.AcademicsPage })),
 );
+const AttendPage = lazy(() =>
+  import('./features/attendance/AttendPage').then((module) => ({ default: module.AttendPage })),
+);
 const ProjectorPage = lazy(() =>
   import('./features/attendance/ProjectorPage').then((module) => ({ default: module.ProjectorPage })),
 );
@@ -36,6 +39,8 @@ export function App() {
       <Routes>
         <Route path="/" element={<LoginPage />} />
         <Route path="/change-password" element={<ChangePasswordPage />} />
+        {/* The address inside the QR code. The page itself sends guests to the login. */}
+        <Route path="/attend" element={<AttendPage />} />
         {/* Outside the app layout, because it fills the whole screen. */}
         <Route
           path="/attendance/:id/live"
