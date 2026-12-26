@@ -91,7 +91,7 @@ interface Edit {
  * Runs one change on a draft. Raising the revision first makes two edits at the same moment
  * conflict, so each edit checks clashes against the result of the one before it.
  */
-async function editDraft(id: string, change: (edit: Edit) => Promise<void>): Promise<RoutineBoardDto> {
+export async function editDraft(id: string, change: (edit: Edit) => Promise<void>): Promise<RoutineBoardDto> {
   const frame = await loadBoardFrame((await requireRoutine(id)).semester);
   try {
     return await inTransaction(async (session) => {

@@ -20,7 +20,7 @@ const bundleSharedOnly = {
 
 await build({
   absWorkingDir: root,
-  entryPoints: { index: 'src/index.ts' },
+  entryPoints: { index: 'src/index.ts', 'solver.worker': 'src/modules/generator/solver.worker.ts' },
   outdir: 'dist',
   bundle: true,
   platform: 'node',

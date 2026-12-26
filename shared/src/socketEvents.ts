@@ -1,4 +1,5 @@
 import type { RosterEntry } from './attendance';
+import type { GeneratorJobDto } from './generator';
 
 export const SOCKET_EVENTS = {
   /** Sent by the projector screen of a teacher, to receive the events of one class. */
@@ -39,6 +40,10 @@ export interface ServerToClientEvents {
   'attendance:qr': (event: QrEvent) => void;
   'attendance:marked': (event: MarkedEvent) => void;
   'attendance:closed': (event: ClosedEvent) => void;
+  /** Sent only to the admin who started the generator. */
+  'routine:progress': (job: GeneratorJobDto) => void;
+  'routine:done': (job: GeneratorJobDto) => void;
+  'routine:failed': (job: GeneratorJobDto) => void;
 }
 
 export interface ClientToServerEvents {
