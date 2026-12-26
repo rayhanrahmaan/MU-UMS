@@ -6,7 +6,8 @@ import { requireStudent } from '../registration/registration.service';
 import { sectionNameRefs, toSectionName, type NamedSection } from '../sections/access';
 import { SectionModel } from '../sections/section.model';
 import type { ScanInput } from './attendance.schema';
-import { lateFrom } from './attendance.service';
+import { announceMarked } from './attendance.live';
+import { lateFrom, toEntry } from './attendance.service';
 import { hashDevice, isCurrentToken, parseQrToken } from './qrToken';
 import { AttendanceRecordModel, type AttendanceRecord } from './record.model';
 import { AttendanceSessionModel, type AttendanceSession } from './session.model';
@@ -52,6 +53,7 @@ export async function scan(user: Types.ObjectId, { token, deviceId }: ScanInput)
       deviceHash: hashDevice(session._id.toString(), deviceId),
       markedAt: now,
     });
+    announceMarked(session._id.toString(), toEntry(student, record));
     return toResult(record, false);
   } catch (error) {
     if ((error as { code?: unknown }).code !== 11000) throw error;

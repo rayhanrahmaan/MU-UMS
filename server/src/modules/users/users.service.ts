@@ -2,6 +2,7 @@ import type { ClientSession, Types } from 'mongoose';
 import type { z } from 'zod';
 import type { IssuedCredential, Page, UserDto } from '@ums/shared';
 import { inTransaction } from '../../config/db';
+import { disconnectUser } from '../../sockets/io';
 import { conflict, invalidField, notFound } from '../../utils/errors';
 import { createTemporaryPassword, hashPassword } from '../../utils/password';
 import { escapeRegex } from '../../utils/validation';
@@ -143,7 +144,10 @@ export async function setUserActive(actor: Types.ObjectId, id: string, isActive:
   if (!isActive && actor.equals(id)) throw conflict('You cannot deactivate your own account');
   const user = await UserModel.findByIdAndUpdate(id, { isActive }, { returnDocument: 'after' }).lean<User>();
   if (!user) throw notFound('User');
-  if (!isActive) await endAllSessions(user._id);
+  if (!isActive) {
+    await endAllSessions(user._id);
+    disconnectUser(id);
+  }
   return toUserDto(user);
 }
 
@@ -157,6 +161,7 @@ export async function resetPassword(actor: Types.ObjectId, id: string): Promise<
   ).lean<User>();
   if (!user) throw notFound('User');
   await endAllSessions(user._id);
+  disconnectUser(id);
   const { name, loginId, email } = await toUserDto(user);
   return { name, loginId, email, temporaryPassword };
 }

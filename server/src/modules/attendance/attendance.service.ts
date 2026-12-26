@@ -17,6 +17,7 @@ import { SemesterModel, type Semester } from '../academics/academics.models';
 import { EnrollmentModel } from '../registration/enrollment.model';
 import { findLiveClasses } from '../routine/personal.service';
 import { findActiveSections, requireSection, toSectionName, type NamedSection } from '../sections/access';
+import { announceClosed, announceMarked } from './attendance.live';
 import type { StartSessionInput } from './attendance.schema';
 import { countBySession } from './counts';
 import { createSessionSecret } from './qrToken';
@@ -67,13 +68,13 @@ export async function requireOwnSession(user: CurrentUser, id: string) {
   return { session, section: await requireSection(user, session.section) };
 }
 
-interface StudentRef {
+export interface StudentRef {
   _id: Types.ObjectId;
   studentId: string;
   name: string;
 }
 
-const toEntry = (student: StudentRef, record?: AttendanceRecord): RosterEntry => ({
+export const toEntry = (student: StudentRef, record?: AttendanceRecord): RosterEntry => ({
   student: student._id.toString(),
   studentId: student.studentId,
   name: student.name,
@@ -170,8 +171,8 @@ export async function startSession(
  * Closes a session and marks everybody without a record as absent. Both happen together.
  * Returns false when it was closed before.
  */
-export function finishSession(id: Types.ObjectId): Promise<boolean> {
-  return inTransaction(async (dbSession) => {
+async function finishSession(id: Types.ObjectId): Promise<boolean> {
+  const isFinished = await inTransaction(async (dbSession) => {
     const now = new Date();
     const session = await AttendanceSessionModel.findOneAndUpdate(
       { _id: id, status: 'open' },
@@ -197,6 +198,8 @@ export function finishSession(id: Types.ObjectId): Promise<boolean> {
     }
     return true;
   });
+  if (isFinished) announceClosed(id.toString());
+  return isFinished;
 }
 
 export async function closeSession(user: CurrentUser, id: string): Promise<AttendanceSessionDetailDto> {
@@ -235,5 +238,16 @@ export async function setStatus(
     { status, method: 'manual', markedAt: new Date() },
     { upsert: true, returnDocument: 'after', runValidators: true },
   ).lean<AttendanceRecord>();
-  return toEntry(enrollment.student, record!);
+  const entry = toEntry(enrollment.student, record!);
+  announceMarked(id, entry);
+  return entry;
+}
+
+/** The secret of an open class for its own teacher. Null when the class is closed. */
+export async function findLiveSecret(user: CurrentUser, id: string): Promise<string | null> {
+  await requireOwnSession(user, id);
+  const open = await AttendanceSessionModel.findOne({ _id: id, status: 'open', autoCloseAt: { $gt: new Date() } })
+    .select('+secret')
+    .lean<AttendanceSession>();
+  return open?.secret ?? null;
 }

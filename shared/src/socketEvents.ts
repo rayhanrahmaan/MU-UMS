@@ -1,4 +1,9 @@
+import type { RosterEntry } from './attendance';
+
 export const SOCKET_EVENTS = {
+  /** Sent by the projector screen of a teacher, to receive the events of one class. */
+  attendanceWatch: 'attendance:watch',
+  attendanceUnwatch: 'attendance:unwatch',
   attendanceQr: 'attendance:qr',
   attendanceMarked: 'attendance:marked',
   attendanceClosed: 'attendance:closed',
@@ -9,3 +14,34 @@ export const SOCKET_EVENTS = {
 } as const;
 
 export type SocketEvent = (typeof SOCKET_EVENTS)[keyof typeof SOCKET_EVENTS];
+
+export interface QrEvent {
+  sessionId: string;
+  /** The address inside the QR code. */
+  url: string;
+  /** Time until the next code. A duration works even when the clock of the screen is wrong. */
+  expiresInMs: number;
+}
+
+export interface MarkedEvent {
+  sessionId: string;
+  entry: RosterEntry;
+}
+
+export interface ClosedEvent {
+  sessionId: string;
+}
+
+/** The answer to `attendance:watch`. */
+export type WatchReply = { ok: true; isOpen: boolean } | { ok: false; message: string };
+
+export interface ServerToClientEvents {
+  'attendance:qr': (event: QrEvent) => void;
+  'attendance:marked': (event: MarkedEvent) => void;
+  'attendance:closed': (event: ClosedEvent) => void;
+}
+
+export interface ClientToServerEvents {
+  'attendance:watch': (sessionId: string, reply: (answer: WatchReply) => void) => void;
+  'attendance:unwatch': (sessionId: string) => void;
+}

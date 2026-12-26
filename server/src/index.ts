@@ -3,6 +3,7 @@ import { createApp } from './app';
 import { connectDatabase, disconnectDatabase } from './config/db';
 import { env } from './config/env';
 import { logger } from './config/logger';
+import { startRealtime } from './sockets';
 
 const server = createServer(createApp());
 
@@ -12,13 +13,13 @@ try {
   logger.fatal({ err: error }, 'Could not connect to MongoDB. Check MONGODB_URI and the network access list');
   process.exit(1);
 }
+const io = startRealtime(server);
 server.listen(env.PORT, () => logger.info(`Server ready on http://localhost:${env.PORT}`));
 
 function shutdown(signal: string) {
   logger.info(`${signal} received, closing`);
-  server.close(() => {
-    void disconnectDatabase().finally(() => process.exit(0));
-  });
+  // Also closes the HTTP server and every live connection.
+  void io.close().finally(() => disconnectDatabase().finally(() => process.exit(0)));
   setTimeout(() => process.exit(1), 10_000).unref();
 }
 process.on('SIGINT', () => shutdown('SIGINT'));
