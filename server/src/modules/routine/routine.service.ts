@@ -38,7 +38,7 @@ export async function listRoutines(semesterId: string): Promise<RoutineDto[]> {
   return routines.map((routine) => toRoutineDto(routine, semester));
 }
 
-async function requireRoutine(id: string): Promise<Routine> {
+export async function requireRoutine(id: string): Promise<Routine> {
   const routine = await RoutineModel.findById(id).lean<Routine>();
   if (!routine) throw notFound('Routine');
   return routine;

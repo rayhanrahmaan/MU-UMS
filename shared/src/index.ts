@@ -5,6 +5,7 @@ export * from './planner';
 export * from './studentId';
 export * from './periods';
 export * from './routine';
+export * from './generator';
 export * from './campusTime';
 export * from './attendance';
 export * from './audit';
