@@ -1,4 +1,4 @@
-import type { CourseMeeting, Term } from '@ums/shared';
+import type { CourseMeeting, NoticeAudience, NoticeCategory, Role, Term } from '@ums/shared';
 
 // All people here are invented. Emails use example.com, which never delivers mail.
 export const DEMO_PASSWORD = 'Demo@2027';
@@ -259,3 +259,138 @@ export const bigDraft: {
     ['CSE-62-A', 'E', [['CSE-111', 'T-1003'], ['CSE-121', 'T-1003'], ['EEE-111', 'T-1006'], ['ENG-101', 'T-1007'], ['CSE-112', 'T-1003'], ['CSE-122', 'T-1003']]],
   ],
 };
+
+interface DemoNotice {
+  /** Never change a key. It decides the ID of the record. */
+  key: string;
+  author: string;
+  audience: NoticeAudience;
+  role?: Role;
+  department?: string;
+  section?: string;
+  category: NoticeCategory;
+  title: string;
+  body: string;
+  daysAgo: number;
+  daysLeft: number;
+}
+
+/** Invented notices. They are not news of the university. */
+export const notices: DemoNotice[] = [
+  {
+    key: 'registration-open',
+    author: 'admin',
+    audience: 'public',
+    category: 'Registration',
+    title: 'Course registration for the new semester',
+    body: 'Course registration for the new semester is open. Sign in with your student account to see the sections on offer for your cohort.\n\nThe system checks prerequisites, the credit limit and time clashes while you choose. If a section is full, pick another section of the same course.\n\nReview your list before the window closes. After that, only the administrator can make changes.',
+    daysAgo: 2,
+    daysLeft: 90,
+  },
+  {
+    key: 'routine-soon',
+    author: 'admin',
+    audience: 'public',
+    category: 'Academic',
+    title: 'Check your class routine before the first week',
+    body: 'After signing in, each student and teacher sees a personal routine with the room, teacher and time of every class.\n\nRooms can change during the first week, so check the routine again on the morning of each class.',
+    daysAgo: 5,
+    daysLeft: 90,
+  },
+  {
+    key: 'account-safety',
+    author: 'admin',
+    audience: 'public',
+    category: 'Account',
+    title: 'Keep your account safe',
+    body: 'New accounts start with a temporary password. The system asks you to choose your own password the first time you sign in.\n\nUse a password that you do not use anywhere else. Do not share it, not even with classmates or staff.\n\nIf you forget it, ask the administrator for a new temporary password. Bring your ID card with you.',
+    daysAgo: 9,
+    daysLeft: 180,
+  },
+  {
+    key: 'dues-before-exam',
+    author: 'admin',
+    audience: 'role',
+    role: 'student',
+    category: 'Exam',
+    title: 'Clear your dues before the exams',
+    body: 'The admit card opens only after your dues are marked as cleared. Look at the Documents page to see your status.\n\nVisit the accounts office early. The last days before the exams are always busy.',
+    daysAgo: 1,
+    daysLeft: 120,
+  },
+  {
+    key: 'marks-entry',
+    author: 'admin',
+    audience: 'role',
+    role: 'teacher',
+    category: 'Academic',
+    title: 'Enter class test marks as you go',
+    body: 'You can enter the marks of each part at any time. They stay hidden from students until the results are published.\n\nSubmit a section only when every mark is entered. After that, only an administrator can reopen it.',
+    daysAgo: 3,
+    daysLeft: 120,
+  },
+  {
+    key: 'cse-lab-rules',
+    author: 'admin',
+    audience: 'department',
+    department: 'CSE',
+    category: 'General',
+    title: 'Computer labs stay open until 16:00',
+    body: 'Students of the department can use a free computer lab until 16:00 on working days. Please leave when a class starts.',
+    daysAgo: 4,
+    daysLeft: 120,
+  },
+  {
+    key: 'cse-311-material',
+    author: 't-1001',
+    audience: 'section',
+    section: 'CSE-311 A',
+    category: 'Academic',
+    title: 'Bring your laptop to the next class',
+    body: 'We will work on a practice problem in small groups. One laptop for each group is enough.',
+    daysAgo: 0,
+    daysLeft: 60,
+  },
+];
+
+export const events: {
+  key: string;
+  title: string;
+  startsAt: string;
+  endsAt: string;
+  place: string;
+  isPublic: boolean;
+}[] = [
+  {
+    key: 'orientation',
+    title: 'New student orientation',
+    startsAt: '2027-01-10T10:00:00+06:00',
+    endsAt: '2027-01-10T12:30:00+06:00',
+    place: 'Main auditorium',
+    isPublic: true,
+  },
+  {
+    key: 'programming-workshop',
+    title: 'Beginner programming workshop',
+    startsAt: '2027-01-20T14:00:00+06:00',
+    endsAt: '2027-01-20T16:00:00+06:00',
+    place: 'Computer Lab 1',
+    isPublic: true,
+  },
+  {
+    key: 'project-showcase',
+    title: 'Student project showcase',
+    startsAt: '2027-02-04T11:00:00+06:00',
+    endsAt: '2027-02-04T15:00:00+06:00',
+    place: 'Ground floor lobby',
+    isPublic: true,
+  },
+  {
+    key: 'advising',
+    title: 'Advising hour for the new semester',
+    startsAt: '2027-01-13T13:30:00+06:00',
+    endsAt: '2027-01-13T14:45:00+06:00',
+    place: 'Room of your department',
+    isPublic: false,
+  },
+];

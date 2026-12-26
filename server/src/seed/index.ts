@@ -20,6 +20,7 @@ import * as data from './data';
 import { seedBigDraft } from './bigDraft';
 import { seedDues, seedExams } from './exams';
 import { seedMarks } from './marks';
+import { seedNotices } from './notices';
 import { seedStudies } from './studies';
 import { seedTranscript } from './transcript';
 
@@ -203,6 +204,7 @@ try {
   await seedExams(activeSections);
   await seedDues([...studentIds.values()].flat());
   await seedTranscript();
+  await seedNotices(activeSections);
   const studentCount = [...studentIds.values()].flat().length;
   console.log(`Demo data is ready: ${data.teachers.length} teachers and ${studentCount} students.`);
   console.log(`Password for every demo account: ${data.DEMO_PASSWORD}`);

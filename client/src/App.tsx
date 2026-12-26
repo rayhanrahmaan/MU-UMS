@@ -29,6 +29,9 @@ const MarksheetPage = lazy(() =>
 const MarksListPage = lazy(() =>
   import('./features/results/MarksListPage').then((module) => ({ default: module.MarksListPage })),
 );
+const NoticesPage = lazy(() =>
+  import('./features/notices/NoticesPage').then((module) => ({ default: module.NoticesPage })),
+);
 const PlannerPage = lazy(() =>
   import('./features/planner/PlannerPage').then((module) => ({ default: module.PlannerPage })),
 );
@@ -92,6 +95,7 @@ export function App() {
           }
         >
           <Route index element={<DashboardPage />} />
+          <Route path="notices/:tab?" element={<NoticesPage />} />
           <Route element={<RequireUser roles={['admin', 'teacher', 'student']} />}>
             <Route path="routine" element={<RoutinePage />} />
           </Route>

@@ -5,6 +5,9 @@ export type FormValues = Record<string, any>;
 
 export type FieldKind =
   | 'text'
+  | 'textarea'
+  /** Sent with its first value and never shown. */
+  | 'hidden'
   | 'email'
   | 'number'
   | 'date'
@@ -31,6 +34,8 @@ export interface FieldDef {
   optionsPath?: string;
   /** Uses the full width of a two-column form. */
   isWide?: boolean;
+  /** Shows and sends the field only while this is true. */
+  showIf?: (values: FormValues) => boolean;
 }
 
 /** An empty number input becomes null, so the server can ask for a number. */
@@ -42,7 +47,7 @@ export function toRequestBody(fields: FieldDef[], values: FormValues): FormValue
     fields.map(({ name, kind, isOptional }) => {
       const value = values[name];
       if (kind === 'number') return [name, toNumber(value)];
-      if (kind === 'select' && isOptional) return [name, value || null];
+      if ((kind === 'select' || kind === 'date') && isOptional) return [name, value || null];
       if (kind === 'marks') {
         return [name, (value as FormValues[]).map((part) => ({ ...part, max: toNumber(part.max) }))];
       }

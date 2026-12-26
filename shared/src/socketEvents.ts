@@ -1,5 +1,6 @@
 import type { RosterEntry } from './attendance';
 import type { GeneratorJobDto } from './generator';
+import type { NoticeEvent } from './notices';
 
 export const SOCKET_EVENTS = {
   /** Sent by the projector screen of a teacher, to receive the events of one class. */
@@ -44,6 +45,8 @@ export interface ServerToClientEvents {
   'routine:progress': (job: GeneratorJobDto) => void;
   'routine:done': (job: GeneratorJobDto) => void;
   'routine:failed': (job: GeneratorJobDto) => void;
+  /** Sent only to the readers of the notice. */
+  'notice:new': (event: NoticeEvent) => void;
 }
 
 export interface ClientToServerEvents {

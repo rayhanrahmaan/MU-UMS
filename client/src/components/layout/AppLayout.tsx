@@ -4,6 +4,7 @@ import { Link, Outlet, useLocation } from 'react-router';
 import { Badge } from '@/components/ui/Badge';
 import { LoadingRows } from '@/components/ui/States';
 import { useCurrentUser } from '@/features/auth/AuthProvider';
+import { NoticeBell } from '@/features/notices/NoticeBell';
 import { useActiveSemester } from '@/lib/semester';
 import { BottomBar } from './BottomBar';
 import { roleLabels } from './navigation';
@@ -50,13 +51,16 @@ function TopBar({ menuButton, onOpenMenu }: { menuButton: RefObject<HTMLButtonEl
         >
           <Menu size={22} aria-hidden />
         </button>
-        <p className="flex items-center gap-2.5 font-bold text-navy">
+        <p className="flex items-center gap-2.5 font-bold whitespace-nowrap text-navy">
           <CalendarDays size={18} className="hidden text-royal sm:block" aria-hidden />
           <span className="sr-only">Semester: </span>
           {semesterText}
         </p>
         <div className="ml-auto flex items-center gap-2">
-          <Badge tone="info">{roleLabels[user.role]}</Badge>
+          <span className="hidden sm:block">
+            <Badge tone="info">{roleLabels[user.role]}</Badge>
+          </span>
+          <NoticeBell />
           <Link
             to="/change-password"
             aria-label="Change password"

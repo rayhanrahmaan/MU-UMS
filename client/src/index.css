@@ -174,6 +174,25 @@
     transform: translateY(calc(-50% - 13px)) scale(0.8);
   }
 
+  /* A field with several lines. The label stays above the text, also while the text scrolls. */
+  .field-box:has(textarea) {
+    align-items: flex-start;
+    height: auto;
+    padding-block: 9px;
+  }
+  textarea.field-input {
+    display: block;
+    height: auto;
+    min-height: 120px;
+    margin-top: 19px;
+    padding: 0;
+    line-height: 1.5;
+    resize: vertical;
+  }
+  .field-box:has(textarea) .field-label {
+    top: 19px;
+  }
+
   @media (hover: hover) {
     .field-box:hover {
       background: white;

@@ -1,4 +1,5 @@
 import {
+  Bell,
   BookOpenCheck,
   Building2,
   Calculator,
@@ -38,6 +39,11 @@ const dashboard: NavItem = { to: '/app', label: 'Dashboard', shortLabel: 'Home',
 const ownRoutine: NavItem = { to: '/app/routine', label: 'My routine', shortLabel: 'Routine', icon: CalendarDays };
 const transcripts: NavItem = { to: '/app/transcripts', label: 'Transcripts', shortLabel: 'Transcripts', icon: ScrollText };
 
+const news: NavGroup = {
+  title: 'News',
+  items: [{ to: '/app/notices', label: 'Notices', shortLabel: 'Notices', icon: Bell }],
+};
+
 /** Only pages that work. Add a page here when its step is built. */
 export const navigation: Record<Role, NavGroup[]> = {
   admin: [
@@ -60,6 +66,7 @@ export const navigation: Record<Role, NavGroup[]> = {
         { to: '/app/academics', label: 'Academic setup', shortLabel: 'Setup', icon: Building2 },
       ],
     },
+    news,
   ],
   teacher: [
     { title: 'Overview', items: [dashboard] },
@@ -72,6 +79,7 @@ export const navigation: Record<Role, NavGroup[]> = {
         { to: '/app/reports', label: 'Reports', shortLabel: 'Reports', icon: ChartLine },
       ],
     },
+    news,
   ],
   student: [
     { title: 'Overview', items: [dashboard] },
@@ -86,10 +94,12 @@ export const navigation: Record<Role, NavGroup[]> = {
         { to: '/app/documents', label: 'Documents', shortLabel: 'Documents', icon: FileText },
       ],
     },
+    news,
   ],
   staff: [
     { title: 'Overview', items: [dashboard] },
     { title: 'Records', items: [transcripts] },
+    news,
   ],
 };
 

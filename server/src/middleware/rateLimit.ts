@@ -66,3 +66,18 @@ export const verifyLimiter = createLimiter({
   limit: 40,
   message: 'Too many checks from this network. Wait a few minutes and try again',
 });
+
+/** The news of the login page. Many people of one campus can share a network address. */
+export const newsLimiter = createLimiter({
+  minutes: 5,
+  limit: 300,
+  message: 'Too many requests from this network. Wait a few minutes and try again',
+});
+
+/** Each new notice reaches many people, so a writer cannot send them without a pause. */
+export const noticeLimiter = createLimiter({
+  minutes: 10,
+  limit: 20,
+  message: 'You published many notices. Wait a few minutes and try again',
+  key: (req) => req.currentUser?.id.toString() ?? ipKey(req),
+});

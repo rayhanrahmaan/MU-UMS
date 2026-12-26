@@ -4,10 +4,9 @@ import { HeroBands } from '@/components/layout/Bands';
 import { PublicFooter } from '@/components/layout/PublicFooter';
 import { PublicHeader } from '@/components/layout/PublicHeader';
 import { useAuth } from './AuthProvider';
-import { demoEvents, demoNotices } from './demoContent';
 import { GlanceSection } from './GlanceSection';
 import { focusLogin, LoginCard } from './LoginCard';
-import { AnnouncementsSection, EventsSection } from './NewsSections';
+import { NewsSections } from './NewsSections';
 
 const links = [
   { href: '#glance', label: 'At a glance' },
@@ -58,8 +57,7 @@ export function LoginPage() {
 
         <div className="border-t border-line bg-white">
           <div className="mx-auto grid max-w-[1200px] gap-10 px-4 py-14 md:px-8 lg:grid-cols-[1.6fr_1fr]">
-            <AnnouncementsSection items={demoNotices} />
-            <EventsSection items={demoEvents} />
+            <NewsSections />
           </div>
         </div>
       </main>

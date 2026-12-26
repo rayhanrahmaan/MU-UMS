@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { useQueries } from '@tanstack/react-query';
 import {
+  AlignLeft,
   Calendar,
   CalendarClock,
   Clock,
@@ -31,6 +32,7 @@ interface EntityFormProps {
 
 const inputTypes = {
   text: 'text',
+  hidden: 'hidden',
   email: 'email',
   number: 'number',
   date: 'date',
@@ -38,8 +40,9 @@ const inputTypes = {
   time: 'time',
 } as const;
 
-const kindIcons: Record<keyof typeof inputTypes | 'select', LucideIcon> = {
+const kindIcons: Record<Exclude<keyof typeof inputTypes, 'hidden'> | 'select' | 'textarea', LucideIcon> = {
   text: TextCursorInput,
+  textarea: AlignLeft,
   email: Mail,
   number: Hash,
   date: Calendar,
@@ -57,12 +60,14 @@ function errorFor(name: string, errors: Record<string, string>): string | undefi
   return Number.isInteger(position) ? `Row ${position + 1}: ${nested[1]}` : nested[1];
 }
 
-export function EntityForm({ fields, initial, saveLabel, onSave, onCancel }: EntityFormProps) {
+export function EntityForm({ fields: allFields, initial, saveLabel, onSave, onCancel }: EntityFormProps) {
   const [values, setValues] = useState(initial);
+  const fields = allFields.filter((field) => !field.showIf || field.showIf(values));
   const [error, setError] = useState<unknown>(null);
   const [isBusy, setIsBusy] = useState(false);
 
-  const sources = fields.filter((field) => field.optionsPath);
+  // Also the hidden fields, so that a choice in the form does not bring back the loading state.
+  const sources = allFields.filter((field) => field.optionsPath);
   const optionQueries = useQueries({
     queries: sources.map((field) => ({
       queryKey: ['options', field.optionsPath],
@@ -98,6 +103,7 @@ export function EntityForm({ fields, initial, saveLabel, onSave, onCancel }: Ent
     const message = errorFor(name, errors);
     const set = (value: unknown) => setValues((current) => ({ ...current, [name]: value }));
 
+    if (kind === 'hidden') return null;
     if (
       kind === 'multi' ||
       kind === 'days' ||
@@ -139,6 +145,14 @@ export function EntityForm({ fields, initial, saveLabel, onSave, onCancel }: Ent
                 </option>
               ))}
             </select>
+          ) : kind === 'textarea' ? (
+            <textarea
+              {...control}
+              rows={6}
+              required={!isOptional}
+              value={values[name]}
+              onChange={(event) => set(event.target.value)}
+            />
           ) : (
             <input
               {...control}
@@ -158,7 +172,7 @@ export function EntityForm({ fields, initial, saveLabel, onSave, onCancel }: Ent
   return (
     <form onSubmit={handleSubmit}>
       <div className="grid gap-x-5 gap-y-2 sm:grid-cols-2">
-        {fields.map((field) => (
+        {fields.filter(({ kind }) => kind !== 'hidden').map((field) => (
           <div key={field.name} className={cx(field.isWide && 'sm:col-span-2')}>
             {renderField(field)}
           </div>

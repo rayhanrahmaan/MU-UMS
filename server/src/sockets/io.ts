@@ -1,6 +1,6 @@
 import type { Server as HttpServer } from 'node:http';
 import { Server, type DefaultEventsMap, type Socket } from 'socket.io';
-import type { ClientToServerEvents, ServerToClientEvents } from '@ums/shared';
+import type { ClientToServerEvents, Role, ServerToClientEvents } from '@ums/shared';
 import type { CurrentUser } from '../middleware/auth';
 import { verifyAccessToken } from '../modules/auth/token.service';
 import { UserModel } from '../modules/users/user.model';
@@ -15,6 +15,7 @@ export type AppSocket = Socket<ClientToServerEvents, ServerToClientEvents, Defau
 let io: AppServer | null = null;
 
 export const userRoom = (id: string) => `user:${id}`;
+export const roleRoom = (role: Role) => `role:${role}`;
 
 /** The same checks as for a REST request: a valid access token and an active account. */
 async function authenticate(socket: AppSocket) {
@@ -40,7 +41,8 @@ export function startSockets(server: HttpServer, onConnection: (socket: AppSocke
     );
   });
   io.on('connection', (socket) => {
-    void socket.join(userRoom(socket.data.user.id.toString()));
+    const { id, role } = socket.data.user;
+    void socket.join([userRoom(id.toString()), roleRoom(role)]);
     onConnection(socket);
   });
   return io;
