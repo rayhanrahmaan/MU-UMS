@@ -19,6 +19,10 @@ const AttendPage = lazy(() =>
 const DocumentsPage = lazy(() =>
   import('./features/documents/DocumentsPage').then((module) => ({ default: module.DocumentsPage })),
 );
+const DuesPage = lazy(() => import('./features/dues/DuesPage').then((module) => ({ default: module.DuesPage })));
+const ExamSchedulePage = lazy(() =>
+  import('./features/exams/ExamSchedulePage').then((module) => ({ default: module.ExamSchedulePage })),
+);
 const MarksheetPage = lazy(() =>
   import('./features/results/MarksheetPage').then((module) => ({ default: module.MarksheetPage })),
 );
@@ -114,6 +118,8 @@ export function App() {
           </Route>
           <Route element={<RequireUser roles={['admin']} />}>
             <Route path="results/:id" element={<MarksheetPage />} />
+            <Route path="exams" element={<ExamSchedulePage />} />
+            <Route path="dues" element={<DuesPage />} />
             <Route path="sections" element={<SectionsPage />} />
             <Route path="academics/:resource?" element={<AcademicsPage />} />
             <Route path="users/:group?" element={<UsersPage />} />

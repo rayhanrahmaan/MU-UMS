@@ -25,7 +25,8 @@ export const messageOf = (error: unknown) =>
 interface RequestOptions {
   method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
   body?: unknown;
-  query?: Record<string, string | number | boolean>;
+  /** A value that is undefined is left out. */
+  query?: Record<string, string | number | boolean | undefined>;
 }
 
 // Kept in memory only, so other scripts cannot read it from browser storage.
@@ -42,7 +43,8 @@ export const setSessionEndedHandler = (handler: () => void) => {
 
 /** Sends one request. Every answer that is not a success becomes an `ApiError`. */
 async function request(path: string, { method = 'GET', body, query }: RequestOptions): Promise<Response> {
-  const search = query ? `?${new URLSearchParams(Object.entries(query).map(([key, value]) => [key, String(value)]))}` : '';
+  const values = Object.entries(query ?? {}).filter(([, value]) => value !== undefined);
+  const search = values.length > 0 ? `?${new URLSearchParams(values.map(([key, value]) => [key, String(value)]))}` : '';
   const headers = new Headers();
   if (accessToken) headers.set('Authorization', `Bearer ${accessToken}`);
   if (body !== undefined) headers.set('Content-Type', 'application/json');

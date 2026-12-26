@@ -5,7 +5,7 @@
 | 1 | Foundation, login and academic setup | Done, features untested |
 | 2 | Class routine and course registration | Done, features untested |
 | 3 | Live QR attendance and results | Done, features untested |
-| 4 | CGPA planner, transcript and admit card | Not started |
+| 4 | CGPA planner, transcript and admit card | Done, features untested |
 | 5 | Auto routine, dashboards and release | Not started |
 
 ## Decisions
@@ -31,7 +31,7 @@
   teacher the own sections. Both work only on the signed-in account.
 - The admin banner reads the semester stage from records. There are no exam dates, so the exam stage starts after the
   last day of the semester and ends with the first submitted results.
-- Dashboards show real records only. Documents join them in Step 4.
+- Dashboards show real records only.
 - The app and the seed always open the database `ums`, whatever the connection string says.
 - Clash rules live in `shared/src/routine.ts`. The grid shows them and the server enforces them.
 - Only drafts change. To change the live routine, copy it to a new draft and publish that.
@@ -62,6 +62,22 @@
 - The parts of the marks of a section are fixed once any mark is entered.
 - Reopening published results hides them from students until they are published again.
 - `AuditLog` stores each mark and status change in the same transaction as the change itself.
+- The planner API returns published results and the registered courses. It never tells whether marks exist.
+- A planned grade can replace an older attempt only when it is better, because the CGPA uses the best attempt.
+- `TRANSCRIPT_SECRET` in `server/.env` seals the transcripts. When it changes, every old transcript shows as broken.
+- Documents use Montserrat from `@expo-google-fonts/montserrat`, because PDFKit needs complete font files.
+- A student has at most one valid transcript. Issuing a new one supersedes the old one in the same transaction.
+- A transcript becomes superseded when a published grade in it changes. Reopening results alone does not change it, and
+  results of a new semester do not either, because the old paper is still right about its own semesters.
+- Issuing with a localhost, private network or trycloudflare.com address needs an extra confirmation, also in the API.
+- The PDF of a transcript is stored once and never made again, so its SHA-256 stays the same.
+- The public page hides the results of a revoked transcript. The reason is only for the office.
+- `Exam` has one record per section. Every change of the schedule raises `examRevision` of the semester, so two parallel
+  changes cannot create a clash. Exams can be up to 90 days after the semester.
+- Exam clashes are checked per cohort and room. A student who takes a section of another cohort is not checked.
+- The cohort and the seats of a section with an exam are fixed until the exam is removed.
+- The admit card needs cleared dues, one registered course and one exam date. Its PDF is made at each download.
+- `AuditLog` also stores issued, superseded and revoked transcripts and every change of dues.
 
 ## Open for later steps
 

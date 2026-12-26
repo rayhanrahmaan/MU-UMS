@@ -9,6 +9,7 @@ export type FieldKind =
   | 'number'
   | 'date'
   | 'datetime'
+  | 'time'
   | 'select'
   | 'multi'
   | 'days'

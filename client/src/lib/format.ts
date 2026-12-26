@@ -13,6 +13,15 @@ export const formatShortDay = (value: string) => shortDayFormat.format(new Date(
 
 /** Formats a calendar date such as 2027-01-10 without a time zone shift. */
 export const formatDay = (value: string) => dateFormat.format(new Date(value));
+const weekdayFormat = new Intl.DateTimeFormat('en-GB', {
+  weekday: 'short',
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
+/** A calendar date with its weekday, for example Sun, 9 May 2027. */
+export const formatWeekday = (value: string) => weekdayFormat.format(new Date(value));
 export const formatMoment = (value: string) => momentFormat.format(new Date(value));
 
 const campusTime = { timeZone: 'Asia/Dhaka' } as const;

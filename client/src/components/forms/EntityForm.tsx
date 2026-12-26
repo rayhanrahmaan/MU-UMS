@@ -3,6 +3,7 @@ import { useQueries } from '@tanstack/react-query';
 import {
   Calendar,
   CalendarClock,
+  Clock,
   Hash,
   List,
   Mail,
@@ -28,7 +29,14 @@ interface EntityFormProps {
   onCancel: () => void;
 }
 
-const inputTypes = { text: 'text', email: 'email', number: 'number', date: 'date', datetime: 'datetime-local' } as const;
+const inputTypes = {
+  text: 'text',
+  email: 'email',
+  number: 'number',
+  date: 'date',
+  datetime: 'datetime-local',
+  time: 'time',
+} as const;
 
 const kindIcons: Record<keyof typeof inputTypes | 'select', LucideIcon> = {
   text: TextCursorInput,
@@ -36,6 +44,7 @@ const kindIcons: Record<keyof typeof inputTypes | 'select', LucideIcon> = {
   number: Hash,
   date: Calendar,
   datetime: CalendarClock,
+  time: Clock,
   select: List,
 };
 

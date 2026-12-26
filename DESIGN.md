@@ -109,8 +109,8 @@ The approved reference is `dashboard-preview.html`, which is not in the reposito
   with its average attendance. Then attendance trend and day on the left, marks to finish and classes per day on the right.
 - Admin, "what needs me": the six stages of the semester in the banner. Then actions and routine status, attendance by
   week and seats by course, and setup over the full width.
-- Staff: one card with the semester.
-- Documents join the same grid in Step 4.
+- Staff: "Find a student" in the banner, then the newest transcripts and the semester.
+- The student banner also shows the dues. A documents card on the right shows the state of each paper.
 - Show real records only. Leave a section out until its step is built.
 
 ## Status colours
@@ -160,6 +160,23 @@ Always add text. Use `Badge` for labels and `ProgressBar` for bars, with the num
 - A grade is grey until every mark is entered. A mark above the maximum turns the field red and is not saved.
 - The save sign says "Saving", "Saved" or "Not saved" with a button to try again. It stays in view.
 - `ConfirmDialog` asks before anything that other people notice: closing a class, submitting, approving, publishing.
+
+## Planner
+
+- A `.grade-slider` has one stop per grade. The projected CGPA is the largest number and stays in view while the sliders move.
+- A line of text always says that nothing is saved. A course without a planned grade shows "Not planned".
+
+## Documents
+
+- All papers come from `LetterheadPdf` in `server/src/documents`: A4, 42pt margins, Montserrat, logo on the left and
+  slanted stripes in the top right corner. Text never goes over the stripes.
+- Behind the text: the logo at 7% and the word SPECIMEN at 11%. A solid SPECIMEN label stands next to the title too.
+- Later pages have a small header with the title, student and serial. Every page has the project notice and its number.
+- A table title never stands alone at the end of a page. The last row stays with its totals, and the signature with
+  the block above it. After a page break the table title comes again with "continued".
+- Public check page: valid is solid green, superseded amber with a border, revoked solid crimson, not found white with
+  a grey border. Each has its own icon and begins with a different word.
+- A locked document shows an amber panel with the reason and what to do. It never shows a dead button.
 
 ## Charts
 

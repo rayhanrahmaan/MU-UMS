@@ -10,6 +10,7 @@ import { EmptyState, ErrorState, LoadingRows } from '@/components/ui/States';
 import { CourseBars } from '@/features/attendance/CourseBars';
 import { useOwnAttendance } from '@/features/attendance/queries';
 import { useCurrentUser } from '@/features/auth/AuthProvider';
+import { useAdmitCard } from '@/features/documents/queries';
 import { api } from '@/lib/api';
 import { windowText } from '@/lib/registrationWindow';
 import { DocumentsCard } from './DocumentsCard';
@@ -25,6 +26,7 @@ function StudentBanner() {
   const { student } = useCurrentUser();
   const summary = useSummary();
   const registration = useRegistration();
+  const admitCard = useAdmitCard();
   const { data } = summary;
   const missing = (query: { isError: boolean }) => (query.isError ? 'Not available' : 'Loading');
   return (
@@ -38,6 +40,7 @@ function StudentBanner() {
           ['CGPA', data ? (data.cgpa?.toFixed(2) ?? 'No results yet') : missing(summary)],
           ['Completed credits', data ? `${data.completedCredits} of ${data.totalCredits}` : missing(summary)],
           ['Registered this semester', registration.data ? `${registration.data.credits.used} credits` : missing(registration)],
+          ['Dues', admitCard.data ? (admitCard.data.duesCleared ? 'Cleared' : 'Not cleared') : missing(admitCard)],
         ]}
       />
     </Banner>

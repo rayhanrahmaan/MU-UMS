@@ -8,6 +8,7 @@ import { Row, RowList } from '@/components/ui/Row';
 import { EmptyState, ErrorState, LoadingRows } from '@/components/ui/States';
 import { transcriptLabels } from '@/features/transcripts/transcriptView';
 import { formatMoment } from '@/lib/format';
+import { AdmitCard } from './AdmitCard';
 import { useOwnTranscripts } from './queries';
 
 function TranscriptList({ items }: { items: OwnTranscriptDto[] }) {
@@ -67,7 +68,7 @@ function TranscriptList({ items }: { items: OwnTranscriptDto[] }) {
   );
 }
 
-export function TranscriptCard() {
+function TranscriptCard() {
   const query = useOwnTranscripts();
   return (
     <Card labelledBy="transcript-title">
@@ -90,6 +91,7 @@ export function DocumentsPage() {
     <>
       <PageHeader title="Documents" description="Your official papers as PDF files." />
       <div className="space-y-[22px]">
+        <AdmitCard />
         <TranscriptCard />
       </div>
     </>

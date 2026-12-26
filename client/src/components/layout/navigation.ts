@@ -2,6 +2,7 @@ import {
   BookOpenCheck,
   Building2,
   Calculator,
+  CalendarClock,
   CalendarDays,
   ChartLine,
   ClipboardPen,
@@ -13,6 +14,7 @@ import {
   ScrollText,
   UserCheck,
   Users,
+  Wallet,
   type LucideIcon,
 } from 'lucide-react';
 import type { Role } from '@ums/shared';
@@ -34,7 +36,6 @@ export interface NavGroup {
 
 const dashboard: NavItem = { to: '/app', label: 'Dashboard', shortLabel: 'Home', icon: LayoutDashboard, isExact: true };
 const ownRoutine: NavItem = { to: '/app/routine', label: 'My routine', shortLabel: 'Routine', icon: CalendarDays };
-
 const transcripts: NavItem = { to: '/app/transcripts', label: 'Transcripts', shortLabel: 'Transcripts', icon: ScrollText };
 
 /** Only pages that work. Add a page here when its step is built. */
@@ -52,6 +53,8 @@ export const navigation: Record<Role, NavGroup[]> = {
       title: 'Records',
       items: [
         { to: '/app/results', label: 'Results', shortLabel: 'Results', icon: GraduationCap },
+        { to: '/app/exams', label: 'Exam schedule', shortLabel: 'Exams', icon: CalendarClock },
+        { to: '/app/dues', label: 'Dues', shortLabel: 'Dues', icon: Wallet },
         transcripts,
         { to: '/app/users', label: 'Users', shortLabel: 'Users', icon: Users },
         { to: '/app/academics', label: 'Academic setup', shortLabel: 'Setup', icon: Building2 },
