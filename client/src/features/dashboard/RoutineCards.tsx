@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
-import { Clock, MapPin, UserRound, Users } from 'lucide-react';
 import { Link } from 'react-router';
-import { WEEKDAYS, type PersonalRoutineDto } from '@ums/shared';
+import { toMinutes, WEEKDAYS, type PersonalRoutineDto, type WeeklyClass } from '@ums/shared';
 import { Badge } from '@/components/ui/Badge';
 import { Card } from '@/components/ui/Card';
 import { CardTitle } from '@/components/ui/Heading';
@@ -9,184 +8,149 @@ import { ProgressBar } from '@/components/ui/ProgressBar';
 import { EmptyState, ErrorState, LoadingRows } from '@/components/ui/States';
 import { DayTimeline } from '@/features/routine/DayTimeline';
 import { usePersonalRoutine } from '@/features/routine/usePersonalRoutine';
-import { campusNow, findNextClass, timeUntil, type UpcomingClass } from '@/lib/campusTime';
+import { campusNow, findNextClass, timeUntil } from '@/lib/campusTime';
+import { cx } from '@/lib/cx';
 import { formatDay } from '@/lib/format';
 import { useNow } from '@/lib/useNow';
 
 export const CardLink = ({ to, children }: { to: string; children: ReactNode }) => (
-  <Link to={to} className="link-line text-sm font-bold text-royal">
+  <Link to={to} className="link-line text-[13px] font-bold text-royal">
     {children}
   </Link>
 );
 
-function whenText({ date, item, isToday }: UpcomingClass): string {
-  return isToday ? 'Today' : `${WEEKDAYS[item.day]}, ${formatDay(date)}`;
-}
+/** Text on the right of a card title. */
+export const CardNote = ({ children }: { children: ReactNode }) => (
+  <span className="text-[13px] font-semibold tabular-nums">{children}</span>
+);
 
-function usePlan(render: (routine: PersonalRoutineDto) => ReactNode) {
+/** The classes of today, or of the next class day when today has none. */
+export function DayCard({ showCohort }: { showCohort?: boolean }) {
   const query = usePersonalRoutine();
-  if (query.isPending) return <LoadingRows rows={2} />;
-  if (query.isError) return <ErrorState error={query.error} onRetry={() => void query.refetch()} />;
-  if (!query.data.isPublished) {
-    return <EmptyState title="The routine is not published yet">Your classes will appear here once it is.</EmptyState>;
-  }
-  return render(query.data);
-}
+  const now = useNow();
+  let title = "Today's classes";
+  let note: string | null = null;
+  let content: ReactNode;
 
-/** Student: the classes of today, or the next class day when today is free. */
-export function StudentDayCard() {
-  const content = usePlan((routine) => {
-    const next = findNextClass(routine);
-    if (!next) return <EmptyState title="No more classes this semester" />;
-    const today = campusNow();
-    const hasStarted = today.date >= routine.semester!.startDate;
-    const todayClasses = hasStarted ? routine.classes.filter((item) => item.day === today.day) : [];
-    const isTodayBusy = next.isToday || todayClasses.length > 0;
-    return (
-      <>
-        <p className="mb-4 font-semibold">
-          {isTodayBusy ? formatDay(today.date) : `No classes today. Next: ${whenText(next)}`}
-        </p>
-        <DayTimeline
-          week={routine.week}
-          classes={isTodayBusy ? todayClasses : routine.classes.filter((item) => item.day === next.item.day)}
-        />
-      </>
-    );
-  });
+  if (query.isPending) content = <LoadingRows rows={3} />;
+  else if (query.isError) content = <ErrorState error={query.error} onRetry={() => void query.refetch()} />;
+  else if (!query.data.isPublished) {
+    content = <EmptyState title="The routine is not published yet">Your classes will appear here once it is.</EmptyState>;
+  } else {
+    const { semester, week, classes, source } = query.data;
+    const next = findNextClass(query.data);
+    const today = campusNow(now);
+    const isInSemester = semester !== null && today.date >= semester.startDate && today.date <= semester.endDate;
+    const todayClasses = isInSemester ? classes.filter((item) => item.day === today.day) : [];
+    const shown = todayClasses.length > 0 ? todayClasses : classes.filter((item) => item.day === next?.item.day);
+
+    if (next) note = next.isRunning ? 'Class on now' : `Next class in ${timeUntil(next, week.periods, now)}`;
+    if (todayClasses.length === 0 && next) title = `Classes on ${WEEKDAYS[next.item.day]}, ${formatDay(next.date)}`;
+
+    const statusOf = (item: WeeklyClass) => {
+      if (item.id === next?.item.id) {
+        return next.isRunning ? <Badge tone="positive">Now</Badge> : <Badge tone="info">Next</Badge>;
+      }
+      const end = toMinutes(week.periods[item.startPeriod + item.length - 1]!.end);
+      return todayClasses.length > 0 && end <= today.minutes ? <Badge>Finished</Badge> : null;
+    };
+    content =
+      shown.length === 0 ? (
+        <EmptyState title={classes.length === 0 ? 'You have no classes this semester' : 'No more classes this semester'} />
+      ) : (
+        <>
+          <DayTimeline
+            week={week}
+            classes={shown}
+            showCohort={showCohort}
+            markedId={next?.item.id}
+            statusOf={statusOf}
+          />
+          {source === 'cohort' && (
+            <p className="mt-3 text-[13px]">This is the plan of your cohort until you register your courses.</p>
+          )}
+        </>
+      );
+  }
+
   return (
     <Card labelledBy="day-title">
-      <CardTitle id="day-title" action={<CardLink to="/app/routine">See my week</CardLink>}>
-        Today
+      <CardTitle id="day-title" action={note && <CardNote>{note}</CardNote>}>
+        {title}
       </CardTitle>
-      <div className="mt-5">{content}</div>
+      <div className="mt-4">{content}</div>
     </Card>
   );
 }
 
-/** The class that is on now or comes next, with a countdown. The teacher version is larger. */
-export function NextClassCard({ isLarge }: { isLarge?: boolean }) {
-  const now = useNow();
-  const content = usePlan((routine) => {
-    const next = findNextClass(routine);
-    if (!next) return <EmptyState title="No more classes this semester" />;
-    const { item, isRunning } = next;
-    const { periods } = routine.week;
-    const facts = [
-      { icon: Clock, text: `${periods[item.startPeriod]!.start} to ${periods[item.startPeriod + item.length - 1]!.end}` },
-      { icon: MapPin, text: item.room },
-      isLarge ? { icon: Users, text: item.cohort ?? 'All cohorts' } : { icon: UserRound, text: item.teacher },
-    ];
-    return (
-      <>
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-          {isRunning ? (
-            <Badge tone="positive">Running now</Badge>
-          ) : (
-            <Badge tone="info">Starts in {timeUntil(next, periods, now)}</Badge>
-          )}
-          <span className="text-sm font-semibold">{whenText(next)}</span>
-        </div>
-        <p className={isLarge ? 'mt-4 text-3xl leading-tight font-extrabold text-navy' : 'mt-3 text-xl leading-tight font-extrabold text-navy'}>
-          {item.name}
-        </p>
-        <p className="mt-1">
-          {item.courseTitle}
-          {item.kind === 'lab' && ', lab'}
-        </p>
-        <ul className={isLarge ? 'mt-5 flex flex-wrap gap-x-7 gap-y-2.5' : 'mt-4 space-y-2'}>
-          {facts.map(({ icon: Icon, text }) => (
-            <li key={text} className="flex items-center gap-2.5 font-semibold text-navy tabular-nums">
-              <Icon size={18} className="shrink-0 text-royal" aria-hidden /> {text}
-            </li>
-          ))}
-        </ul>
-      </>
-    );
-  });
-  return (
-    <Card labelledBy="next-title">
-      <CardTitle id="next-title" action={isLarge && <CardLink to="/app/routine">See my week</CardLink>}>
-        Next class
-      </CardTitle>
-      <div className="mt-5">{content}</div>
-    </Card>
-  );
-}
+/** The number of classes on each working day, as five small columns. */
+export function WeekCard() {
+  const query = usePersonalRoutine();
 
-/** Teacher: periods on each working day, against the daily limit. */
-export function WeekLoadCard({ limit }: { limit: number }) {
-  const content = usePlan(({ week, classes }) => {
-    const total = classes.reduce((sum, item) => sum + item.length, 0);
+  function renderContent() {
+    if (query.isPending) return <LoadingRows rows={2} />;
+    if (query.isError) return <ErrorState error={query.error} onRetry={() => void query.refetch()} />;
+    const { week, classes, isPublished } = query.data;
+    if (!isPublished) return <EmptyState title="The routine is not published yet" />;
+    const counts = week.workingDays.map((day) => classes.filter((item) => item.day === day).length);
+    const most = Math.max(1, ...counts);
+    const today = campusNow().day;
     return (
-      <>
-        <p className="mb-5">
-          <strong className="text-2xl font-extrabold text-navy tabular-nums">{total}</strong> periods a week
-        </p>
-        <WeekLoad week={week} classes={classes} limit={limit} />
-      </>
-    );
-  });
-  return (
-    <Card labelledBy="load-title">
-      <CardTitle id="load-title">Teaching load</CardTitle>
-      <div className="mt-5">{content}</div>
-    </Card>
-  );
-}
-
-export function WeekLoad({ week, classes, limit }: Pick<PersonalRoutineDto, 'week' | 'classes'> & { limit: number }) {
-  return (
-    <dl className="space-y-3.5">
-      {week.workingDays.map((day) => {
-        const load = classes.filter((item) => item.day === day).reduce((sum, item) => sum + item.length, 0);
-        return (
-          <div key={day}>
-            <div className="flex justify-between gap-3 text-sm">
-              <dt className="font-semibold text-navy">{WEEKDAYS[day]}</dt>
-              <dd className="tabular-nums">
-                {load} of {limit} periods{load >= limit && limit > 0 && ', full'}
-              </dd>
-            </div>
-            <ProgressBar value={load} max={limit} tone={load >= limit ? 'caution' : 'royal'} className="mt-1.5" />
-          </div>
-        );
-      })}
-    </dl>
-  );
-}
-
-/** Teacher: one row per section, taken from the live routine. */
-export function MySectionsCard() {
-  const content = usePlan(({ classes }) => {
-    const sections = new Map<string, PersonalRoutineDto['classes']>();
-    for (const item of classes) sections.set(item.sectionId, [...(sections.get(item.sectionId) ?? []), item]);
-    if (sections.size === 0) return <EmptyState title="You have no classes this semester" />;
-    return (
-      <ul className="divide-y divide-line">
-        {[...sections].map(([id, items]) => {
-          const first = items[0]!;
+      <ul className="flex gap-1">
+        {week.workingDays.map((day, index) => {
+          const count = counts[index]!;
           return (
-            <li key={id} className="flex flex-wrap items-center gap-x-6 gap-y-2 py-4 first:pt-0 last:pb-0">
-              <div className="min-w-0 flex-1 basis-56">
-                <p className="font-bold text-navy">{first.name}</p>
-                <p className="text-sm">{first.courseTitle}</p>
-              </div>
-              <Badge tone="info">{first.cohort ?? 'All cohorts'}</Badge>
-              <p className="text-sm font-semibold text-navy sm:w-52 sm:text-right">
-                {items.map((item) => WEEKDAYS[item.day]!.slice(0, 3)).join(', ')} in{' '}
-                {[...new Set(items.map((item) => item.room))].join(', ')}
-              </p>
+            <li key={day} className={cx('flex-1 rounded-control py-2.5 text-center', day === today && 'bg-[#eef3ff]')}>
+              <span aria-hidden className="mx-auto flex h-14 w-[9px] items-end overflow-hidden rounded-[5px] bg-[#e8ecf5]">
+                <span className="w-full rounded-[5px] bg-royal" style={{ height: `${(count / most) * 100}%` }} />
+              </span>
+              <span className="mt-2 block text-xl leading-tight font-extrabold text-navy tabular-nums">
+                {count}
+                <span className="sr-only"> {count === 1 ? 'class' : 'classes'} on</span>
+              </span>
+              <span className="block text-[13px] font-semibold">
+                {WEEKDAYS[day]!.slice(0, 3)}
+                <span className="sr-only">
+                  {WEEKDAYS[day]!.slice(3)}
+                  {day === today && ', today'}
+                </span>
+              </span>
             </li>
           );
         })}
       </ul>
     );
-  });
+  }
+
   return (
-    <Card labelledBy="sections-title">
-      <CardTitle id="sections-title">My sections</CardTitle>
-      <div className="mt-5">{content}</div>
+    <Card labelledBy="week-title">
+      <CardTitle id="week-title" action={<CardLink to="/app/routine">See my week</CardLink>}>
+        Classes per day
+      </CardTitle>
+      <div className="mt-4">{renderContent()}</div>
     </Card>
+  );
+}
+
+/** Periods on each working day against the daily limit of the teacher. */
+export function WeekLoad({ week, classes, limit }: Pick<PersonalRoutineDto, 'week' | 'classes'> & { limit: number }) {
+  return (
+    <dl className="space-y-[15px]">
+      {week.workingDays.map((day) => {
+        const dayClasses = classes.filter((item) => item.day === day);
+        const load = dayClasses.reduce((sum, item) => sum + item.length, 0);
+        return (
+          <div key={day}>
+            <div className="flex justify-between gap-3 text-sm font-semibold text-navy">
+              <dt>{WEEKDAYS[day]}</dt>
+              <dd className="tabular-nums">
+                {dayClasses.length} {dayClasses.length === 1 ? 'class' : 'classes'}, {load} of {limit} periods
+              </dd>
+            </div>
+            <ProgressBar value={load} max={limit} tone={load > limit ? 'problem' : 'royal'} className="mt-[7px]" />
+          </div>
+        );
+      })}
+    </dl>
   );
 }

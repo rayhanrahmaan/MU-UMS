@@ -27,7 +27,7 @@
   --radius-card: 20px;
   --radius-control: 12px;
   --shadow-card: 0 1px 2px rgb(20 27 77 / 0.04), 0 8px 24px -12px rgb(20 27 77 / 0.14);
-  --shadow-soft: 0 1px 3px rgb(20 27 77 / 0.05), 0 14px 32px -18px rgb(20 27 77 / 0.28);
+  --shadow-soft: 0 1px 2px rgb(20 27 77 / 0.06), 0 10px 28px -18px rgb(20 27 77 / 0.25);
   --shadow-raised: 0 24px 60px -20px rgb(20 27 77 / 0.35);
 
   --default-transition-duration: 200ms;
@@ -214,7 +214,8 @@
     transform: translateX(calc(100% + 12px)) skewX(-18deg);
   }
   @media (hover: hover) {
-    .main-button:enabled:hover .main-button-fill {
+    .main-button:enabled:hover .main-button-fill,
+    a.main-button:hover .main-button-fill {
       transform: translateX(0) skewX(-18deg);
     }
   }
@@ -252,6 +253,50 @@
   .menu-tab::after {
     bottom: -16px;
     background: radial-gradient(circle at 0 100%, transparent 15.5px, var(--color-canvas) 16px);
+  }
+
+  /* The stages of the semester in the admin banner: a line with one dot per stage. */
+  .stage {
+    position: relative;
+    padding-top: 26px;
+    color: #b9c1e4;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .stage::before {
+    position: absolute;
+    top: 7px;
+    right: 0;
+    left: 0;
+    height: 4px;
+    background: rgb(255 255 255 / 0.18);
+    content: '';
+  }
+  .stage::after {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 18px;
+    height: 18px;
+    border: 3px solid var(--color-navy);
+    border-radius: 50%;
+    background: #3a4380;
+    content: '';
+  }
+  .stage[data-state='done'] {
+    color: white;
+  }
+  .stage[data-state='done']::before,
+  .stage[data-state='done']::after {
+    background: white;
+  }
+  .stage[data-state='current'] {
+    color: white;
+    font-weight: 800;
+  }
+  .stage[data-state='current']::after {
+    background: var(--color-crimson);
+    box-shadow: 0 0 0 4px rgb(227 30 36 / 0.33);
   }
 
   /* From 1024px the notice is one line of 28px. It stays above the sidebar while the page scrolls. */

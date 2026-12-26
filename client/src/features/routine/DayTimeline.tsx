@@ -1,46 +1,49 @@
+import type { ReactNode } from 'react';
 import { hasBreakAfter, type WeeklyClass, type WeekShape } from '@ums/shared';
-import { cx } from '@/lib/cx';
+import { Row, RowList } from '@/components/ui/Row';
 
-/** The classes of one day from top to bottom, with the free time between them. */
-export function DayTimeline({ week, classes }: { week: WeekShape; classes: WeeklyClass[] }) {
+interface DayTimelineProps {
+  week: WeekShape;
+  classes: WeeklyClass[];
+  /** Teachers see the cohort instead of their own name. */
+  showCohort?: boolean;
+  /** Adds the free time between two classes. */
+  showBreaks?: boolean;
+  /** The class that is on now or next. */
+  markedId?: string;
+  statusOf?: (item: WeeklyClass) => ReactNode;
+}
+
+/** The classes of one day as plain rows, from the first to the last. */
+export function DayTimeline({ week, classes, showCohort, showBreaks, markedId, statusOf }: DayTimelineProps) {
   const sorted = [...classes].sort((a, b) => a.startPeriod - b.startPeriod);
   return (
-    <ol className="space-y-3">
-      {sorted.map((item, index) => {
+    <RowList>
+      {sorted.flatMap((item, index) => {
         const next = sorted[index + 1];
         const last = item.startPeriod + item.length - 1;
-        const isFreeAfter = next && (next.startPeriod > last + 1 || hasBreakAfter(week.periods, last));
-        return (
-          <li key={item.id}>
-            <div className="flex gap-4">
-              <p className="w-14 shrink-0 pt-3 text-right text-sm leading-tight tabular-nums">
-                <span className="block font-bold text-navy">{week.periods[item.startPeriod]!.start}</span>
-                {week.periods[last]!.end}
-              </p>
-              <div
-                className={cx(
-                  'min-w-0 flex-1 rounded-control border-l-[6px] bg-[#f3f6ff] px-4 py-3',
-                  item.kind === 'lab' ? 'border-l-navy' : 'border-l-royal',
-                )}
-              >
-                <p className="font-bold text-navy">{item.courseTitle}</p>
-                <p className="text-sm">
-                  {item.name}
-                  {item.kind === 'lab' && ', lab'}
-                </p>
-                <p className="mt-1 text-sm font-semibold text-navy">
-                  {item.room}, {item.teacher}
-                </p>
-              </div>
-            </div>
-            {isFreeAfter && (
-              <p className="mt-3 pl-[72px] text-[13px] font-semibold tabular-nums">
-                Free from {week.periods[last]!.end} to {week.periods[next.startPeriod]!.start}
-              </p>
-            )}
-          </li>
+        const end = week.periods[last]!.end;
+        const isFreeAfter = showBreaks && next && (next.startPeriod > last + 1 || hasBreakAfter(week.periods, last));
+        const row = (
+          <Row
+            key={item.id}
+            time={week.periods[item.startPeriod]!.start}
+            title={item.courseTitle}
+            detail={`${item.name}${item.kind === 'lab' ? ', lab' : ''}, ${item.room}, ${
+              showCohort ? (item.cohort ?? 'all cohorts') : item.teacher
+            }, until ${end}`}
+            isMarked={item.id === markedId}
+            end={statusOf?.(item)}
+          />
         );
+        if (!isFreeAfter) return [row];
+        return [
+          row,
+          <li key={`${item.id}-free`} className="px-3 py-2 pl-[78px] text-[13px] tabular-nums">
+            Free until {week.periods[next.startPeriod]!.start}
+          </li>,
+        ];
       })}
-    </ol>
+    </RowList>
   );
 }

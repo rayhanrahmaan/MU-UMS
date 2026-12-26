@@ -1,10 +1,15 @@
 import type { RequestHandler } from 'express';
+import { currentUser } from '../../middleware/auth';
 import { idParams } from '../../utils/validation';
 import * as schemas from './sections.schema';
 import * as service from './sections.service';
 
 export const list: RequestHandler = async (req, res) => {
   res.json({ data: await service.listSections(schemas.listSectionsQuery.parse(req.query)) });
+};
+
+export const listOwn: RequestHandler = async (req, res) => {
+  res.json({ data: await service.listOwnSections(currentUser(req).id) });
 };
 
 export const teacherOptions: RequestHandler = async (_req, res) => {

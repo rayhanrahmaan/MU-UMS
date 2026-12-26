@@ -27,6 +27,10 @@
 - Semester names come from the term and the year.
 - `Button` has the variants `main`, `secondary`, `soft` and `danger`. `quiet` is only for the login page.
 - The signed-in area has its own look inside `.app-shell`. The rules in `DESIGN.md` apply to all later steps.
+- `GET /results/summary` gives a student the CGPA and credits from published results. `GET /sections/mine` gives a
+  teacher the own sections. Both work only on the signed-in account.
+- The admin banner reads the semester stage from records. There are no exam dates, so the exam stage starts after the
+  last day of the semester and ends with the first submitted results.
 - Dashboards show real records only. Attendance, results and documents join them when their steps are built.
 - The app and the seed always open the database `ums`, whatever the connection string says.
 - Clash rules live in `shared/src/routine.ts`. The grid shows them and the server enforces them.

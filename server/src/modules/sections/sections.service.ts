@@ -73,6 +73,22 @@ export async function listSections(query: ListSectionsQuery): Promise<Page<Secti
   return { items: docs.map(toDto), total, page, pageSize };
 }
 
+/** The sections of the signed-in teacher in the active semester. */
+export async function listOwnSections(user: Types.ObjectId): Promise<SectionDto[]> {
+  const [teacher, semester] = await Promise.all([
+    TeacherModel.findOne({ user }, '_id').lean(),
+    SemesterModel.findOne({ isActive: true }, '_id').lean(),
+  ]);
+  if (!teacher) throw notFound('Teacher record');
+  if (!semester) return [];
+  const docs = await SectionModel.find({ teacher: teacher._id, semester: semester._id, isArchived: false })
+    .populate(populate)
+    .lean<SectionWithRefs[]>();
+  return docs
+    .map(toDto)
+    .sort((a, b) => a.course.label.localeCompare(b.course.label) || a.label.localeCompare(b.label));
+}
+
 /** Teachers with an active account, for select boxes. */
 export async function teacherOptions(): Promise<Ref[]> {
   const teachers = await TeacherModel.find()

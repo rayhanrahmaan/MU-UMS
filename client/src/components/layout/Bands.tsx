@@ -9,12 +9,12 @@ export function HeroBands() {
   );
 }
 
-/** The slanted stripes at the right end of a dashboard banner. */
+/** Two stripes of equal width near the right end of a dashboard banner. Navy shows after them. */
 export function BannerBands() {
   return (
     <div aria-hidden className="absolute inset-0">
-      <div className="band inset-y-0 -right-12 w-20 bg-crimson md:-right-10 md:w-36" />
-      <div className="band inset-y-0 right-10 w-2.5 bg-[#A9AEB9] md:right-[118px] md:w-5" />
+      <div className="band -inset-y-2.5 right-[50px] w-[26px] bg-crimson md:right-[88px] md:w-11" />
+      <div className="band -inset-y-2.5 right-3.5 w-[26px] bg-[#8A8F9E] md:right-[26px] md:w-11" />
     </div>
   );
 }

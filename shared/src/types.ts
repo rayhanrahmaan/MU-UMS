@@ -109,6 +109,18 @@ export interface SectionDto {
   isArchived: boolean;
 }
 
+/** What a student has reached so far, from published results only. */
+export interface AcademicSummaryDto {
+  batch: number;
+  /** Null while no result is published. */
+  cgpa: number | null;
+  completedCredits: number;
+  /** Credits of the whole program. */
+  totalCredits: number;
+  /** Oldest first. `cgpa` is the value at the end of that semester. */
+  semesters: { name: string; cgpa: number }[];
+}
+
 export interface StudentProfile {
   id: string;
   studentId: string;

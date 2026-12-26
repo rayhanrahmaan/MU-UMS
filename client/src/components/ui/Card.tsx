@@ -14,7 +14,7 @@ export function Card({ className, labelledBy, children }: CardProps) {
     <Tag
       aria-labelledby={labelledBy}
       className={cx(
-        'rounded-card border border-line bg-white p-5 shadow-card md:p-6 app:border-0 app:shadow-soft',
+        'rounded-card border border-line bg-white p-5 shadow-card md:p-6 app:border-0 app:shadow-soft app:md:py-[22px]',
         className,
       )}
     >

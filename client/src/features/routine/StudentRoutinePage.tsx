@@ -49,7 +49,7 @@ export function StudentRoutinePage() {
         {dayClasses.length === 0 ? (
           <EmptyState title={`No classes on ${WEEKDAYS[day]}`} />
         ) : (
-          <DayTimeline week={week} classes={dayClasses} />
+          <DayTimeline week={week} classes={dayClasses} showBreaks />
         )}
       </>
     );

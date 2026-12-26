@@ -1,23 +1,32 @@
 import type { ReactNode } from 'react';
 import type { UseQueryResult } from '@tanstack/react-query';
-import { ChevronRight, CircleAlert, CircleCheck, TriangleAlert } from 'lucide-react';
+import {
+  CalendarDays,
+  CalendarRange,
+  CircleCheck,
+  IdCard,
+  TriangleAlert,
+  Users,
+  type LucideIcon,
+} from 'lucide-react';
 import { Link } from 'react-router';
 import type { SectionDto, SemesterDto, SetupSummaryDto } from '@ums/shared';
-import { Banner, BannerFacts } from '@/components/layout/Banner';
+import { Banner } from '@/components/layout/Banner';
 import { Badge } from '@/components/ui/Badge';
+import { MainLink, SoftLink } from '@/components/ui/ButtonLink';
 import { Card } from '@/components/ui/Card';
 import { CardTitle } from '@/components/ui/Heading';
 import { ProgressBar } from '@/components/ui/ProgressBar';
+import { Row, RowList } from '@/components/ui/Row';
 import { EmptyState, ErrorState, LoadingRows } from '@/components/ui/States';
-import { semesterProgress } from '@/lib/campusTime';
-import { cx } from '@/lib/cx';
-import { formatDay, formatMoment } from '@/lib/format';
-import { windowLabels, windowOf, windowText } from '@/lib/registrationWindow';
+import { formatMoment } from '@/lib/format';
+import { windowOf } from '@/lib/registrationWindow';
 import { useActiveSemester } from '@/lib/semester';
-import { CardLink } from './RoutineCards';
+import { CardLink, CardNote } from './RoutineCards';
+import { findStage, STAGES, type Stage } from './semesterStage';
 import { useRoutineOverview, useSemesterSections, useSetupSummary, type RoutineOverview } from './useAdminOverview';
 
-const CHART_ROWS = 8;
+const CHART_ROWS = 7;
 
 function renderQuery<T>(query: UseQueryResult<T>, render: (data: T) => ReactNode, rows = 3) {
   if (query.isPending) return <LoadingRows rows={rows} />;
@@ -25,23 +34,20 @@ function renderQuery<T>(query: UseQueryResult<T>, render: (data: T) => ReactNode
   return render(query.data);
 }
 
-function SemesterBanner({ semester }: { semester: SemesterDto }) {
-  const { passedDays, totalDays, text } = semesterProgress(semester);
+function StageSteps({ current }: { current: Stage }) {
+  const position = STAGES.indexOf(current);
   return (
-    <Banner title={semester.name} intro="Active semester">
-      <div className="mt-4 max-w-md">
-        <p className="mb-2 font-bold tabular-nums">{text}</p>
-        <span aria-hidden className="block h-2 overflow-hidden rounded-full bg-white/20">
-          <span className="block h-full rounded-full bg-white" style={{ width: `${(passedDays / totalDays) * 100}%` }} />
-        </span>
-      </div>
-      <BannerFacts
-        facts={[
-          ['First day', formatDay(semester.startDate)],
-          ['Last day', formatDay(semester.endDate)],
-        ]}
-      />
-    </Banner>
+    <ol aria-label="Stages of the semester" className="mt-[22px] grid grid-cols-2 gap-y-4 sm:grid-cols-3 lg:grid-cols-6">
+      {STAGES.map((stage, index) => {
+        const state = index < position ? 'done' : index === position ? 'current' : 'next';
+        return (
+          <li key={stage} className="stage" data-state={state} aria-current={state === 'current' ? 'step' : undefined}>
+            {stage}
+            {state === 'done' && <span className="sr-only">, done</span>}
+          </li>
+        );
+      })}
+    </ol>
   );
 }
 
@@ -49,6 +55,9 @@ interface Alert {
   text: string;
   detail: string;
   to: string;
+  /** The word on the button. */
+  action: string;
+  icon: LucideIcon;
   isProblem?: boolean;
 }
 
@@ -65,6 +74,8 @@ function findAlerts(
       text: 'No semester is active',
       detail: 'Routine and registration need one.',
       to: '/app/academics/semesters',
+      action: 'Choose',
+      icon: CalendarRange,
       isProblem: true,
     });
   }
@@ -73,6 +84,8 @@ function findAlerts(
       text: 'No routine is live',
       detail: 'Students and teachers do not see any class times.',
       to: '/app/routine',
+      action: 'Publish',
+      icon: CalendarDays,
       isProblem: true,
     });
   }
@@ -81,27 +94,39 @@ function findAlerts(
       text: `${routine.unplaced} ${routine.unplaced === 1 ? 'class has' : 'classes have'} no place`,
       detail: routine.draft ? 'In the newest draft of the routine.' : 'In the live routine.',
       to: '/app/routine',
+      action: 'Place',
+      icon: TriangleAlert,
     });
   }
   const full = sections?.filter((item) => item.enrolledCount >= item.capacity) ?? [];
   if (full.length > 0) {
     alerts.push({
       text: `${full.length} ${full.length === 1 ? 'section is' : 'sections are'} full`,
-      detail: full
+      detail: `${full
         .slice(0, 3)
         .map((item) => `${item.course.label} ${item.label}`)
-        .join(', '),
+        .join(', ')}${full.length > 3 ? ' and more' : ''}`,
       to: '/app/sections',
+      action: 'View',
+      icon: Users,
     });
   }
   if (semester && windowOf(semester) === 'unset') {
-    alerts.push({ text: 'Registration has no dates', detail: 'Students cannot register.', to: '/app/sections' });
+    alerts.push({
+      text: 'Registration has no dates',
+      detail: 'Students cannot register.',
+      to: '/app/sections',
+      action: 'Set dates',
+      icon: CalendarRange,
+    });
   }
   if (setup?.departmentsWithoutIdCode) {
     alerts.push({
       text: `${setup.departmentsWithoutIdCode} departments have no student ID code`,
       detail: 'Their students cannot get an ID yet.',
       to: '/app/academics/departments',
+      action: 'Add codes',
+      icon: IdCard,
     });
   }
   return alerts;
@@ -116,94 +141,90 @@ function AlertList({ alerts }: { alerts: Alert[] }) {
     );
   }
   return (
-    <ul className="-mx-3">
-      {alerts.map(({ text, detail, to, isProblem }) => {
-        const Icon = isProblem ? CircleAlert : TriangleAlert;
-        return (
-          <li key={text}>
-            <Link to={to} className="flex items-center gap-3.5 rounded-control p-3 transition hover:bg-sky/60">
-              <span
-                className={cx(
-                  'grid size-10 shrink-0 place-items-center rounded-control',
-                  isProblem ? 'bg-crimson/10 text-crimson-dark' : 'bg-caution/10 text-caution',
-                )}
-              >
-                <Icon size={19} aria-label={isProblem ? 'Problem' : 'Waiting'} />
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block font-bold text-navy">{text}</span>
-                <span className="block text-sm">{detail}</span>
-              </span>
-              <ChevronRight size={18} className="shrink-0 text-field" aria-hidden />
-            </Link>
-          </li>
-        );
-      })}
-    </ul>
+    <RowList>
+      {alerts.map(({ text, detail, to, action, icon, isProblem }) => (
+        <Row
+          key={text}
+          icon={icon}
+          iconTone={isProblem ? 'problem' : 'caution'}
+          title={text}
+          detail={detail}
+          end={
+            <SoftLink to={to} about={text}>
+              {action}
+            </SoftLink>
+          }
+        />
+      ))}
+    </RowList>
   );
 }
 
 function RoutineStatus({ live, draft, placed, unplaced }: RoutineOverview) {
-  if (!live && !draft) return <EmptyState title="This semester has no routine yet" />;
   const total = placed + unplaced;
   return (
     <>
-      <p className="text-3xl leading-none font-extrabold text-navy tabular-nums">
-        {placed}
-        <span className="text-base font-semibold text-slate">
-          {' '}
-          of {total} classes placed{draft ? ' in the draft' : ''}
-        </span>
+      {live || draft ? (
+        <>
+          <p className="text-[34px] leading-tight font-extrabold text-navy tabular-nums">
+            {placed} of {total}
+          </p>
+          <p className="text-[13px]">classes placed in the {draft ? 'newest draft' : 'live routine'}</p>
+          <ProgressBar value={placed} max={total} className="mt-3" />
+        </>
+      ) : (
+        <p>This semester has no routine yet.</p>
+      )}
+      <p className="mt-4 mb-5">
+        {live ? (
+          <Badge tone="positive">Live since {formatMoment(live.publishedAt ?? live.createdAt)}</Badge>
+        ) : (
+          <Badge tone="problem">Nothing is live</Badge>
+        )}
       </p>
-      <ProgressBar value={placed} max={total} tone={unplaced > 0 ? 'caution' : 'positive'} className="mt-4" />
-      <dl className="mt-5 divide-y divide-line">
-        <div className="flex flex-wrap items-center justify-between gap-2 py-3">
-          <dt className="font-semibold text-navy">For students and teachers</dt>
-          <dd>{live ? <Badge tone="positive">Live since {formatMoment(live.publishedAt ?? live.createdAt)}</Badge> : <Badge tone="problem">Nothing live</Badge>}</dd>
-        </div>
-        <div className="flex flex-wrap items-center justify-between gap-2 pt-3">
-          <dt className="font-semibold text-navy">Newest draft</dt>
-          <dd>{draft ? <Badge tone="caution">Started {formatMoment(draft.createdAt)}</Badge> : <Badge>No draft</Badge>}</dd>
-        </div>
-      </dl>
+      <MainLink to="/app/routine">Open routine</MainLink>
     </>
   );
 }
 
-/** Bars from the fullest section down. The numbers stand next to each bar. */
-function SeatsChart({ sections }: { sections: SectionDto[] }) {
+/** Seats of all sections of a course together, from the fullest course down. */
+function SeatsByCourse({ sections }: { sections: SectionDto[] }) {
   if (sections.length === 0) return <EmptyState title="This semester has no sections yet" />;
-  const share = (item: SectionDto) => item.enrolledCount / item.capacity;
-  const sorted = [...sections].sort((a, b) => share(b) - share(a) || b.enrolledCount - a.enrolledCount);
-  const taken = sections.reduce((sum, item) => sum + item.enrolledCount, 0);
-  const seats = sections.reduce((sum, item) => sum + item.capacity, 0);
+  const byCourse = new Map<string, { label: string; title: string; taken: number; seats: number }>();
+  for (const { course, enrolledCount, capacity } of sections) {
+    const item = byCourse.get(course.id) ?? { label: course.label, title: course.title, taken: 0, seats: 0 };
+    item.taken += enrolledCount;
+    item.seats += capacity;
+    byCourse.set(course.id, item);
+  }
+  const courses = [...byCourse.values()].sort(
+    (a, b) => b.taken / b.seats - a.taken / a.seats || a.label.localeCompare(b.label),
+  );
+  const full = courses.filter((item) => item.taken >= item.seats);
   return (
     <>
-      <p className="mb-5">
-        <strong className="text-2xl font-extrabold text-navy tabular-nums">{taken}</strong> of {seats} seats taken in{' '}
-        {sections.length} sections
-      </p>
-      <ul className="grid gap-x-10 gap-y-4 sm:grid-cols-2">
-        {sorted.slice(0, CHART_ROWS).map((item) => {
-          const isFull = item.enrolledCount >= item.capacity;
-          return (
-            <li key={item.id}>
-              <div className="flex justify-between gap-3 text-sm">
-                <span className="font-semibold text-navy">
-                  {item.course.label} {item.label}
-                </span>
-                <span className={cx('tabular-nums', isFull && 'font-bold text-crimson-dark')}>
-                  {item.enrolledCount} of {item.capacity}
-                  {isFull && ', full'}
-                </span>
-              </div>
-              <ProgressBar value={item.enrolledCount} max={item.capacity} tone={isFull ? 'problem' : 'royal'} className="mt-1.5" />
-            </li>
-          );
-        })}
+      <ul className="space-y-[15px]">
+        {courses.slice(0, CHART_ROWS).map(({ label, title, taken, seats }) => (
+          <li key={label}>
+            <p className="flex justify-between gap-3 text-sm font-semibold text-navy">
+              <span className="min-w-0">{title}</span>
+              <span className="shrink-0 tabular-nums">
+                {taken} of {seats}
+              </span>
+            </p>
+            <ProgressBar value={taken} max={seats} tone={taken >= seats ? 'problem' : 'royal'} className="mt-[7px]" />
+          </li>
+        ))}
       </ul>
-      {sections.length > CHART_ROWS && (
-        <p className="mt-5 text-sm">The {CHART_ROWS} sections with the largest share of taken seats.</p>
+      {full.length > 0 && (
+        <p className="mt-4 text-[13px] font-semibold text-crimson-dark">
+          Full: {full.map((item) => item.title).join(', ')}.
+        </p>
+      )}
+      {courses.length > CHART_ROWS && (
+        <p className="mt-4 text-[13px]">
+          The {CHART_ROWS} fullest of {courses.length} courses.
+        </p>
       )}
     </>
   );
@@ -246,31 +267,23 @@ function setupItems(data: SetupSummaryDto): SetupItem[] {
   ];
 }
 
-function SetupList({ data }: { data: SetupSummaryDto }) {
-  const items = setupItems(data);
-  const done = items.filter((item) => item.isDone).length;
+function SetupList({ items }: { items: SetupItem[] }) {
   return (
-    <>
-      <p className="mb-2 font-semibold text-navy tabular-nums">
-        {done} of {items.length} ready
-      </p>
-      <ProgressBar value={done} max={items.length} tone={done === items.length ? 'positive' : 'caution'} />
-      <ul className="-mx-3 mt-4">
-        {items.map(({ label, detail, to, isDone }) => (
-          <li key={label}>
-            <Link to={to} className="flex items-center gap-3 rounded-control px-3 py-2.5 transition hover:bg-sky/60">
-              {isDone ? (
-                <CircleCheck size={18} className="shrink-0 text-positive" aria-label="Done" />
-              ) : (
-                <TriangleAlert size={18} className="shrink-0 text-caution" aria-label="Waiting" />
-              )}
-              <span className="font-semibold text-navy">{label}</span>
-              <span className="ml-auto text-right text-sm tabular-nums">{detail}</span>
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </>
+    <ul className="-mx-3 divide-y divide-[#edf0f7]">
+      {items.map(({ label, detail, to, isDone }) => (
+        <li key={label}>
+          <Link to={to} className="flex items-center gap-3 rounded-control px-3 py-2.5 transition hover:bg-[#f3f6fd]">
+            {isDone ? (
+              <CircleCheck size={18} className="shrink-0 text-positive" aria-label="Done" />
+            ) : (
+              <TriangleAlert size={18} className="shrink-0 text-caution" aria-label="Waiting" />
+            )}
+            <span className="font-semibold text-navy">{label}</span>
+            <span className="ml-auto text-right text-[13px] tabular-nums">{detail}</span>
+          </Link>
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -282,68 +295,96 @@ export function AdminDashboard() {
   const sections = useSemesterSections(semester?.id);
   const routine = useRoutineOverview(semester?.id);
 
-  const isLoading = active.isPending || setup.isPending || (semester && (sections.isPending || routine.isPending));
-  const failed = [active, setup, ...(semester ? [sections, routine] : [])].filter((query) => query.isError);
-  const state = semester && windowOf(semester);
+  const queries = [active, setup, ...(semester ? [sections, routine] : [])];
+  const isLoading = queries.some((query) => query.isPending);
+  const failed = queries.filter((query) => query.isError);
+  const isReady = !isLoading && failed.length === 0;
+  const alerts = isReady ? findAlerts(semester, setup.data, sections.data, routine.data) : [];
+  const stage =
+    semester && setup.data && sections.data && routine.data
+      ? findStage(semester, setup.data, sections.data, routine.data)
+      : null;
+  const items = setup.data ? setupItems(setup.data) : [];
 
   return (
     <>
-      {semester ? <SemesterBanner semester={semester} /> : <Banner title="Dashboard" />}
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
-        <div className="space-y-6">
-          <Card labelledBy="alerts-title">
-            <CardTitle id="alerts-title">Needs attention</CardTitle>
-            <div className="mt-5">
-              {isLoading ? (
-                <LoadingRows rows={3} />
-              ) : failed.length > 0 ? (
-                <ErrorState error={failed[0]!.error} onRetry={() => failed.forEach((query) => void query.refetch())} />
-              ) : (
-                <AlertList alerts={findAlerts(semester, setup.data, sections.data, routine.data)} />
-              )}
-            </div>
-          </Card>
-          {semester && state && (
-            <Card labelledBy="seats-title">
-              <CardTitle id="seats-title" action={<CardLink to="/app/sections">Go to sections</CardLink>}>
-                Course registration
-              </CardTitle>
-              <p className="mt-4 mb-5 flex flex-wrap items-center gap-2 text-sm">
-                <Badge tone={windowLabels[state].tone}>{windowLabels[state].label}</Badge>
-                {windowText({ state, opensAt: semester.registrationOpensAt, closesAt: semester.registrationClosesAt })}
-              </p>
-              {renderQuery(sections, (data) => (
-                <SeatsChart sections={data} />
+      <Banner
+        title={
+          semester
+            ? `${semester.name}${stage ? ` is in the ${stage.stage.toLowerCase()} stage` : ''}`
+            : active.isPending
+              ? 'Dashboard'
+              : 'No semester is active'
+        }
+        detail={stage?.detail}
+      >
+        {stage && <StageSteps current={stage.stage} />}
+      </Banner>
+      <div className="grid items-start gap-[22px] lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
+        <Card labelledBy="alerts-title">
+          <CardTitle
+            id="alerts-title"
+            action={
+              alerts.length > 0 && (
+                <CardNote>
+                  {alerts.length} {alerts.length === 1 ? 'item' : 'items'}
+                </CardNote>
+              )
+            }
+          >
+            Needs your action
+          </CardTitle>
+          <div className="mt-4">
+            {isLoading ? (
+              <LoadingRows rows={3} />
+            ) : failed.length > 0 ? (
+              <ErrorState error={failed[0]!.error} onRetry={() => failed.forEach((query) => void query.refetch())} />
+            ) : (
+              <AlertList alerts={alerts} />
+            )}
+          </div>
+        </Card>
+        {semester && (
+          <Card labelledBy="routine-title">
+            <CardTitle id="routine-title">Routine status</CardTitle>
+            <div className="mt-4">
+              {renderQuery(routine, (data) => (
+                <RoutineStatus {...data} />
               ))}
-            </Card>
-          )}
-        </div>
-        <div className="space-y-6">
-          {semester && (
-            <Card labelledBy="routine-title">
-              <CardTitle id="routine-title" action={<CardLink to="/app/routine">Open routine</CardLink>}>
-                Class routine
-              </CardTitle>
-              <div className="mt-5">
-                {renderQuery(routine, (data) => (
-                  <RoutineStatus {...data} />
-                ))}
-              </div>
-            </Card>
-          )}
-          <Card labelledBy="setup-title">
-            <CardTitle id="setup-title">Academic setup</CardTitle>
-            <div className="mt-5">
+            </div>
+          </Card>
+        )}
+        {semester && (
+          <Card labelledBy="seats-title">
+            <CardTitle id="seats-title" action={<CardLink to="/app/sections">Go to sections</CardLink>}>
+              Seats filled by course
+            </CardTitle>
+            <div className="mt-4">
               {renderQuery(
-                setup,
+                sections,
                 (data) => (
-                  <SetupList data={data} />
+                  <SeatsByCourse sections={data} />
                 ),
-                6,
+                5,
               )}
             </div>
           </Card>
-        </div>
+        )}
+        <Card labelledBy="setup-title">
+          <CardTitle
+            id="setup-title"
+            action={
+              items.length > 0 && (
+                <CardNote>
+                  {items.filter((item) => item.isDone).length} of {items.length} ready
+                </CardNote>
+              )
+            }
+          >
+            Academic setup
+          </CardTitle>
+          <div className="mt-3">{renderQuery(setup, () => <SetupList items={items} />, 6)}</div>
+        </Card>
       </div>
     </>
   );

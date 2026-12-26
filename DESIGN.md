@@ -41,15 +41,15 @@ Montserrat variable, self-hosted. Body text is 15px with a line height of 1.55.
 | Body | 15px | 500 |
 | Label and meta | 13px | 600 |
 
-- Page titles have a slanted crimson line below them, with a short grey one. Card titles are 17px with a slanted
-  crimson mark on the left (`CardTitle`). Headings on the login page have a straight crimson underline.
+- Page titles (27px) and card titles (17px, `CardTitle`) are extra bold with a slanted crimson mark on the left.
+  No underline in the signed-in area. Headings on the login page have a straight crimson underline.
 - IDs, CGPA, marks and times use tabular numbers (`tabular-nums`).
 - Sentence case for buttons and labels. No text in all capitals except codes.
 
 ## Space and shape
 
-- Spacing follows a 4px grid. Cards use 20px padding on mobile and 24px on desktop, with 24px between cards.
-- Page gutter: 16px on mobile, 32px on desktop. Content is at most 1200px wide.
+- Spacing follows a 4px grid. Cards use 20px padding on mobile and 24px on desktop, with 22px between cards on dashboards.
+- Page gutter: 16px on mobile, 32px on desktop. Content is at most 1256px wide.
   Only the routine editor is wider: 1576px, set with `data-wide`.
 - Cards in the signed-in area: white, 18px radius, soft navy shadow (`shadow-soft`), no border.
   On the login page: 20px radius and a thin border.
@@ -57,15 +57,15 @@ Montserrat variable, self-hosted. Body text is 15px with a line height of 1.55.
   border or shadow.
 - Only a card that can be clicked lifts on hover.
 - Form fields and the large main button: 12px radius, 58px high. Other buttons and compact inputs: 44px high.
-  Buttons in a table row: 36px. Status labels are pills.
+  Buttons in a table row: 36px. Main links in a card (`MainLink`): 50px. Status labels: 8px radius.
 
 ## Slanted shape
 
 - The angle is 18 degrees from vertical, made with `skewX(-18deg)`.
 - Login page: the hero bands, the login card header, the Active Students card and the footer link mark.
-- Signed-in area: the stripes of the dashboard banner, the mark before a card title, the line below a page title,
+- Signed-in area: the stripes of the dashboard banner, the mark before a page or card title, the corner of a section card,
   the end of a main button and the mark in the bottom bar. Printed documents use it too.
-- Text never goes over a stripe. `Banner` keeps 112px free on the right on phones and 240px on desktop.
+- Text never goes over a stripe. `Banner` keeps 132px free on the right on phones and 180px on desktop.
 
 ## Scope
 
@@ -96,12 +96,21 @@ Montserrat variable, self-hosted. Body text is 15px with a line height of 1.55.
 
 ## Dashboards
 
-- Each starts with one navy `Banner` and has its own layout:
-  - Student, "where do I go next": the day as a timeline on the left, next class with countdown and courses on the right.
-  - Teacher, "which class is next": a large next class above the list of sections, and the teaching load on the right.
-  - Admin, "what needs me": semester progress in the banner, then alerts and seats on the left, routine and setup
-    on the right.
-  - Staff: one card with the semester.
+The approved reference is `dashboard-preview.html`, which is not in the repository.
+
+- Each starts with one navy `Banner`: 20px radius, title 27px, facts 18px with a 13px label. Near the right end it
+  has a crimson and a grey (#8A8F9E) stripe, both 44px wide, 26px on phones, with navy after them.
+- Two columns from 1024px, 1.55 to 1, with 22px gaps. One column below.
+- Classes and items are plain rows (`RowList`, `Row`) with thin lines between them. The one that is on now or next
+  has a light blue background. No box inside a card.
+- Student, "where do I go next": facts in the banner. Classes of the day and CGPA trend on the left, this semester
+  and classes per day on the right.
+- Teacher, "which class is next": the next class in the banner, one card per section, then the day and the classes
+  per day.
+- Admin, "what needs me": the six stages of the semester in the banner. Then actions and routine status, seats by
+  course and setup.
+- Staff: one card with the semester.
+- Attendance, marks and documents join the same grid in Steps 3 and 4.
 - Show real records only. Leave a section out until its step is built.
 
 ## Status colours
