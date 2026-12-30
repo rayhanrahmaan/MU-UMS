@@ -24,7 +24,7 @@ export async function loadCohortDepartments(cohorts: Cohort[]): Promise<CohortDe
 export function findStudentIdProblem(studentId: string, department: Department | undefined): string | null {
   const parsed = parseStudentId(studentId);
   if (!parsed) return 'This student ID has the wrong format';
-  if (!department) return 'The cohort has no department';
+  if (!department) return 'The Batch-Section has no department';
   if (!department.idCode) {
     return `${department.short} has no student ID code yet. Add it under Departments first`;
   }

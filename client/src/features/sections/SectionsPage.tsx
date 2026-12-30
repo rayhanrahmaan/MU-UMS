@@ -37,7 +37,7 @@ const columns: Column<SectionDto>[] = [
   { header: 'Section', cell: (row) => <span className="whitespace-nowrap">{nameOf(row)}</span> },
   { header: 'Course', cell: (row) => row.course.title },
   { header: 'Teacher', cell: (row) => row.teacher.label },
-  { header: 'Cohort', cell: (row) => row.cohort?.label ?? 'All cohorts' },
+  { header: 'Batch-Section', cell: (row) => row.cohort?.label ?? 'All Batch-Sections' },
   { header: 'Seats taken', cell: (row) => <Seats {...row} />, isNumeric: true },
 ];
 
@@ -54,11 +54,11 @@ const editFields: FieldDef[] = [
   { name: 'teacher', label: 'Teacher', kind: 'select', optionsPath: '/sections/teacher-options', isWide: true },
   {
     name: 'cohort',
-    label: 'Cohort',
+    label: 'Batch-Section',
     kind: 'select',
     optionsPath: '/academics/cohorts/options',
     isOptional: true,
-    placeholder: 'Open to all cohorts',
+    placeholder: 'Open to all Batch-Sections',
     isWide: true,
   },
   { name: 'markDistribution', label: 'Marks', kind: 'marks', isWide: true },

@@ -23,7 +23,7 @@ const name: FieldDef = { name: 'name', label: 'Full name', kind: 'text', isWide:
 const email: FieldDef = { name: 'email', label: 'Email', kind: 'email', isWide: true };
 const cohort: FieldDef = {
   name: 'cohort',
-  label: 'Cohort',
+  label: 'Batch-Section',
   kind: 'select',
   optionsPath: '/academics/cohorts/options',
   isWide: true,

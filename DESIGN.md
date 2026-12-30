@@ -193,7 +193,7 @@ Always add text. Use `Badge` for labels and `ProgressBar` for bars, with the num
 ## Routine generator
 
 - The dialog first explains impossible inputs, one short sentence for each. A blocking problem has no start button.
-- While it runs: classes placed, best score, time and Cancel. Classes appear one after another on the overview of all cohorts.
+- While it runs: classes placed, best score, time and Cancel. Classes appear one after another on the overview of all Batch-Sections.
 - The result has two buttons: use the plan, or go back to the draft. Classes without a place are listed with a reason.
 
 ## Charts
@@ -303,6 +303,8 @@ search, filters and rows inside a form.
 
 ## Words
 
-- Name the thing and the action: "Add cohort", "Create new code". Avoid "Submit" and "OK".
+- Name the thing and the action: "Add Batch-Section", "Create new code". Avoid "Submit" and "OK".
 - Keep one word per thing: sign in, archive, deactivate, reactivate, activation code. "Activate" is only for
   the first use of an account with a code.
+- A class group such as CSE-59-A is always a "Batch-Section" on the screen, also in the middle of a sentence. A "section"
+  is a course section such as CSE-311 A. In the code a Batch-Section is a `cohort`.

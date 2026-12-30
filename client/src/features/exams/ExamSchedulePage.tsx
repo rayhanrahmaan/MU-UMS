@@ -20,7 +20,7 @@ import { formatDay, formatWeekday } from '@/lib/format';
 const columns: Column<ExamSectionDto>[] = [
   { header: 'Section', cell: ({ section }) => <span className="whitespace-nowrap">{section.name}</span> },
   { header: 'Course', cell: ({ section }) => section.courseTitle },
-  { header: 'Cohort', cell: ({ section }) => section.cohort ?? 'All cohorts' },
+  { header: 'Batch-Section', cell: ({ section }) => section.cohort ?? 'All Batch-Sections' },
   {
     header: 'Date',
     cell: ({ exam, clashCount }) =>
@@ -167,7 +167,7 @@ export function ExamSchedulePage() {
     <>
       <PageHeader
         title="Exam schedule"
-        description="Date, time and room of each exam. A room, a cohort or a student cannot have two exams at the same time."
+        description="Date, time and room of each exam. A room, a Batch-Section or a student cannot have two exams at the same time."
       />
       <Card>{renderContent()}</Card>
       {editing && query.data?.semester && (

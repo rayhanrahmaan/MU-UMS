@@ -12,9 +12,11 @@ export function PlanOverview({ board, entries }: PlanOverviewProps) {
   const { week, sections, rooms } = board;
   const sectionById = new Map(sections.map((section) => [section.id, section]));
   const roomName = new Map(rooms.map((room) => [room.id, room.name]));
-  const cohorts = new Map(sections.map(({ cohort }) => [cohort?.id ?? '', cohort?.label ?? 'All cohorts']));
+  const cohorts = new Map(sections.map(({ cohort }) => [cohort?.id ?? '', cohort?.label ?? 'All Batch-Sections']));
   const rows = [...cohorts].sort(([, a], [, b]) => a.localeCompare(b, 'en', { numeric: true }));
   const { periods, workingDays } = week;
+  // The name of the row for all Batch-Sections is longer than a label such as CSE-59-A.
+  const nameWidth = cohorts.has('') ? 134 : 104;
   const columnOf = (day: number, period: number) => workingDays.indexOf(day) * periods.length + period + 2;
 
   return (
@@ -22,8 +24,8 @@ export function PlanOverview({ board, entries }: PlanOverviewProps) {
       <div
         className="grid gap-px overflow-clip rounded-[14px] border border-line bg-line"
         style={{
-          minWidth: 110 + workingDays.length * periods.length * 46,
-          gridTemplateColumns: `104px repeat(${workingDays.length * periods.length}, minmax(44px, 1fr))`,
+          minWidth: nameWidth + 6 + workingDays.length * periods.length * 46,
+          gridTemplateColumns: `${nameWidth}px repeat(${workingDays.length * periods.length}, minmax(44px, 1fr))`,
         }}
       >
         <span aria-hidden className="sticky left-0 z-20 row-span-2 bg-navy" />
@@ -56,7 +58,13 @@ export function PlanOverview({ board, entries }: PlanOverviewProps) {
                 style={{ gridColumn: 1, gridRow }}
                 className="sticky left-0 z-20 flex items-center bg-white px-3 text-[13px] font-extrabold text-navy"
               >
-                {label}
+                {cohortId ? (
+                  label
+                ) : (
+                  <span>
+                    All <span className="whitespace-nowrap">Batch-Sections</span>
+                  </span>
+                )}
               </p>
               {workingDays.flatMap((day) =>
                 periods.map((_, period) => (

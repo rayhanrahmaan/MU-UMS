@@ -30,7 +30,7 @@ export function StudentRoutinePage() {
       <>
         {source === 'cohort' && (
           <p className="mb-5 rounded-control bg-sky px-4 py-3 font-semibold text-navy">
-            This is the plan of your cohort. After you register, you see your own courses here.
+            This is the plan of your Batch-Section. After you register, you see your own courses here.
           </p>
         )}
         <SegmentedControl

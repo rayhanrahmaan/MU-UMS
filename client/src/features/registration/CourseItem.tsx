@@ -83,7 +83,11 @@ export function CourseItem(props: CourseItemProps) {
                     {seatsText(section)}
                   </span>
                   <span>
-                    {section.isOwnCohort ? 'Your cohort' : section.cohort ? `Cohort ${section.cohort}` : 'Open to all cohorts'}
+                    {section.isOwnCohort
+                      ? 'Your Batch-Section'
+                      : section.cohort
+                        ? `Batch-Section ${section.cohort}`
+                        : 'Open to all Batch-Sections'}
                   </span>
                 </p>
                 {block && block.code !== 'WINDOW_CLOSED' && (

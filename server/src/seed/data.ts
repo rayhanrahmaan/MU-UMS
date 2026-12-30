@@ -283,7 +283,7 @@ export const notices: DemoNotice[] = [
     audience: 'public',
     category: 'Registration',
     title: 'Course registration for the new semester',
-    body: 'Course registration for the new semester is open. Sign in with your student account to see the sections on offer for your cohort.\n\nThe system checks prerequisites, the credit limit and time clashes while you choose. If a section is full, pick another section of the same course.\n\nReview your list before the window closes. After that, only the administrator can make changes.',
+    body: 'Course registration for the new semester is open. Sign in with your student account to see the sections on offer for your Batch-Section.\n\nThe system checks prerequisites, the credit limit and time clashes while you choose. If a section is full, pick another section of the same course.\n\nReview your list before the window closes. After that, only the administrator can make changes.',
     daysAgo: 2,
     daysLeft: 90,
   },

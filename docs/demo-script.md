@@ -7,7 +7,7 @@
 2. Open three browser windows and sign in: `t-1001` (teacher), `admin`, and `232-115-003` (student). Use a different
    browser or profile for each one, because windows of one profile share a login.
 3. On the phone, sign in as `232-115-001`.
-4. As `admin`, open **Class routine**, choose **Summer 2027** and the draft. It has 6 cohorts and 60 classes to place. When a
+4. As `admin`, open **Class routine**, choose **Summer 2027** and the draft. It has 6 Batch-Sections and 60 classes to place. When a
    plan is in it already, run the generator again. It may move every class that is not locked.
 5. As `admin`, open **Transcripts** and check that a valid transcript exists. Copy its public link and download its PDF.
 6. On a free host, open the app two minutes early, so it is awake.
@@ -25,9 +25,9 @@
 
 | Do | Say |
 | --- | --- |
-| Admin: click **Generate routine** and start | "Six cohorts, 60 classes. First it checks for impossible inputs." |
+| Admin: click **Generate routine** and start | "Six Batch-Sections, 60 classes. First it checks for impossible inputs." |
 | Let the classes appear | "It places the hardest class first, goes back when it is stuck and then removes gaps. The app stays usable." |
-| Point at the score and the open classes | "No teacher, room or cohort has two classes at once. A class without a place has a reason." |
+| Point at the score and the open classes | "No teacher, room or Batch-Section has two classes at once. A class without a place has a reason." |
 | Click **Use this plan** | "It is still a draft. Students see it only after I publish." |
 
 ## 1:40 to 2:20, transcript check

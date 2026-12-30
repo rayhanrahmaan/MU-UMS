@@ -30,7 +30,7 @@ export function DayTimeline({ week, classes, showCohort, showBreaks, markedId, s
             time={week.periods[item.startPeriod]!.start}
             title={item.courseTitle}
             detail={`${item.name}${item.kind === 'lab' ? ', lab' : ''}, ${item.room}, ${
-              showCohort ? (item.cohort ?? 'all cohorts') : item.teacher
+              showCohort ? (item.cohort ?? 'all Batch-Sections') : item.teacher
             }, until ${end}`}
             isMarked={item.id === markedId}
             end={statusOf?.(item)}

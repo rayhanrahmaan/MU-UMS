@@ -78,7 +78,7 @@ export function DayCard({ showCohort }: { showCohort?: boolean }) {
             statusOf={statusOf}
           />
           {source === 'cohort' && (
-            <p className="mt-3 text-[13px]">This is the plan of your cohort until you register your courses.</p>
+            <p className="mt-3 text-[13px]">This is the plan of your Batch-Section until you register your courses.</p>
           )}
         </>
       );

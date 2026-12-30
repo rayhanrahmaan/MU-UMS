@@ -95,7 +95,7 @@ function SectionCard({ section, classes, attendance }: SectionCardProps) {
   return (
     <li className="relative overflow-hidden rounded-card bg-white p-5 shadow-soft">
       <span aria-hidden className="absolute top-0 -right-3.5 size-[34px] -skew-x-[18deg] bg-crimson" />
-      <p className="pr-8 text-[13px]">{cohort?.label ?? 'All cohorts'}</p>
+      <p className="pr-8 text-[13px]">{cohort?.label ?? 'All Batch-Sections'}</p>
       <h3 className="pr-8 leading-snug font-extrabold text-navy">
         {course.label} {label}
       </h3>

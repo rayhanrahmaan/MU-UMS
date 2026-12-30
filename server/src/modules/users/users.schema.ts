@@ -63,7 +63,7 @@ export const studentRow = z.object({
   studentId,
   name,
   email,
-  cohort: z.string().trim().toUpperCase().min(1, 'Enter the cohort label'),
+  cohort: z.string().trim().toUpperCase().min(1, 'Enter the Batch-Section label'),
 });
 export const teacherRow = z.object({
   employeeId,

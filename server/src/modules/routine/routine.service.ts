@@ -109,7 +109,7 @@ export async function editDraft(id: string, change: (edit: Edit) => Promise<void
     });
   } catch (error) {
     if (isDuplicateKey(error)) {
-      throw conflict('Another change just took this teacher, room or cohort slot. Look at the grid and try again');
+      throw conflict('Another change just took this teacher, room or Batch-Section slot. Look at the grid and try again');
     }
     throw error;
   }

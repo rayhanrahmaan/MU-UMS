@@ -155,7 +155,7 @@ export function RegistrationPage() {
             value={filter}
             options={[
               { value: 'all', label: 'All courses' },
-              { value: 'cohort', label: 'For my cohort' },
+              { value: 'cohort', label: 'For my Batch-Section' },
               { value: 'mine', label: `Registered (${registered.length})` },
             ]}
             onChange={setFilter}

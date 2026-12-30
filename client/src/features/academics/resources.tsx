@@ -77,9 +77,9 @@ const programs: ResourceView<ProgramDto> = {
 
 const cohorts: ResourceView<CohortDto> = {
   path: 'cohorts',
-  title: 'Cohorts',
-  singular: 'cohort',
-  description: 'A cohort is one class group of a batch. Its students share a routine.',
+  title: 'Batch-Sections',
+  singular: 'Batch-Section',
+  description: 'A Batch-Section is one class group of a batch. Its students share a routine.',
   columns: [
     { header: 'Label', cell: (row) => row.label },
     { header: 'Program', cell: (row) => row.program.label },

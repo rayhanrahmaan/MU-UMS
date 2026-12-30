@@ -10,7 +10,7 @@ export function TranscriptRecord({ snapshot }: { snapshot: TranscriptSnapshot })
     ['Student', student.name],
     ['Student ID', student.studentId],
     ['Program', student.program],
-    ['Batch and cohort', `${student.batch}, ${student.cohort}`],
+    ['Batch-Section', student.cohort],
     ['Completed credits', `${completedCredits} of ${totalCredits}`],
   ];
   return (

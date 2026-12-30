@@ -27,7 +27,7 @@ export function SegmentedControl<T extends string>({ label, value, options, onCh
             aria-pressed={option.value === value}
             onClick={() => onChange(option.value)}
             className={cx(
-              'relative h-9 rounded-[10px] px-4 text-sm font-bold whitespace-nowrap transition focus-visible:-outline-offset-2 motion-safe:active:scale-97',
+              'relative h-9 rounded-[10px] px-2.5 text-sm font-bold whitespace-nowrap transition sm:px-4 focus-visible:-outline-offset-2 motion-safe:active:scale-97',
               option.value === value ? 'text-white' : 'text-navy hover:bg-white',
             )}
           >

@@ -2,7 +2,7 @@ import type { BoardEntry, BoardSection, Ref, RoutineBoardDto, UnplacedClass } fr
 
 export const VIEW_KINDS = ['cohort', 'teacher', 'room'] as const;
 export type ViewKind = (typeof VIEW_KINDS)[number];
-export const viewLabels: Record<ViewKind, string> = { cohort: 'Cohort', teacher: 'Teacher', room: 'Room' };
+export const viewLabels: Record<ViewKind, string> = { cohort: 'Batch-Section', teacher: 'Teacher', room: 'Room' };
 
 /** The part of the routine on the screen. An empty cohort ID means sections without a cohort. */
 export interface RoutineView {
@@ -20,7 +20,7 @@ export function choicesFor({ sections, rooms }: Pick<RoutineBoardDto, 'sections'
   }
   const cohorts = new Map(sections.flatMap(({ cohort }) => (cohort ? [[cohort.id, cohort] as const] : [])));
   const choices = [...cohorts.values()].sort(byLabel);
-  return sections.some((section) => !section.cohort) ? [...choices, { id: '', label: 'Open to all cohorts' }] : choices;
+  return sections.some((section) => !section.cohort) ? [...choices, { id: '', label: 'Open to all Batch-Sections' }] : choices;
 }
 
 const isSectionInView = (section: BoardSection, { kind, id }: RoutineView) =>

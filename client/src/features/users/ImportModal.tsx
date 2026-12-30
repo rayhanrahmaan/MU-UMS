@@ -11,7 +11,7 @@ import { downloadCsv } from '@/lib/download';
 
 const templates = {
   student: [
-    ['studentId', 'name', 'email', 'cohort'],
+    ['studentId', 'name', 'email', 'Batch-Section'],
     [university.studentId.example, 'Example Student', 'student@example.com', 'CSE-59-A'],
   ],
   teacher: [

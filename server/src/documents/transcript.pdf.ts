@@ -35,7 +35,7 @@ function drawStudent(pdf: LetterheadPdf, { serial, issuedAt, verifyUrl, snapshot
   const rows: [string, string][][] = [
     [['Student', student.name], ['Student ID', student.studentId]],
     [['Program', student.program]],
-    [['Batch and cohort', `${student.batch}, ${student.cohort}`], ['Date of issue', formatDocumentDate(issuedAt)]],
+    [['Batch-Section', student.cohort], ['Date of issue', formatDocumentDate(issuedAt)]],
     [['Serial number', serial]],
   ];
   for (const row of rows) {

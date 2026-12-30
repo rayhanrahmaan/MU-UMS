@@ -48,7 +48,7 @@ export function renderAdmitCard({ semester, student, courses, printedAt }: Admit
   const rows: [string, string][][] = [
     [['Student', student.name], ['Student ID', student.studentId]],
     [['Program', student.program]],
-    [['Batch and cohort', `${student.batch}, ${student.cohort}`], ['Semester', semester]],
+    [['Batch-Section', student.cohort], ['Semester', semester]],
   ];
   for (const row of rows) {
     const cell = row.length === 1 ? width : half;

@@ -22,7 +22,13 @@ const TeacherClass = ({ item }: { item: WeeklyClass }) => (
       {item.room}
       {item.kind === 'lab' && ', lab'}
     </p>
-    <p className="text-[13px]">{item.cohort ?? 'All cohorts'}</p>
+    <p className="text-[13px]">
+      {item.cohort ?? (
+        <>
+          All <span className="whitespace-nowrap">Batch-Sections</span>
+        </>
+      )}
+    </p>
   </div>
 );
 

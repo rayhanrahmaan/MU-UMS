@@ -49,7 +49,7 @@ export async function listUsers(query: schemas.ListUsersQuery): Promise<Page<Use
 /** Loads a cohort and checks the student ID against its department. */
 async function requireCohortFor(studentId: string, cohortId: string) {
   const cohort = await CohortModel.findOne({ _id: cohortId, isArchived: false }).lean();
-  if (!cohort) throw invalidField('cohort', 'Choose a cohort that is not archived');
+  if (!cohort) throw invalidField('cohort', 'Choose a Batch-Section that is not archived');
   const department = (await loadCohortDepartments([cohort])).get(cohort._id.toString());
   const problem = findStudentIdProblem(studentId, department);
   if (problem) throw invalidField('studentId', problem);

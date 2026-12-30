@@ -104,7 +104,7 @@ export async function teacherOptions(): Promise<Ref[]> {
 
 async function checkRefs({ teacher, cohort }: UpdateSectionInput) {
   if (!(await TeacherModel.exists({ _id: teacher }))) throw invalidField('teacher', 'Choose a teacher that exists');
-  if (cohort) await requireActive(CohortModel, cohort, 'cohort', 'cohort');
+  if (cohort) await requireActive(CohortModel, cohort, 'cohort', 'Batch-Section');
 }
 
 /** The unique index reports its first field, so the message is written here. */
@@ -133,14 +133,14 @@ export async function updateSection(id: string, input: UpdateSectionInput): Prom
   const isGrowing = input.capacity > current.capacity;
   if ((isMoving || isGrowing) && (await isSectionPlaced([current._id]))) {
     throw conflict(
-      'This section has classes in a routine. Remove them there before you change its teacher or cohort, or raise its capacity',
+      'This section has classes in a routine. Remove them there before you change its teacher or Batch-Section, or raise its capacity',
     );
   }
 
   // The exam was checked for clashes with this cohort and for enough seats.
   const isNewCohort = String(current.cohort ?? '') !== (input.cohort ?? '');
   if ((isNewCohort || isGrowing) && (await ExamModel.exists({ section: current._id }))) {
-    throw conflict('This section has an exam. Remove the exam before you change the cohort or raise the capacity');
+    throw conflict('This section has an exam. Remove the exam before you change the Batch-Section or raise the capacity');
   }
 
   const isNewDistribution =

@@ -95,7 +95,7 @@ export function DuesPage() {
       ),
     },
     { header: 'Student ID', cell: (row) => <span className="whitespace-nowrap tabular-nums">{row.studentId}</span> },
-    { header: 'Cohort', cell: (row) => row.cohort },
+    { header: 'Batch-Section', cell: (row) => row.cohort },
     {
       header: 'Dues',
       cell: (row) =>
@@ -173,15 +173,15 @@ export function DuesPage() {
         <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center">
           <SearchInput label="Search name or student ID" onSearch={handleSearch} />
           <Select
-            aria-label="Cohort"
+            aria-label="Batch-Section"
             value={cohort}
             onChange={(event) => {
               setCohort(event.target.value);
               restart();
             }}
-            className="sm:w-44"
+            className="sm:w-52"
           >
-            <option value="">All cohorts</option>
+            <option value="">All Batch-Sections</option>
             {cohorts.data?.map((item) => (
               <option key={item.id} value={item.id}>
                 {item.label}

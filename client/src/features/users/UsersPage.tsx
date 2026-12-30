@@ -26,7 +26,7 @@ import { ImportModal } from './ImportModal';
 const tabs = Object.values(userGroups).map((group) => ({ to: `/app/users/${group.key}`, label: group.title }));
 
 const groupColumns: Record<GroupKey, Column<UserDto>[]> = {
-  students: [{ header: 'Cohort', cell: (user) => user.student?.cohort.label ?? 'None' }],
+  students: [{ header: 'Batch-Section', cell: (user) => user.student?.cohort.label ?? 'None' }],
   teachers: [{ header: 'Department', cell: (user) => user.teacher?.department.label ?? 'None' }],
   office: [{ header: 'Role', cell: (user) => roleLabels[user.role] }],
 };

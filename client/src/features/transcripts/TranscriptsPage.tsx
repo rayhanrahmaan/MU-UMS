@@ -15,7 +15,7 @@ import { transcriptLabels } from './transcriptView';
 const studentColumns: Column<TranscriptStudent>[] = [
   { header: 'Student', cell: (row) => row.name },
   { header: 'Student ID', cell: (row) => <span className="whitespace-nowrap tabular-nums">{row.studentId}</span> },
-  { header: 'Cohort', cell: (row) => row.cohort },
+  { header: 'Batch-Section', cell: (row) => row.cohort },
   { header: 'Valid transcript', cell: (row) => <span className="tabular-nums">{row.validSerial ?? 'None'}</span> },
 ];
 

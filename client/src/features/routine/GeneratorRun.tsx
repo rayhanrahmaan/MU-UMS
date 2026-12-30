@@ -150,7 +150,7 @@ export function GeneratorRun({ board, job, onAccepted, onDropped }: GeneratorRun
       )}
 
       <Card labelledBy="plan-title">
-        <CardTitle id="plan-title">All cohorts</CardTitle>
+        <CardTitle id="plan-title">All Batch-Sections</CardTitle>
         <div className="mt-5">
           <PlanOverview board={board} entries={shown} />
         </div>

@@ -38,6 +38,8 @@ function ResourceSection({ view }: { view: ResourceView<AcademicRecord> }) {
   const [search, setSearch] = useState('');
   const [isArchived, setIsArchived] = useState(false);
   const [page, setPage] = useState(1);
+  // "Batch-Sections" keeps its capital letters in the middle of a sentence.
+  const listName = view.path === 'cohorts' ? view.title : view.title.toLowerCase();
   const [editing, setEditing] = useState<AcademicRecord | 'new' | null>(null);
   const [archiving, setArchiving] = useState<AcademicRecord | null>(null);
   const client = useQueryClient();
@@ -98,7 +100,7 @@ function ResourceSection({ view }: { view: ResourceView<AcademicRecord> }) {
     if (query.data.items.length === 0) {
       if (search) return <EmptyState title={`Nothing matches "${search}"`} />;
       if (isArchived) return <EmptyState title="Nothing is archived" />;
-      return <EmptyState title={`No ${view.title.toLowerCase()} yet`} action={addButton('secondary')} />;
+      return <EmptyState title={`No ${listName} yet`} action={addButton('secondary')} />;
     }
     return (
       <>
@@ -147,7 +149,7 @@ function ResourceSection({ view }: { view: ResourceView<AcademicRecord> }) {
     <Card>
       <p className="mb-5 max-w-3xl">{view.description}</p>
       <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center">
-        <SearchInput label={`Search ${view.title.toLowerCase()}`} onSearch={handleSearch} />
+        <SearchInput label={`Search ${listName}`} onSearch={handleSearch} />
         <Select
           aria-label="Show"
           value={String(isArchived)}

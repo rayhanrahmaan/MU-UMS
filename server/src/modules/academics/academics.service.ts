@@ -94,11 +94,11 @@ const programs = createResource({
       throw invalidField('department', 'This program has students, so its department cannot change');
     }
   },
-  dependents: [{ model: () => CohortModel, field: 'program', label: 'cohorts' }],
+  dependents: [{ model: () => CohortModel, field: 'program', label: 'Batch-Sections' }],
 });
 
 const cohorts = createResource({
-  label: 'Cohort',
+  label: 'Batch-Section',
   model: CohortModel,
   schema: schemas.cohortSchema,
   searchFields: ['label'],
@@ -119,7 +119,7 @@ const cohorts = createResource({
     const current = await CohortModel.findById(id).lean();
     const isMoving = current && current.program.toString() !== input.program;
     if (isMoving && (await StudentModel.exists({ cohort: id }))) {
-      throw invalidField('program', 'This cohort has students, so its program cannot change');
+      throw invalidField('program', 'This Batch-Section has students, so its program cannot change');
     }
   },
   dependents: [{ model: () => SectionModel, field: 'cohort', label: 'sections' }],

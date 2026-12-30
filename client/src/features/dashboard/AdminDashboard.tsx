@@ -308,7 +308,7 @@ function setupItems(data: SetupSummaryDto): SetupItem[] {
       isDone: data.departments > 0 && data.departmentsWithoutIdCode === 0,
     },
     count('Programs', data.programs, '/app/academics/programs'),
-    count('Cohorts', data.cohorts, '/app/academics/cohorts'),
+    count('Batch-Sections', data.cohorts, '/app/academics/cohorts'),
     count('Courses', data.courses, '/app/academics/courses'),
     count('Rooms', data.rooms, '/app/academics/rooms'),
     count('Teachers', data.teachers, '/app/users/teachers'),

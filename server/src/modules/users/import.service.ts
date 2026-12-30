@@ -14,6 +14,9 @@ const COLUMNS = {
   teacher: ['employeeId', 'name', 'email', 'department'],
 } as const;
 
+/** The name of a column in files and messages. Older files still use the name of the field, so both are read. */
+const columnTitle = (field: string) => (field === 'cohort' ? 'Batch-Section' : field);
+
 type AddError = (row: number, field: string, message: string) => void;
 interface ValidRow<T> {
   row: number;
@@ -28,11 +31,13 @@ function readRows(csv: string, columns: readonly string[]): Record<string, strin
     throw badRequest('This file is not a valid CSV. Every row needs the same number of columns');
   }
   const [header, ...rows] = records;
-  const positions = columns.map((column) =>
-    (header ?? []).findIndex((cell) => cell.toLowerCase() === column.toLowerCase()),
-  );
+  const names = (header ?? []).map((cell) => cell.toLowerCase());
+  const positions = columns.map((column) => {
+    const position = names.indexOf(columnTitle(column).toLowerCase());
+    return position === -1 ? names.indexOf(column.toLowerCase()) : position;
+  });
   const missing = columns.filter((_, index) => positions[index] === -1);
-  if (missing.length > 0) throw badRequest(`The first row must name these columns: ${missing.join(', ')}`);
+  if (missing.length > 0) throw badRequest(`The first row must name these columns: ${missing.map(columnTitle).join(', ')}`);
   if (rows.length === 0) throw badRequest('The file has no rows below the header');
   if (rows.length > CSV_IMPORT_MAX_ROWS) {
     throw badRequest(`Import at most ${CSV_IMPORT_MAX_ROWS} rows at a time. This file has ${rows.length}`);
@@ -65,7 +70,7 @@ async function readStudents(rows: Record<string, string>[], addError: AddError) 
   return valid.flatMap(({ row, data }): ValidRow<NewAccount>[] => {
     const cohort = cohortByLabel.get(data.cohort);
     if (!cohort) {
-      addError(row, 'cohort', `Cohort ${data.cohort} does not exist`);
+      addError(row, 'cohort', `Batch-Section ${data.cohort} does not exist`);
       return [];
     }
     const problem = findStudentIdProblem(data.studentId, departments.get(cohort._id.toString()));
@@ -148,7 +153,7 @@ export async function importUsers(
   const columns = COLUMNS[kind];
   const rows = readRows(csv, columns);
   const errors: CsvRowError[] = [];
-  const addError: AddError = (row, field, message) => errors.push({ row, field, message });
+  const addError: AddError = (row, field, message) => errors.push({ row, field: columnTitle(field), message });
 
   const accounts = kind === 'student' ? await readStudents(rows, addError) : await readTeachers(rows, addError);
   await checkDuplicates(accounts, columns[0], addError);
