@@ -11,15 +11,13 @@ const fontFile = (folder: string) =>
   require.resolve(`@expo-google-fonts/montserrat/${folder}/Montserrat_${folder}.ttf`);
 
 /** Montserrat with Latin, Vietnamese and Cyrillic letters. */
-const fonts = { light: '300Light', medium: '500Medium', semibold: '600SemiBold', bold: '700Bold', extrabold: '800ExtraBold' };
+const fonts = { medium: '500Medium', semibold: '600SemiBold', bold: '700Bold', extrabold: '800ExtraBold' };
 export type FontName = keyof typeof fonts;
 
 export const colors = {
   navy: '#141B4D',
   crimson: '#E31E24',
   grey: '#A9AEB9',
-  /** Light enough to read text on it, dark enough to show in print. */
-  mark: '#CDD2DC',
   slate: '#525252',
   line: '#D5DAE6',
   fill: '#F1F3F9',
@@ -31,7 +29,6 @@ export const CONTENT_WIDTH = PAGE.width - 2 * PAGE.margin;
 /** Content ends here. The footer stands below. */
 const CONTENT_BOTTOM = PAGE.height - 66;
 const SLANT = Math.tan((18 * Math.PI) / 180);
-const LOGO_RATIO = 1632 / 392;
 
 /** The built client holds the logo in production, and the client folder in development. */
 function findLogo(): string {
@@ -66,7 +63,7 @@ export interface LetterheadOptions {
 }
 
 /**
- * One A4 document with the letterhead, the watermark and page numbers. Every text has a fixed place that
+ * One A4 document with the letterhead and page numbers. Every text has a fixed place that
  * this class calculates, and `reserve` starts a new page before something would not fit.
  */
 export class LetterheadPdf {
@@ -164,27 +161,9 @@ export class LetterheadPdf {
     this.doc.restore();
   }
 
-  /** Drawn first, so every text stands on top of it. */
-  private watermark() {
-    const { doc } = this;
-    const width = 380;
-    doc.save();
-    doc.opacity(0.07);
-    doc.image(this.logo, (PAGE.width - width) / 2, (PAGE.height - width / LOGO_RATIO) / 2, { width });
-    doc.restore();
-
-    doc.save();
-    doc.rotate(-52, { origin: [PAGE.width / 2, PAGE.height / 2] });
-    this.use({ size: 104, font: 'light', color: colors.mark });
-    const { mark } = university.documents;
-    doc.text(mark, (PAGE.width - doc.widthOfString(mark)) / 2, PAGE.height / 2 - 62, { lineBreak: false });
-    doc.restore();
-  }
-
   private addFirstPage() {
     const { doc, options } = this;
     doc.addPage();
-    this.watermark();
     this.stripes(66);
     doc.image(this.logo, PAGE.margin, 30, { height: 38 });
     const { address, email } = university;
@@ -205,7 +184,6 @@ export class LetterheadPdf {
   private addNextPage() {
     const { doc, options } = this;
     doc.addPage();
-    this.watermark();
     this.stripes(44);
     doc.image(this.logo, PAGE.margin, 20, { height: 24 });
     this.write(options.runningTitle, PAGE.margin, 54, CONTENT_WIDTH, {

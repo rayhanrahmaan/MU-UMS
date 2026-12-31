@@ -49,8 +49,7 @@ function drawStudent(pdf: LetterheadPdf, { serial, issuedAt, verifyUrl, snapshot
 function drawSummary(pdf: LetterheadPdf, { cgpa, completedCredits, totalCredits }: TranscriptSnapshot) {
   const height = 36;
   pdf.doc.save();
-  // Lets the watermark show through.
-  pdf.doc.fillOpacity(0.7).roundedRect(PAGE.margin, pdf.y, CONTENT_WIDTH, height, 6).fill(colors.fill);
+  pdf.doc.roundedRect(PAGE.margin, pdf.y, CONTENT_WIDTH, height, 6).fill(colors.fill);
   pdf.doc.restore();
   const label = { size: 9 } as const;
   const value = { size: 17, font: 'extrabold', color: colors.navy } as const;
