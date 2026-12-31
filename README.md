@@ -8,7 +8,7 @@ The free server sleeps when nobody visits. The first visit can take a minute or 
 page then.
 
 > **This is a student project. It is not an official Metropolitan University service.** All people, notices and
-> results in the demo data are invented. Admit cards and transcripts from this app carry a SPECIMEN mark and are not
+> results in the demo data are invented. Admit cards and transcripts from this app are not
 > valid papers.
 
 ## Contents
