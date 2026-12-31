@@ -178,7 +178,7 @@ MongoDB (Mongoose), Express, React (Vite), Node.js, TypeScript, Tailwind CSS, So
 client/   React app, one folder per feature
 server/   Express API, one folder per module, and the demo seed
 shared/   grading, clash rules, constants and types for both sides
-docs/     deployment guide, demo script and screenshots
+docs/     deployment guide and screenshots
 ```
 
 ## Setup
@@ -285,6 +285,3 @@ GitHub: [rayhanrahmaan](https://github.com/rayhanrahmaan)
 ## More
 
 - [Deployment guide](docs/deployment.md)
-- [Demo script, 3 minutes](docs/demo-script.md)
-- [Design guide](DESIGN.md)
-- [Progress and decisions](PROGRESS.md)
