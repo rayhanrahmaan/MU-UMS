@@ -40,7 +40,7 @@ export const cohortSchema = z.object({
 export const courseSchema = z.object({
   code: text(20)
     .toUpperCase()
-    .regex(/^[A-Z]{2,5}[- ]?\d{3,4}[A-Z]?$/, 'Use a code such as CSE-311'),
+    .regex(/^[A-Z]{2,5}[- ]?\d{3,4}[A-Z]?$/, 'Use a code such as CSE-400'),
   title: text(160),
   credits,
   department: objectId,

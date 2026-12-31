@@ -114,7 +114,7 @@ const courses: ResourceView<CourseDto> = {
     { header: 'Prerequisites', cell: (row) => row.prerequisites.map((item) => item.label).join(', ') || 'None' },
   ],
   fields: [
-    { name: 'code', label: 'Code', kind: 'text', placeholder: 'CSE-311' },
+    { name: 'code', label: 'Code', kind: 'text', placeholder: 'CSE-400' },
     { name: 'credits', label: 'Credits', kind: 'number' },
     { name: 'title', label: 'Title', kind: 'text', isWide: true },
     { name: 'department', label: 'Department', kind: 'select', optionsPath: optionsPath('departments'), isWide: true },

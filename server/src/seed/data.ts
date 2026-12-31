@@ -57,12 +57,12 @@ export const courses: SeedCourse[] = [
   { code: 'CSE-221', title: 'Object Oriented Programming', credits: 3, department: 'CSE', prerequisites: ['CSE-111'], meetings: [theory()] },
   { code: 'CSE-231', title: 'Digital Logic Design', credits: 3, department: 'CSE', prerequisites: ['EEE-111'], meetings: [theory()] },
   { code: 'CSE-232', title: 'Digital Logic Design Lab', credits: 1.5, department: 'CSE', meetings: [lab('hardware_lab')] },
-  { code: 'CSE-311', title: 'Algorithm Design and Analysis', credits: 3, department: 'CSE', prerequisites: ['CSE-211'], meetings: [theory()] },
+  { code: 'CSE-400', title: 'Computer Graphics & Image Processing', credits: 3, department: 'CSE', prerequisites: ['CSE-211'], meetings: [theory()] },
   { code: 'CSE-321', title: 'Database Management Systems', credits: 3, department: 'CSE', prerequisites: ['CSE-211'], meetings: [theory()] },
   { code: 'CSE-322', title: 'Database Management Systems Lab', credits: 1.5, department: 'CSE', meetings: [lab()] },
   { code: 'CSE-331', title: 'Operating Systems', credits: 3, department: 'CSE', prerequisites: ['CSE-211'], meetings: [theory()] },
   { code: 'CSE-341', title: 'Computer Networks', credits: 3, department: 'CSE', meetings: [theory()] },
-  { code: 'CSE-411', title: 'Artificial Intelligence', credits: 3, department: 'CSE', prerequisites: ['CSE-311'], meetings: [theory()] },
+  { code: 'CSE-411', title: 'Artificial Intelligence', credits: 3, department: 'CSE', prerequisites: ['CSE-400'], meetings: [theory()] },
   { code: 'CSE-122', title: 'Computer Fundamentals Lab', credits: 1.5, department: 'CSE', meetings: [lab()] },
   { code: 'CSE-412', title: 'Artificial Intelligence Lab', credits: 1.5, department: 'CSE', meetings: [lab()] },
   { code: 'CSE-421', title: 'Software Engineering', credits: 3, department: 'CSE', meetings: [theory()] },
@@ -171,21 +171,21 @@ interface SeedSection {
   slots: [day: number, startPeriod: number][];
 }
 
-// CSE-311 B meets at the same time as CSE-321 A. That is the time clash of the demo.
+// CSE-400 B meets at the same time as CSE-321 A. That is the time clash of the demo.
 export const activeSections: SeedSection[] = [
-  { course: 'CSE-311', label: 'A', teacher: 'T-1001', cohort: 'CSE-59-A', capacity: 40, room: 'Room 301', slots: [[0, 0], [2, 0]] },
+  { course: 'CSE-400', label: 'A', teacher: 'T-1001', cohort: 'CSE-59-A', capacity: 40, room: 'Room 301', slots: [[0, 0], [2, 0]] },
   { course: 'CSE-321', label: 'A', teacher: 'T-1002', cohort: 'CSE-59-A', capacity: 40, room: 'Room 301', slots: [[0, 1], [2, 1]] },
   { course: 'CSE-322', label: 'A', teacher: 'T-1002', cohort: 'CSE-59-A', capacity: 40, room: 'Computer Lab 1', slots: [[4, 1]] },
   { course: 'CSE-331', label: 'A', teacher: 'T-1003', cohort: 'CSE-59-A', capacity: 12, room: 'Room 301', slots: [[1, 0], [3, 0]] },
   { course: 'CSE-341', label: 'A', teacher: 'T-1004', cohort: 'CSE-59-A', capacity: 40, room: 'Room 301', slots: [[1, 1], [3, 1]] },
   { course: 'ECO-201', label: 'A', teacher: 'T-1008', cohort: 'CSE-59-A', capacity: 40, room: 'Room 301', slots: [[4, 0]] },
-  { course: 'CSE-311', label: 'B', teacher: 'T-1001', cohort: 'CSE-59-B', capacity: 40, room: 'Room 302', slots: [[0, 1], [2, 1]] },
+  { course: 'CSE-400', label: 'B', teacher: 'T-1001', cohort: 'CSE-59-B', capacity: 40, room: 'Room 302', slots: [[0, 1], [2, 1]] },
   { course: 'CSE-321', label: 'B', teacher: 'T-1002', cohort: 'CSE-59-B', capacity: 40, room: 'Room 302', slots: [[0, 0], [2, 0]] },
   { course: 'CSE-322', label: 'B', teacher: 'T-1002', cohort: 'CSE-59-B', capacity: 40, room: 'Computer Lab 1', slots: [[4, 3]] },
   { course: 'CSE-331', label: 'B', teacher: 'T-1003', cohort: 'CSE-59-B', capacity: 40, room: 'Room 302', slots: [[1, 1], [3, 1]] },
   { course: 'CSE-341', label: 'B', teacher: 'T-1004', cohort: 'CSE-59-B', capacity: 40, room: 'Room 302', slots: [[1, 0], [3, 0]] },
   { course: 'ECO-201', label: 'B', teacher: 'T-1008', cohort: 'CSE-59-B', capacity: 40, room: 'Room 302', slots: [[4, 1]] },
-  // Open to all cohorts. Nobody passed CSE-311 yet, so this shows a missing prerequisite.
+  // Open to all cohorts. Nobody passed CSE-400 yet, so this shows a missing prerequisite.
   { course: 'CSE-411', label: 'A', teacher: 'T-1005', cohort: null, capacity: 40, room: 'Room 303', slots: [[1, 3], [3, 3]] },
 ];
 
@@ -196,27 +196,27 @@ export const openInDraft: [section: string, slot: number][] = [
   ['CSE-341 B', 1],
   ['CSE-322 B', 0],
 ];
-export const lockedInDraft: [section: string, slot: number] = ['CSE-311 A', 0];
+export const lockedInDraft: [section: string, slot: number] = ['CSE-400 A', 0];
 
 /**
  * Fills CSE-331 A to the last seat, gives the demo student one course to start with,
- * and fills both sections of T-1001. The student who failed CSE-211 cannot take CSE-311.
+ * and fills both sections of T-1001. The student who failed CSE-211 cannot take CSE-400.
  */
 export const registrations = [
   { section: 'CSE-331 A', cohort: 'CSE-59-A', fromSerial: 2, toSerial: 13 },
   { section: 'CSE-321 A', cohort: 'CSE-59-A', fromSerial: 1, toSerial: 1 },
-  { section: 'CSE-311 A', cohort: 'CSE-59-A', fromSerial: 1, toSerial: 999, except: [failedResult.studentId] },
-  { section: 'CSE-311 B', cohort: 'CSE-59-B', fromSerial: 1, toSerial: 999 },
+  { section: 'CSE-400 A', cohort: 'CSE-59-A', fromSerial: 1, toSerial: 999, except: [failedResult.studentId] },
+  { section: 'CSE-400 B', cohort: 'CSE-59-B', fromSerial: 1, toSerial: 999 },
 ];
 
 /** The demo student is always in this section, because the attendance demo needs it. */
-export const fixedRegistration = { studentId: '232-115-001', section: 'CSE-311 A' };
+export const fixedRegistration = { studentId: '232-115-001', section: 'CSE-400 A' };
 
-export const attendanceSections = ['CSE-311 A', 'CSE-311 B'];
+export const attendanceSections = ['CSE-400 A', 'CSE-400 B'];
 /** Two classes a week for five weeks. */
 export const attendanceClasses = 10;
 /** This section has all marks except one part of the last students, so it is quick to finish and submit. */
-export const startedMarks = { section: 'CSE-311 A', openPart: 'Final', openStudents: 6 };
+export const startedMarks = { section: 'CSE-400 A', openPart: 'Final', openStudents: 6 };
 /** Positions in the student list of a section. These students stay below 75%. */
 export const oftenAbsent = [5, 11];
 
@@ -225,8 +225,8 @@ export const transcriptStudent = '232-115-001';
 
 /** Both sections of a course sit on the same day. `day` counts from the first exam day, a Sunday. */
 export const exams = [
-  { section: 'CSE-311 A', day: 0, room: 'Room 301' },
-  { section: 'CSE-311 B', day: 0, room: 'Room 302' },
+  { section: 'CSE-400 A', day: 0, room: 'Room 301' },
+  { section: 'CSE-400 B', day: 0, room: 'Room 302' },
   { section: 'CSE-321 A', day: 2, room: 'Room 301' },
   { section: 'CSE-321 B', day: 2, room: 'Room 302' },
   { section: 'CSE-331 A', day: 4, room: 'Room 301' },
@@ -254,7 +254,7 @@ export const bigDraft: {
     ['CSE-58-A', 'A', [['CSE-441', 'T-1005'], ['CSE-451', 'T-1005'], ['CSE-461', 'T-1005'], ['CSE-421', 'T-1002'], ['CSE-452', 'T-1005'], ['CSE-432', 'T-1001']]],
     ['CSE-59-A', 'B', [['CSE-411', 'T-1001'], ['CSE-421', 'T-1002'], ['CSE-431', 'T-1004'], ['ENG-101', 'T-1007'], ['CSE-412', 'T-1001'], ['CSE-432', 'T-1002']]],
     ['CSE-59-B', 'C', [['CSE-411', 'T-1001'], ['CSE-421', 'T-1002'], ['CSE-431', 'T-1004'], ['ENG-101', 'T-1007'], ['CSE-412', 'T-1001'], ['CSE-432', 'T-1003']]],
-    ['CSE-60-A', 'A', [['CSE-311', 'T-1005'], ['CSE-321', 'T-1002'], ['CSE-331', 'T-1003'], ['CSE-341', 'T-1004'], ['CSE-322', 'T-1002'], ['CSE-232', 'T-1006']]],
+    ['CSE-60-A', 'A', [['CSE-400', 'T-1005'], ['CSE-321', 'T-1002'], ['CSE-331', 'T-1003'], ['CSE-341', 'T-1004'], ['CSE-322', 'T-1002'], ['CSE-232', 'T-1006']]],
     ['CSE-61-A', 'D', [['CSE-211', 'T-1001'], ['CSE-221', 'T-1004'], ['CSE-231', 'T-1006'], ['ENG-101', 'T-1007'], ['CSE-212', 'T-1004'], ['CSE-232', 'T-1006']]],
     ['CSE-62-A', 'E', [['CSE-111', 'T-1003'], ['CSE-121', 'T-1003'], ['EEE-111', 'T-1006'], ['ENG-101', 'T-1007'], ['CSE-112', 'T-1003'], ['CSE-122', 'T-1003']]],
   ],
@@ -341,10 +341,11 @@ export const notices: DemoNotice[] = [
     daysLeft: 120,
   },
   {
+    // The course had this code first. The key stays, or the seed adds the notice a second time.
     key: 'cse-311-material',
     author: 't-1001',
     audience: 'section',
-    section: 'CSE-311 A',
+    section: 'CSE-400 A',
     category: 'Academic',
     title: 'Bring your laptop to the next class',
     body: 'We will work on a practice problem in small groups. One laptop for each group is enough.',

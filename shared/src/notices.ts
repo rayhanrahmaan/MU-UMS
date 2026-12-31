@@ -20,7 +20,7 @@ export interface PublicNoticeDto {
 
 export interface NoticeDto extends PublicNoticeDto {
   author: string;
-  /** For example "Everyone", "Students" or "CSE-311 A". */
+  /** For example "Everyone", "Students" or "CSE-400 A". */
   audienceLabel: string;
   isRead: boolean;
 }

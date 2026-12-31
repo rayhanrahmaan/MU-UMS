@@ -19,7 +19,7 @@ export interface BoardTeacher {
 
 export interface BoardSection {
   id: string;
-  /** Course code and label, for example "CSE-311 A". */
+  /** Course code and label, for example "CSE-400 A". */
   name: string;
   courseTitle: string;
   teacher: BoardTeacher;

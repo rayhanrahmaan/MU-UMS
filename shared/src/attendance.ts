@@ -31,7 +31,7 @@ export const isLowAttendance = (percent: number | null) => percent !== null && p
 /** A section with the names that people know. */
 export interface SectionName {
   id: string;
-  /** For example "CSE-311 A". */
+  /** For example "CSE-400 A". */
   name: string;
   courseTitle: string;
   cohort: string | null;

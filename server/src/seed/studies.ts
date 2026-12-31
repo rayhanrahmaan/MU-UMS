@@ -104,7 +104,7 @@ function meetsAtSameTime(first: string, second: string) {
   return slotsOf(first).some((slot) => slots.includes(slot));
 }
 
-/** Returns the sections of the active semester by name, such as "CSE-311 A". */
+/** Returns the sections of the active semester by name, such as "CSE-400 A". */
 export async function seedStudies({ courseIds, semesterIds, studentIds }: SeedContext): Promise<Ids> {
   const [courses, teachers, cohorts] = await Promise.all([
     CourseModel.find({ _id: { $in: [...courseIds.values()] } }).lean(),

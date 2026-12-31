@@ -53,7 +53,7 @@ export interface DuesStudentDto {
 export type AdmitCardState = 'ready' | 'dues' | 'no_semester' | 'no_courses' | 'no_exams';
 
 export interface AdmitCardCourse {
-  /** Course and section, such as "CSE-311 A". */
+  /** Course and section, such as "CSE-400 A". */
   name: string;
   title: string;
   exam: (ExamTime & { room: string }) | null;
